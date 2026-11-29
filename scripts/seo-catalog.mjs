@@ -85,7 +85,7 @@ function citedSourcesFor(facts, sources, { requireCurrent = true } = {}) {
   return [...byUrl.values()].sort((a, b) => a.url.localeCompare(b.url));
 }
 
-function projectDescriptiveFact(fact, kind, sources, { includeScope = true } = {}) {
+function projectDescriptiveFact(fact, kind, sources, { includeScope = false } = {}) {
   if (!isObject(fact) || fact.status === 'unknown') return null;
   const resolvedSources = citedSourcesFor([fact], sources, { requireCurrent: false });
   if (!resolvedSources.length) return null;
@@ -97,6 +97,15 @@ function projectDescriptiveFact(fact, kind, sources, { includeScope = true } = {
     status: fact.status,
     sources: resolvedSources,
   };
+}
+
+function deadlineShort(value) {
+  const entries = isObject(value) && Array.isArray(value.entries)
+    ? value.entries.filter(entry => isObject(entry) && (entry.date || entry.monthDay)) : [];
+  if (!entries.length) return null;
+  const dates = [...new Set(entries.map(entry => entry.date || entry.monthDay))];
+  const timezone = entries.map(entry => entry.timezone).find(zone => typeof zone === 'string');
+  return `${dates.join(', ')}${timezone ? ` (${timezone})` : ''}`;
 }
 
 function projectProgramme(programme, institution, sources, targetIntakeYear) {
@@ -171,7 +180,7 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
       generalAudience: !!tuitionScope && [tuitionScope.studentCategory, tuitionScope.schoolCountry, tuitionScope.credential, tuitionScope.route]
         .every(value => value == null),
     } : null,
-    deadline: deadline ? { value: deadline.value, notice: deadline.notice } : null,
+    deadline: deadline ? { value: deadline.value, notice: deadline.notice, short: deadlineShort(facts.deadline.value) } : null,
     academicRequirement: academicRequirement ? { value: academicRequirement.value, notice: academicRequirement.notice } : null,
     languageRequirement: languageRequirement ? { value: languageRequirement.value, notice: languageRequirement.notice } : null,
     evidenceSources: [

@@ -2,7 +2,8 @@ import { createElement as h } from 'react';
 import { getWikimediaResponsiveSources } from './admissions/presentation.js';
 
 /** @typedef {{label: string, href: string, detail?: string}} DiscoveryLink */
-/** @typedef {{heading: string, paragraphs?: string[], items?: string[], links?: DiscoveryLink[]}} DiscoverySection */
+/** @typedef {{columns: string[], rows: Array<{cells: string[], note?: string}>}} DiscoveryTable */
+/** @typedef {{heading: string, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, links?: DiscoveryLink[]}} DiscoverySection */
 /** @typedef {{
  * path: string, language: string, heading: string, intro: string,
  * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[],
@@ -140,10 +141,22 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
 
 /** @param {{sections: DiscoverySection[], cards?: boolean}} props */
 export function DiscoverySections({ sections, cards = false }) {
-  return sections.map(({ heading, paragraphs, items, links }) => h('section', { key: heading, className: 'mb-7' },
+  return sections.map(({ heading, paragraphs, items, table, note, links }) => h('section', { key: heading, className: 'mb-7' },
     h('h2', { className: 'text-xl font-semibold mb-3' }, heading),
     paragraphs?.map((paragraph, i) => h('p', { key: i, className: 'leading-relaxed mb-3' }, paragraph)),
     items?.length ? h('ul', { className: 'space-y-3 pl-5 list-disc' }, items.map((item, i) => h('li', { key: i }, item))) : null,
+    table ? h('div', { className: 'discovery-table-wrap mb-3' },
+      h('table', { className: 'discovery-table w-full text-sm' },
+        h('caption', { className: 'sr-only' }, heading),
+        h('thead', null, h('tr', null, table.columns.map((column, i) =>
+          h('th', { key: i, scope: 'col', className: 'px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[#47443f] border-b border-[#d8d2c6]' }, column)))),
+        h('tbody', null, table.rows.flatMap((row, i) => [
+          h('tr', { key: `row-${i}` }, row.cells.map((cell, j) =>
+            h('td', { key: j, className: 'align-top px-3 py-2 border-b border-[#e4e0d8]' }, cell))),
+          row.note ? h('tr', { key: `note-${i}` },
+            h('td', { colSpan: table.columns.length, className: 'px-3 pb-3 text-xs text-[#47443f] border-b border-[#e4e0d8]' }, row.note)) : null,
+        ])))) : null,
+    note ? h('p', { className: 'text-xs text-[#47443f] mb-3' }, note) : null,
     links?.length ? linkList(links, cards) : null));
 }
 

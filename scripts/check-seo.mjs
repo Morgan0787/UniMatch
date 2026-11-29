@@ -248,13 +248,17 @@ const programmeSection = sampleProfile.sections.find(section => section.heading 
 const sourceSection = sampleProfile.sections.find(section => section.heading === 'Official sources');
 assert.match(sampleProfile.description, /taught in English/);
 assert.match(sampleProfile.description, /Autumn 2027/);
-assert.match(programmeSection.items[0], /Teaching language: English/);
-assert.match(programmeSection.items[0], /Intake: Autumn 2027/);
-assert.ok(programmeSection.items[0].includes(`Tuition: ${formatUsd(toUsd(12000, 'EUR'))} / year (2027)`));
-assert.doesNotMatch(programmeSection.items[0], /Approx\.|12,000 EUR|ECB/);
-assert.match(programmeSection.items[0], /2027-05-01 \(Europe\/London\)/);
-assert.match(programmeSection.items[0], /minimum 3 on the original 4-point scale/);
-assert.ok(!programmeSection.items[0].includes('Capital'), 'Institution city must not be presented as programme campus');
+assert.deepEqual(programmeSection.table.columns.slice(0, 3), ['Programme', 'Degree', 'Intake']);
+const firstProgrammeRow = programmeSection.table.rows[0].cells.join(' | ');
+assert.match(firstProgrammeRow, /BSc Computer Science/);
+assert.match(firstProgrammeRow, /Autumn 2027/);
+assert.match(firstProgrammeRow, /English/);
+assert.ok(firstProgrammeRow.includes(formatUsd(toUsd(12000, 'EUR'))));
+assert.doesNotMatch(firstProgrammeRow, /Approx\.|12,000 EUR|ECB/);
+assert.match(firstProgrammeRow, /2027-05-01/);
+assert.match(firstProgrammeRow, /Europe\/London/);
+assert.match(firstProgrammeRow, /minimum 3 on the original 4-point scale/);
+assert.ok(!firstProgrammeRow.includes('Capital'), 'Institution city must not be presented as programme campus');
 assert.match(sourceSection.links[0].detail, /BSc Computer Science \(teaching language, intake, tuition, deadline, academic requirement\)/,
   'Official source links must identify the programme and associated facts');
 assert.equal(new Set(sourceSection.links.map(link => link.href)).size, sourceSection.links.length,

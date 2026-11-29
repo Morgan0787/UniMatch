@@ -140,29 +140,57 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   const where = location(institution);
   const path = universityPath(institution);
   const programme = institution.programmes[0];
+  const programmeCount = institution.programmes.length;
+  const languages = [...new Set(institution.programmes.map(item => item.teachingLanguage).filter(Boolean))];
+  const intakes = [...new Set(institution.programmes.map(item => item.intake ? displayIntake(item.intake) : null).filter(Boolean))];
+  const tuitions = [...new Set(institution.programmes.map(item => item.tuition?.value).filter(Boolean))];
+  const deadlines = [...new Set(institution.programmes.map(item => item.deadline?.value).filter(Boolean))];
+  const languageValues = [...new Set(institution.programmes.map(item => item.languageRequirement?.value).filter(Boolean))];
+  const singleTuition = tuitions.length === 1
+    ? institution.programmes.find(item => item.tuition?.value)?.tuition : null;
   const intro = [
-    `Explore ${programme.name} at ${institution.name} (${where}).`,
-    programme.teachingLanguage
-      ? `The programme is taught in ${programme.teachingLanguage}${!programme.intake && programme.teachingLanguageYear ? ` for the ${programme.teachingLanguageYear} intake` : ''}.`
-      : null,
-    programme.intake ? `Its published intake is ${displayIntake(programme.intake)}.` : null,
-    programme.tuition
-      ? `${programme.tuition.status === 'current_verified' ? 'Published tuition' : 'Published tuition reference'}: ${programme.tuition.value}${programme.tuition.notice ? ` (${programme.tuition.notice})` : ''}.`
-      : null,
-    programme.languageRequirement ? `Language requirement: ${programme.languageRequirement.value}.` : null,
-    'Review the official programme sources before applying.',
+    `${institution.name} (${where}) lists ${programmeCount === 1 ? 'one programme' : `${programmeCount} programmes`} in the UniMatch catalog.`,
+    languages.length ? `Teaching language${languages.length > 1 ? 's' : ''}: ${languages.join(', ')}.` : null,
+    intakes.length ? `Published intake: ${intakes.join(', ')}.` : null,
+    singleTuition
+      ? `${singleTuition.status === 'current_verified' ? 'Published tuition' : 'Tuition reference'}: ${singleTuition.value}${singleTuition.notice ? ` (${singleTuition.notice})` : ''}.`
+      : tuitions.length > 1 ? 'Tuition differs by programme and is listed in the table below.' : null,
   ].filter(Boolean).join(' ');
-  const programmes = institution.programmes.map(item => {
-    return [
-      `${item.name} (${item.degree})`, item.campus, item.country,
-      item.teachingLanguage ? `Teaching language${item.intake ? '' : ` (${item.teachingLanguageYear})`}: ${item.teachingLanguage}` : null,
-      item.intake ? `Intake: ${displayIntake(item.intake)}` : null,
-      item.tuition ? `Tuition: ${item.tuition.value}${item.tuition.notice ? ` — ${item.tuition.notice}` : ''}` : 'Tuition: Not published / confirm on official site',
-      item.deadline ? `Deadline: ${item.deadline.value}${item.deadline.notice ? ` — ${item.deadline.notice}` : ''}` : null,
-      item.languageRequirement ? `Language: ${item.languageRequirement.value}${item.languageRequirement.notice ? ` — ${item.languageRequirement.notice}` : ''}` : null,
-      item.academicRequirement ? `Academic requirements: ${item.academicRequirement.value}${item.academicRequirement.notice ? ` — ${item.academicRequirement.notice}` : ''}` : null,
-    ].filter(Boolean).join(' · ');
-  });
+  const factColumns = [
+    ...(institution.programmes.some(item => item.intake?.text)
+      ? [{ header: 'Intake', cell: item => item.intake ? displayIntake(item.intake) : null }] : []),
+    ...(institution.programmes.some(item => item.tuition?.value)
+      ? [{ header: 'Tuition', cell: item => item.tuition?.value }] : []),
+    ...(institution.programmes.some(item => item.deadline?.value)
+      ? [{ header: 'Application deadline', cell: item => item.deadline ? (item.deadline.short || item.deadline.value) : null }] : []),
+    ...(institution.programmes.some(item => item.languageRequirement?.value || item.teachingLanguage)
+      ? [{ header: 'Language requirement', cell: item => item.languageRequirement?.value || item.teachingLanguage }] : []),
+    ...(institution.programmes.some(item => item.academicRequirement?.value)
+      ? [{ header: 'Academic requirement', cell: item => item.academicRequirement?.value }] : []),
+  ];
+  const programmeTable = {
+    columns: ['Programme', 'Degree', ...factColumns.map(column => column.header)],
+    rows: institution.programmes.map(item => {
+      const notes = [...new Set([
+        item.tuition?.notice,
+        item.deadline?.notice,
+        item.languageRequirement?.notice,
+        item.academicRequirement?.notice,
+      ].filter(Boolean))];
+      return {
+        cells: [
+          item.name,
+          item.degree || 'Not published',
+          ...factColumns.map(column => column.cell(item) || 'Not published'),
+        ],
+        ...(notes.length ? { note: notes.join(' ') } : {}),
+      };
+    }),
+  };
+  const rowNotes = programmeTable.rows.map(row => row.note || '');
+  const sharedNote = rowNotes.length > 1 && rowNotes[0] && rowNotes.every(note => note === rowNotes[0])
+    ? rowNotes[0] : null;
+  if (sharedNote) for (const row of programmeTable.rows) delete row.note;
   const sourcesByUrl = new Map();
   for (const item of institution.programmes) {
     for (const source of item.sources) {
@@ -179,16 +207,6 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   }));
   const cleanSources = namedPublicSources(rawSources, 'en');
   const name = institution.name;
-  const overviewItems = [
-    where ? `Location: ${where}` : null,
-    institution.website ? `Official website: ${institution.website}` : null,
-    `Catalogued programmes: ${institution.programmes.length}`,
-    programme.tuition ? `Lead programme ${programme.tuition.status === 'current_verified' ? 'tuition' : 'tuition reference'} (${programme.name}): ${programme.tuition.value}${programme.tuition.notice ? ` (${programme.tuition.notice})` : ''}` : null,
-    programme.deadline ? `Lead programme deadline (${programme.name}): ${programme.deadline.value}` : null,
-    programme.languageRequirement ? `Lead language condition (${programme.name}): ${programme.languageRequirement.value}` : null,
-    programme.academicRequirement ? `Lead academic condition (${programme.name}): ${programme.academicRequirement.value}` : null,
-  ].filter(Boolean);
-
   const hubAndPeerLinks = [...new Map([
     ...(countryLink ? [[countryLink.href, countryLink]] : []),
     ...studyLinks.map(link => [link.href, link]),
@@ -197,8 +215,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   ]).values()];
 
   const sections = [
-    { heading: 'Programmes in the UniMatch catalog', items: programmes },
-    { heading: 'Institution overview & admissions notes', items: overviewItems },
+    { heading: 'Programmes in the UniMatch catalog', table: programmeTable, ...(sharedNote ? { note: sharedNote } : {}) },
     { heading: 'Official sources', links: cleanSources.map(source => ({
       href: source.url,
       label: source.title,
@@ -231,22 +248,35 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   const faqEntries = [
     {
       question: `Which programmes at ${name} are indexed in the UniMatch catalog?`,
-      answer: `${name} (${where}) lists ${institution.programmes.slice(0, 3).map(item => `${item.name} (${item.degree})`).join(', ')}${programme.teachingLanguage ? `, with teaching language verified as ${programme.teachingLanguage}` : ''}${programme.intake ? ` for intake ${displayIntake(programme.intake)}` : ''}.`,
+      answer: `${name} (${where}) lists ${programmeCount === 1 ? 'one programme' : `${programmeCount} programmes`}: ${institution.programmes.map(item => `${item.name} (${item.degree})`).join(', ')}.`,
     },
-    ...((programme.tuition || programme.languageRequirement || programme.academicRequirement || programme.deadline) ? [{
-      question: `What verified tuition and entry facts are listed for ${programme.name} at ${name}?`,
-      answer: [
-        programme.tuition ? `Published tuition: ${programme.tuition.value}${programme.tuition.notice ? ` (${programme.tuition.notice})` : ''}.` : 'Tuition is not published in full on this record; verify on the official university source.',
-        programme.languageRequirement ? `Language condition: ${programme.languageRequirement.value}.` : null,
-        programme.academicRequirement ? `Academic condition: ${programme.academicRequirement.value}.` : null,
-        programme.deadline ? `Published deadline: ${programme.deadline.value}.` : null,
-      ].filter(Boolean).join(' '),
+    tuitions.length ? {
+      question: `How much does it cost to study at ${name}?`,
+      answer: tuitions.length === 1
+        ? `The catalog lists tuition of ${tuitions[0]}. Confirm the fee year, study period and student category on the official source.`
+        : `The catalog lists ${tuitions.length} programme tuition values: ${tuitions.slice(0, 4).join('; ')}${tuitions.length > 4 ? '; and further values in the programme table' : ''}. Confirm the fee year, study period and student category on the official source.`,
+    } : {
+      question: `How much does it cost to study at ${name}?`,
+      answer: `The catalog does not carry a published tuition value for this institution; verify fees on the official university source.`,
+    },
+    ...(deadlines.length ? [{
+      question: `When can I apply to ${name}?`,
+      answer: `Published application deadline${deadlines.length > 1 ? 's' : ''}: ${deadlines.slice(0, 4).join('; ')}. Confirm the current round on the official source before paying any fee.`,
+    }] : []),
+    ...(languageValues.length ? [{
+      question: `What language requirement does ${name} list?`,
+      answer: `Published language requirement${languageValues.length > 1 ? 's' : ''}: ${languageValues.slice(0, 4).join('; ')}.`,
     }] : []),
     ...(cleanSources.length ? [{
       question: `Where should applicants verify official admission conditions for ${name}?`,
       answer: `Verify all current intake fees, documents and deadlines directly via ${cleanSources[0].title} (checked ${cleanSources[0].checkedAt})${institution.website ? ` or ${institution.website}` : ''}.`,
     }] : []),
   ];
+
+  sections.splice(1, 0, {
+    heading: 'Common questions',
+    paragraphs: faqEntries.map(({ question, answer }) => `${question} ${answer}`),
+  });
 
   const tuitionShort = programme.tuition?.status === 'current_verified' && programme.tuition.generalAudience
     ? programme.tuition.value : null;

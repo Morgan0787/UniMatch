@@ -169,6 +169,15 @@
   text-decoration: none;
 }
 .discovery-cta:hover { background-color: #354044; }
+.discovery-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.discovery-table {
+  border-collapse: collapse;
+  min-width: 720px;
+  background: rgba(255, 253, 248, .72);
+  font-variant-numeric: tabular-nums;
+}
+.discovery-table th, .discovery-table td { text-align: left; }
+.discovery-table tbody tr:hover { background: rgba(255, 255, 255, .6); }
 .discovery-details {
   margin-top: 32px;
   padding-top: 20px;

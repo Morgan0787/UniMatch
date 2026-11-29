@@ -171,12 +171,14 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   const programmeTable = {
     columns: ['Programme', 'Degree', ...factColumns.map(column => column.header)],
     rows: institution.programmes.map(item => {
-      const notes = [...new Set([
-        item.tuition?.notice,
-        item.deadline?.notice,
-        item.languageRequirement?.notice,
-        item.academicRequirement?.notice,
-      ].filter(Boolean))];
+      const noteFacts = [
+        ['Tuition', item.tuition?.notice],
+        ['Deadline', item.deadline?.notice],
+        ['Language requirement', item.languageRequirement?.notice],
+        ['Academic requirement', item.academicRequirement?.notice],
+      ].filter(([, notice]) => Boolean(notice));
+      const notes = [...new Set(noteFacts.map(([, notice]) => notice))]
+        .map(notice => `${noteFacts.filter(([, text]) => text === notice).map(([label]) => label).join(' and ')}: ${notice}`);
       return {
         cells: [
           item.name,
@@ -254,7 +256,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
       question: `How much does it cost to study at ${name}?`,
       answer: tuitions.length === 1
         ? `The catalog lists tuition of ${tuitions[0]}. Confirm the fee year, study period and student category on the official source.`
-        : `The catalog lists ${tuitions.length} programme tuition values: ${tuitions.slice(0, 4).join('; ')}${tuitions.length > 4 ? '; and further values in the programme table' : ''}. Confirm the fee year, study period and student category on the official source.`,
+        : `Tuition differs by programme; the table above lists the published value and fee year for every programme. Confirm the study period and student category on the official source.`,
     } : {
       question: `How much does it cost to study at ${name}?`,
       answer: `The catalog does not carry a published tuition value for this institution; verify fees on the official university source.`,

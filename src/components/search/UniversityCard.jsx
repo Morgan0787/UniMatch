@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { universityPageUrl } from '@/lib/universityNavigation';
+import { publicProfilePath, universityPageUrl } from '@/lib/universityNavigation';
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,8 @@ import UniversityPhoto from './UniversityPhoto';
 export default function UniversityCard({ university, programme = comparisonProgrammes(university)[0], budget = undefined, userGpa, userIelts, userTopik, isSaved, saveDisabled = false, savePendingLabel = undefined, onSave, onView = undefined, isComparing, onCompareToggle, compareLimitReached = false, prioritizePhotoLoading = false, previewOnly = false, children = null }) {
     const { t, language } = useLanguage();
     const location = useLocation();
-    const detailUrl = universityPageUrl(university.id, location.pathname + location.search + location.hash, programme?.id);
+    const publicPath = publicProfilePath(university);
+    const detailUrl = publicPath ?? universityPageUrl(university.id, location.pathname + location.search + location.hash, programme?.id);
     const searchCopy = catalogSearchCopy(language);
     const budgetReason = budget?.reason ? searchCopy.budgetReasons[budget.reason] : '';
     const limitLabel = {en:'Limit: 3 universities — remove one first',ru:'Лимит: 3 вуза — сначала уберите один',uz:'Limit: 3 ta universitet — avval bittasini olib tashlang'}[language];
@@ -163,7 +164,7 @@ export default function UniversityCard({ university, programme = comparisonProgr
                         <Button asChild
                             className="w-full rounded-full bg-[#252c2f] hover:bg-[#354044] text-white font-medium min-h-11 h-auto py-2 text-sm"
                         >
-                            <Link id={`university-link-${university.id}`} to={detailUrl} state={{ fromApp: true }} onClick={event => {
+                            <Link id={`university-link-${university.id}`} to={detailUrl} reloadDocument={Boolean(publicPath)} state={{ fromApp: true }} onClick={event => {
                                 if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) onView?.(university);
                             }}>
                             {{en:'Details',ru:'Подробнее',uz:'Batafsil'}[language] || t('university.viewDetails')}

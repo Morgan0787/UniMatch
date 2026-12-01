@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/lib/AuthContext';
-import { universityPageUrl } from '@/lib/universityNavigation';
+import { publicProfilePath, universityPageUrl } from '@/lib/universityNavigation';
 import { isUniversityFavorite, studentProfileQueryOptions, writeConfirmedUniversityFavorite } from '@/lib/studentProfile';
 import { copy } from './content';
 import { uzCopy } from './uz';
@@ -20,7 +20,11 @@ export function useDiscovery(language) {
   const [filter, setFilter] = useState(0);
   const [catalogEnabled, setCatalogEnabled] = useState(() => window.scrollY > 0 || window.location.hash === '#discover');
   const detail = null;
-  const setDetail = row => { if (row?.id) navigate(universityPageUrl(row.id, '/Home'), { state: { fromApp: true } }); };
+  const setDetail = row => {
+    const publicPath = publicProfilePath(row);
+    if (publicPath) window.location.assign(publicPath);
+    else if (row?.id) navigate(universityPageUrl(row.id, '/Home'), { state: { fromApp: true } });
+  };
   const [notice, setNotice] = useState('');
   const [legal, setLegal] = useState(null);
   useEffect(() => {

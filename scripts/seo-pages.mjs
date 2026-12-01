@@ -28,6 +28,87 @@ const countrySlug = name => {
   const canonical = (canonicalCountry(name) || name || '').trim().toLowerCase();
   return COUNTRY_SLUGS[canonical] || canonical.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 };
+const usd = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0, currencyDisplay: 'narrowSymbol' });
+
+function countryStats(institutions, valueOf) {
+  const byCountry = new Map();
+  for (const institution of institutions) {
+    const name = canonicalCountry(institution.country) || institution.country;
+    if (!name) continue;
+    const entry = byCountry.get(name) || { name, institutions: 0, programmes: 0, withValue: 0, min: Infinity, max: -Infinity };
+    entry.institutions += 1;
+    for (const programme of institution.programmes) {
+      entry.programmes += 1;
+      const value = valueOf(programme);
+      if (!Number.isFinite(value)) continue;
+      entry.withValue += 1;
+      entry.min = Math.min(entry.min, value);
+      entry.max = Math.max(entry.max, value);
+    }
+    byCountry.set(name, entry);
+  }
+  return [...byCountry.values()].filter(entry => entry.withValue > 0).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function guideSections(guide, institutions, countryHubs) {
+  if (guide.language !== 'en') return guide.sections;
+  const generated = guide.slug === 'study-abroad-costs' ? tuitionSection(institutions, countryHubs)
+    : guide.slug === 'ielts-for-study-abroad' ? ieltsSection(institutions, countryHubs) : null;
+  return generated ? [guide.sections[0], generated, ...guide.sections.slice(1)] : guide.sections;
+}
+
+function countryCell(row, countryHubs) {
+  const href = countryHubs.get(row.name);
+  return href ? { label: row.name, href } : row.name;
+}
+
+function tuitionSection(institutions, countryHubs) {
+  const rows = countryStats(institutions, programme => programme.tuition?.usd);
+  if (rows.length < 2) return null;
+  const programmes = rows.reduce((sum, row) => sum + row.programmes, 0);
+  const withFee = rows.reduce((sum, row) => sum + row.withValue, 0);
+  const universities = rows.reduce((sum, row) => sum + row.institutions, 0);
+  return {
+    heading: 'Yearly tuition published in this catalogue',
+    paragraphs: [`UniMatch lists ${programmes} bachelor’s programmes from ${universities} institutions; ${withFee} of them publish a tuition figure. The table groups those published fees by country, on a yearly basis.`],
+    table: {
+      compact: true,
+      columns: ['Country', 'Programmes with a fee', 'Yearly tuition (USD)'],
+      rows: rows.map(row => ({
+        cells: [
+          countryCell(row, countryHubs),
+          `${row.withValue} of ${row.programmes}`,
+          row.min === row.max ? usd.format(row.min) : `${usd.format(row.min)} – ${usd.format(row.max)}`,
+        ],
+      })),
+    },
+    note: 'Amounts are converted from the published currency using reference exchange rates and rounded. Semester fees are doubled to estimate a full academic year; credit-hour prices and amounts without a stated period are excluded. A zero fee is a published tuition-free figure. Fee years and student categories differ by programme — confirm each value on the official source linked from the programme profile.',
+  };
+}
+
+function ieltsSection(institutions, countryHubs) {
+  const rows = countryStats(institutions, programme => programme.ieltsMinimum);
+  if (rows.length < 2) return null;
+  const programmes = rows.reduce((sum, row) => sum + row.programmes, 0);
+  const withScore = rows.reduce((sum, row) => sum + row.withValue, 0);
+  const score = value => value.toFixed(1);
+  return {
+    heading: 'IELTS scores published in this catalogue',
+    paragraphs: [`${withScore} of ${programmes} bachelor’s programmes in the catalogue publish an IELTS minimum. The table shows how many programmes per country list a score and the range of those published minimums.`],
+    table: {
+      compact: true,
+      columns: ['Country', 'Programmes with a score', 'Overall minimum'],
+      rows: rows.map(row => ({
+        cells: [
+          countryCell(row, countryHubs),
+          `${row.withValue} of ${row.programmes}`,
+          row.min === row.max ? score(row.min) : `${score(row.min)} – ${score(row.max)}`,
+        ],
+      })),
+    },
+    note: 'Scores apply to specific programmes and intakes, and some universities also set minimums for each section. Check the exact test type, section minimums and validity date on the course page.',
+  };
+}
 const location = institution => [...new Set([institution.city, institution.country].filter(Boolean))].join(', ');
 const profileLabel = institution => `${institution.name} — ${location(institution)}`;
 const institutionLink = institution => ({ href: universityPath(institution), label: institution.name, detail: location(institution) });
@@ -333,9 +414,14 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
   const study = [];
   const articles = [];
 
+  const countryHubs = new Map(Object.entries(countries)
+    .filter(([, country]) => institutions.filter(item => matchesCountry(item.country, country.name)).length >= 3)
+    .map(([key, country]) => [canonicalCountry(country.name) || country.name, countryPath(key)]));
+
   const published = editorial.filter(entry => entry.state === 'published');
   for (const guide of published) {
-    const { language, slug, heading, intro, sections } = guide;
+    const { language, slug, heading, intro } = guide;
+    const sections = guide.sections;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !['en', 'ru', 'uz'].includes(language)
       || !heading?.trim() || !intro?.trim() || !sections?.some(section => section.paragraphs?.some(text => text.trim()))
       || !sections.some(section => section.links?.some(link => ABSOLUTE.test(link.href) && link.detail))) {
@@ -349,7 +435,7 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
     const alternates = alternateEntries.length > 1
       ? Object.fromEntries(alternateEntries.map(entry => [entry.language, `${entry.language === 'en' ? '' : `/${entry.language}`}/guides/${entry.slug}`])) : null;
     if (alternates?.en) alternates['x-default'] = alternates.en;
-    articles.push(page(path, heading, intro, [home, guideIndex], sections, {
+    articles.push(page(path, heading, intro, [home, guideIndex], guideSections(guide, institutions, countryHubs), {
       language, actions: [{ ...survey, label: surveyLabels[language] }, catalog],
       ...(alternates ? { alternates } : {}),
       schema: [{
@@ -392,7 +478,7 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
   const emittedDestinationsMeta = [];
   for (const [key, country] of Object.entries(countries)) {
     const rows = institutions.filter(item => matchesCountry(item.country, country.name));
-    if (rows.length < 3) continue;
+    if (!countryHubs.has(canonicalCountry(country.name) || country.name)) continue;
     const countryLink = { href: countryPath(key), label: `Study in ${country.name}` };
     const subjectLinks = [];
     if (key === 'poland') {

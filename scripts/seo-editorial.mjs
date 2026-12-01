@@ -374,7 +374,7 @@ export const guides = [
     slug: 'ielts-for-study-abroad',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'What IELTS Score Do I Need to Study Abroad?',
     intro: 'Find out how to check which IELTS test and score your course accepts, and when to send your result.',
     sections: [
@@ -402,7 +402,7 @@ export const guides = [
     slug: 'study-abroad-costs',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'How Much Does It Cost to Study Abroad?',
     intro: 'Work out your first-year budget. Add the cost of classes, rent, food and travel, then compare two courses.',
     sections: [

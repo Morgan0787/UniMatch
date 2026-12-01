@@ -176,6 +176,7 @@
   background: rgba(255, 253, 248, .72);
   font-variant-numeric: tabular-nums;
 }
+.discovery-table--compact { min-width: 0; }
 .discovery-table th, .discovery-table td { text-align: left; }
 .discovery-table tbody tr:hover { background: rgba(255, 255, 255, .6); }
 .discovery-details {

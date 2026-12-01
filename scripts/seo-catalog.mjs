@@ -6,6 +6,7 @@ import { normalizeUniversity } from '../src/lib/normalizeUniversity.js';
 import { selectCatalogResults } from '../src/lib/catalogResults.js';
 import { DEFAULT_FILTERS } from '../src/lib/catalogState.js';
 import { canonicalCountry } from '../src/lib/universityGeography.js';
+import { toUsd } from '../src/lib/tuitionCurrency.js';
 
 const DEFAULT_TABLE = 'universities';
 const FETCH_TIMEOUT_MS = 15_000;
@@ -108,6 +109,29 @@ function deadlineShort(value) {
   return `${dates.join(', ')}${timezone ? ` (${timezone})` : ''}`;
 }
 
+function tuitionUsd(fact) {
+  if (!isObject(fact)) return null;
+  const value = fact.status === 'historical_reference' ? fact.historical?.value : fact.value;
+  if (!isObject(value)) return null;
+  const amount = typeof value.amount === 'number' ? value.amount
+    : typeof value.amount === 'string' && value.amount.trim() ? Number(value.amount) : NaN;
+  if (!Number.isFinite(amount) || amount < 0) return null;
+  const yearFactor = { year: 1, semester: 2, academic_year_9_months: 1, '12_months': 1 }[value.period];
+  if (!yearFactor) return null;
+  return toUsd(amount * yearFactor, typeof value.currency === 'string' ? value.currency : '');
+}
+
+function ieltsMinimum(rule) {
+  if (!isObject(rule)) return null;
+  if (rule.type === 'ielts' && Number.isFinite(rule.minimum)) return rule.minimum;
+  if ((rule.type === 'all' || rule.type === 'any') && Array.isArray(rule.children)) {
+    const values = rule.children.map(ieltsMinimum).filter(Number.isFinite);
+    if (!values.length) return null;
+    return rule.type === 'all' ? Math.max(...values) : Math.min(...values);
+  }
+  return null;
+}
+
 function projectProgramme(programme, institution, sources, targetIntakeYear) {
   if (!isObject(programme) || !isObject(programme.facts)) return null;
   const facts = programme.facts;
@@ -179,10 +203,12 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
       value: tuition.value, notice: tuition.notice, status: tuition.status,
       generalAudience: !!tuitionScope && [tuitionScope.studentCategory, tuitionScope.schoolCountry, tuitionScope.credential, tuitionScope.route]
         .every(value => value == null),
+      usd: tuitionUsd(facts.tuition),
     } : null,
     deadline: deadline ? { value: deadline.value, notice: deadline.notice, short: deadlineShort(facts.deadline.value) } : null,
     academicRequirement: academicRequirement ? { value: academicRequirement.value, notice: academicRequirement.notice } : null,
     languageRequirement: languageRequirement ? { value: languageRequirement.value, notice: languageRequirement.notice } : null,
+    ieltsMinimum: languageRequirement ? ieltsMinimum(languageSourceFact.value) : null,
     evidenceSources: [
       ...(teachingLanguage ? teachingLanguageSources.map(source => ({ url: source.url, fact: 'teaching language' })) : []),
       ...(intake ? intakeSources.map(source => ({ url: source.url, fact: 'intake' })) : []),

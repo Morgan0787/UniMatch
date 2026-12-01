@@ -16,6 +16,13 @@ export function isRecommendationsReturn(path) {
   return returnRoute(universityReturnPath(path)) === '/recommendations';
 }
 
+export function publicProfilePath(university) {
+  const catalog = university?.admissionCatalog;
+  const institutionId = catalog?.identity?.institutionId;
+  if (catalog?.status !== 'valid' || typeof institutionId !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(institutionId)) return null;
+  return `/universities/${institutionId}`;
+}
+
 export function universityPageUrl(id, from = '/Search', programmeId = '') {
   const params = new URLSearchParams({ id, from: universityReturnPath(from) });
   if (typeof programmeId === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(programmeId)) params.set('programme', programmeId);

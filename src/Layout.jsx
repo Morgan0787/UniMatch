@@ -281,6 +281,9 @@ function LayoutContent({ children, currentPageName }) {
                                         <Compass size={15} aria-hidden="true" />
                                         <span>{t('footer.findUniversities')}</span>
                                     </Link>
+                                    <a href="/universities" className="product-footer-link">
+                                        <span>{t('footer.allUniversities')}</span>
+                                    </a>
                                     <Link to={createPageUrl('AdmissionsSurvey')} className="product-footer-link">
                                         <Sparkles size={15} aria-hidden="true" />
                                         <span>{guestCta}</span>

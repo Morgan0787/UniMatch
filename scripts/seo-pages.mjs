@@ -1,5 +1,5 @@
 import { SITE_URL } from '../src/lib/seo.js';
-import { homeHero } from '../src/lib/discoveryContent.js';
+import { catalogPath, homeHero } from '../src/lib/discoveryContent.js';
 import { normalizeIntakeText } from '../src/lib/admissions/factPresentation.js';
 import { namedPublicSources } from '../src/lib/admissions/sourcePresentation.js';
 import { canonicalCountry } from '../src/lib/universityGeography.js';
@@ -13,6 +13,8 @@ const universityIndex = { href: '/universities', label: 'University profiles' };
 const countryIndex = { href: '/countries', label: 'Study destinations' };
 const studyIndex = { href: '/study', label: 'Study fields and degrees' };
 const guideIndex = { href: '/guides', label: 'Application guides' };
+const guideIndexLabels = { en: guideIndex.label, ru: 'Руководства по поступлению', uz: 'Qabul bo‘yicha qo‘llanmalar' };
+const guideCatalogLabels = { en: catalog.label, ru: 'Сравнить университеты', uz: 'Universitetlarni solishtirish' };
 const universityPath = institution => `/universities/${institution.slug}`;
 const countryPath = key => `/countries/${key}`;
 const COUNTRY_SLUGS = {
@@ -28,16 +30,14 @@ const countrySlug = name => {
   const canonical = (canonicalCountry(name) || name || '').trim().toLowerCase();
   return COUNTRY_SLUGS[canonical] || canonical.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 };
-const usd = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0, currencyDisplay: 'narrowSymbol' });
-
 function countryStats(institutions, valueOf) {
   const byCountry = new Map();
   for (const institution of institutions) {
     const name = canonicalCountry(institution.country) || institution.country;
     if (!name) continue;
-    const entry = byCountry.get(name) || { name, institutions: 0, programmes: 0, withValue: 0, min: Infinity, max: -Infinity };
-    entry.institutions += 1;
+    const entry = byCountry.get(name) || { name, programmes: 0, withValue: 0, min: Infinity, max: -Infinity };
     for (const programme of institution.programmes) {
+      if (programme.degree.toLowerCase() !== 'bachelor') continue;
       entry.programmes += 1;
       const value = valueOf(programme);
       if (!Number.isFinite(value)) continue;
@@ -47,67 +47,133 @@ function countryStats(institutions, valueOf) {
     }
     byCountry.set(name, entry);
   }
-  return [...byCountry.values()].filter(entry => entry.withValue > 0).sort((a, b) => a.name.localeCompare(b.name));
+  return [...byCountry.values()];
 }
+
+const USD = {
+  en: new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0, currencyDisplay: 'narrowSymbol' }),
+  ru: new Intl.NumberFormat('ru', { style: 'currency', currency: 'USD', maximumFractionDigits: 0, currencyDisplay: 'narrowSymbol' }),
+};
+const guideTableCopy = {
+  en: {
+    tuitionHeading: 'Yearly tuition published in this catalogue',
+    tuitionIntro: ({ programmes, withValue }) => `The table compares published fees for ${withValue} of ${programmes} bachelor’s programmes in the UniMatch catalogue. Past figures are counted separately.`,
+    tuitionColumns: ['Country', 'Programmes with a fee', 'Yearly tuition (USD)'],
+    tuitionCount: ({ withValue, programmes }) => `${withValue} of ${programmes}`,
+    tuitionNote: 'Amounts are converted from the published currency using reference exchange rates and rounded. Semester fees are doubled to estimate a full academic year; credit-hour prices and amounts without a stated period are excluded. A zero fee is a published tuition-free figure. Fee years and student categories differ by programme — confirm each value on the official source linked from the programme profile.',
+    tuitionFootnote: 'Some published fees are preliminary or apply only to particular student categories. Confirm your intake and fee status with the university before budgeting.',
+    historicalTuitionHeading: 'Yearly tuition from earlier academic years',
+    historicalTuitionNote: 'These figures are for earlier academic years and can help with preliminary budgeting. Open the university profile for the fee year, student category and official source. We update fees after the university publishes the new figures and we check them.',
+    ieltsHeading: 'IELTS scores published in this catalogue',
+    ieltsIntro: ({ programmes, withValue }) => `The table compares published IELTS minimums for ${withValue} of ${programmes} bachelor’s programmes in the UniMatch catalogue. Past requirements are counted separately.`,
+    ieltsColumns: ['Country', 'Programmes with a score', 'Overall minimum'],
+    ieltsCount: ({ withValue, programmes }) => `${withValue} of ${programmes}`,
+    ieltsNote: 'Scores apply to specific programmes and intakes, and some universities also set minimums for each section. Check the exact test type, section minimums and validity date on the course page.',
+    ieltsFootnote: 'Check that the university accepts your chosen test format and that the score will still be valid on the date it specifies.',
+    historicalIeltsHeading: 'IELTS scores from earlier intakes',
+    historicalIeltsNote: 'These are past requirements. Open the university profile for the intake and source. We update the table after checking newly published requirements.',
+  },
+  ru: {
+    tuitionHeading: 'Стоимость обучения за год по данным каталога',
+    tuitionIntro: ({ programmes, withValue }) => `Сопоставимая опубликованная плата есть у ${withValue} из ${programmes} программ бакалавриата в каталоге UniMatch. Цены из прошлых учебных лет приведены в отдельной таблице.`,
+    tuitionColumns: ['Страна', 'Программ с ценой', 'Плата за год (USD)'],
+    tuitionCount: ({ withValue, programmes }) => `${withValue} из ${programmes}`,
+    tuitionNote: 'Суммы пересчитаны из валюты публикации по справочным курсам и округлены. Плата за семестр удвоена для оценки учебного года; цена за кредит и суммы без указанного периода не учитываются. Нулевая плата означает официально бесплатное обучение. Учебные годы и категории студентов различаются — проверяйте сумму на официальном источнике в профиле программы.',
+    tuitionFootnote: 'У некоторых сумм статус предварительный или указан тариф для определённой категории студентов. Перед расчётом бюджета уточните в вузе, какой тариф действует для вашего набора.',
+    historicalTuitionHeading: 'Стоимость обучения за прошлые учебные годы',
+    historicalTuitionNote: 'Эти суммы помогают прикинуть бюджет. Учебный год, категорию студентов и источник смотрите в профиле вуза. Данные нового набора появятся после официальной публикации и проверки.',
+    ieltsHeading: 'Минимальные баллы IELTS по данным каталога',
+    ieltsIntro: ({ programmes, withValue }) => `Опубликованный минимум IELTS есть у ${withValue} из ${programmes} программ бакалавриата в каталоге UniMatch. Требования прошлых наборов приведены отдельно, если они есть в каталоге.`,
+    ieltsColumns: ['Страна', 'Программ с баллом', 'Минимальный общий балл'],
+    ieltsCount: ({ withValue, programmes }) => `${withValue} из ${programmes}`,
+    ieltsNote: 'Баллы относятся к конкретным программам и наборам, а некоторые вузы задают минимумы и по отдельным секциям. Проверяйте точный тип теста, минимумы по секциям и срок действия на официальной странице программы.',
+    ieltsFootnote: 'Уточните, принимает ли вуз выбранный формат теста и на какую дату результат должен оставаться действительным.',
+    historicalIeltsHeading: 'Баллы IELTS для прошлых наборов',
+    historicalIeltsNote: 'Год набора и ссылку на источник смотрите в профиле вуза. Данные нового набора появятся после официальной публикации и проверки.',
+  },
+};
 
 function guideSections(guide, institutions, countryHubs) {
-  if (guide.language !== 'en') return guide.sections;
-  const generated = guide.slug === 'study-abroad-costs' ? tuitionSection(institutions, countryHubs)
-    : guide.slug === 'ielts-for-study-abroad' ? ieltsSection(institutions, countryHubs) : null;
-  return generated ? [guide.sections[0], generated, ...guide.sections.slice(1)] : guide.sections;
+  const key = guide.translationKey || guide.slug;
+  const copy = guideTableCopy[guide.language];
+  if (!copy) return guide.sections;
+  const isTuition = key === 'study-abroad-costs';
+  if (!isTuition && key !== 'ielts-for-study-abroad') return guide.sections;
+  const makeSection = isTuition ? tuitionSection : ieltsSection;
+  const generated = [false, true].map(historical => makeSection(copy, guide.language, institutions, countryHubs, historical)).filter(Boolean);
+  return [guide.sections[0], ...generated, ...guide.sections.slice(1)];
 }
 
-function countryCell(row, countryHubs) {
+const countryLabels = {
+  ru: {
+    Austria: 'Австрия', Belgium: 'Бельгия', Canada: 'Канада', 'Czech Republic': 'Чехия', Denmark: 'Дания',
+    Finland: 'Финляндия', France: 'Франция', Germany: 'Германия', Hungary: 'Венгрия', Ireland: 'Ирландия',
+    Italy: 'Италия', Latvia: 'Латвия', Lithuania: 'Литва', Netherlands: 'Нидерланды', Poland: 'Польша',
+    Portugal: 'Португалия', 'South Korea': 'Южная Корея', Spain: 'Испания', Sweden: 'Швеция',
+    Switzerland: 'Швейцария', 'United Kingdom': 'Великобритания', 'United States': 'США',
+  },
+};
+function countryCell(row, countryHubs, language) {
   const href = countryHubs.get(row.name);
-  return href ? { label: row.name, href } : row.name;
+  const label = countryLabels[language]?.[row.name] || row.name;
+  return href ? { label, href } : label;
 }
 
-function tuitionSection(institutions, countryHubs) {
-  const rows = countryStats(institutions, programme => programme.tuition?.usd);
-  if (rows.length < 2) return null;
-  const programmes = rows.reduce((sum, row) => sum + row.programmes, 0);
-  const withFee = rows.reduce((sum, row) => sum + row.withValue, 0);
-  const universities = rows.reduce((sum, row) => sum + row.institutions, 0);
+function metricSection({ heading, intro, columns, count, note, footnote, valueOf, format }, language, institutions, countryHubs) {
+  const stats = countryStats(institutions, valueOf);
+  const rows = stats.filter(row => row.withValue > 0)
+    .map(row => ({ ...row, country: countryCell(row, countryHubs, language) }))
+    .sort((a, b) => (a.country.label || a.country).localeCompare(b.country.label || b.country, language));
+  if (!rows.length) return null;
+  const programmes = stats.reduce((sum, row) => sum + row.programmes, 0);
+  const withValue = rows.reduce((sum, row) => sum + row.withValue, 0);
   return {
-    heading: 'Yearly tuition published in this catalogue',
-    paragraphs: [`UniMatch lists ${programmes} bachelor’s programmes from ${universities} institutions; ${withFee} of them publish a tuition figure. The table groups those published fees by country, on a yearly basis.`],
+    heading,
+    ...(intro ? { paragraphs: [intro({ programmes, withValue })] } : {}),
     table: {
       compact: true,
-      columns: ['Country', 'Programmes with a fee', 'Yearly tuition (USD)'],
+      columns,
       rows: rows.map(row => ({
         cells: [
-          countryCell(row, countryHubs),
-          `${row.withValue} of ${row.programmes}`,
-          row.min === row.max ? usd.format(row.min) : `${usd.format(row.min)} – ${usd.format(row.max)}`,
+          row.country,
+          count(row),
+          row.min === row.max ? format(row.min) : `${format(row.min)} – ${format(row.max)}`,
         ],
       })),
     },
-    note: 'Amounts are converted from the published currency using reference exchange rates and rounded. Semester fees are doubled to estimate a full academic year; credit-hour prices and amounts without a stated period are excluded. A zero fee is a published tuition-free figure. Fee years and student categories differ by programme — confirm each value on the official source linked from the programme profile.',
+    note,
+    footnote,
   };
 }
 
-function ieltsSection(institutions, countryHubs) {
-  const rows = countryStats(institutions, programme => programme.ieltsMinimum);
-  if (rows.length < 2) return null;
-  const programmes = rows.reduce((sum, row) => sum + row.programmes, 0);
-  const withScore = rows.reduce((sum, row) => sum + row.withValue, 0);
-  const score = value => value.toFixed(1);
-  return {
-    heading: 'IELTS scores published in this catalogue',
-    paragraphs: [`${withScore} of ${programmes} bachelor’s programmes in the catalogue publish an IELTS minimum. The table shows how many programmes per country list a score and the range of those published minimums.`],
-    table: {
-      compact: true,
-      columns: ['Country', 'Programmes with a score', 'Overall minimum'],
-      rows: rows.map(row => ({
-        cells: [
-          countryCell(row, countryHubs),
-          `${row.withValue} of ${row.programmes}`,
-          row.min === row.max ? score(row.min) : `${score(row.min)} – ${score(row.max)}`,
-        ],
-      })),
+function tuitionSection(copy, language, institutions, countryHubs, historical) {
+  return metricSection({
+    heading: historical ? copy.historicalTuitionHeading : copy.tuitionHeading,
+    intro: historical ? null : copy.tuitionIntro,
+    columns: copy.tuitionColumns,
+    count: copy.tuitionCount,
+    note: copy.tuitionNote,
+    footnote: historical ? copy.historicalTuitionNote : copy.tuitionFootnote,
+    valueOf: programme => {
+      const tuition = programme.tuition;
+      if (!tuition || tuition.status === 'estimate' || historical !== (tuition.status === 'historical_reference')) return null;
+      return tuition.usd;
     },
-    note: 'Scores apply to specific programmes and intakes, and some universities also set minimums for each section. Check the exact test type, section minimums and validity date on the course page.',
-  };
+    format: USD[language].format,
+  }, language, institutions, countryHubs);
+}
+
+function ieltsSection(copy, language, institutions, countryHubs, historical) {
+  return metricSection({
+    heading: historical ? copy.historicalIeltsHeading : copy.ieltsHeading,
+    intro: historical ? null : copy.ieltsIntro,
+    columns: copy.ieltsColumns,
+    count: copy.ieltsCount,
+    note: copy.ieltsNote,
+    footnote: historical ? copy.historicalIeltsNote : copy.ieltsFootnote,
+    valueOf: programme => historical ? programme.historicalIeltsMinimum : programme.ieltsMinimum,
+    format: new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format,
+  }, language, institutions, countryHubs);
 }
 const location = institution => [...new Set([institution.city, institution.country].filter(Boolean))].join(', ');
 const profileLabel = institution => `${institution.name} — ${location(institution)}`;
@@ -225,10 +291,11 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   const languages = [...new Set(institution.programmes.map(item => item.teachingLanguage).filter(Boolean))];
   const intakes = [...new Set(institution.programmes.map(item => item.intake ? displayIntake(item.intake) : null).filter(Boolean))];
   const tuitions = [...new Set(institution.programmes.map(item => item.tuition?.value).filter(Boolean))];
-  const deadlines = [...new Set(institution.programmes.map(item => item.deadline?.value).filter(Boolean))];
-  const languageValues = [...new Set(institution.programmes.map(item => item.languageRequirement?.value).filter(Boolean))];
+  const deadlines = [...new Set(institution.programmes.map(item => item.deadline?.status === 'current_verified' ? item.deadline.value : null).filter(Boolean))];
+  const languageValues = [...new Set(institution.programmes.map(item => item.languageRequirement?.status === 'current_verified' ? item.languageRequirement.value : null).filter(Boolean))];
   const singleTuition = tuitions.length === 1
     ? institution.programmes.find(item => item.tuition?.value)?.tuition : null;
+  const hasTuitionReferences = institution.programmes.some(item => item.tuition && item.tuition.status !== 'current_verified');
   const intro = [
     `${institution.name} (${where}) lists ${programmeCount === 1 ? 'one programme' : `${programmeCount} programmes`} in the UniMatch catalog.`,
     languages.length ? `Teaching language${languages.length > 1 ? 's' : ''}: ${languages.join(', ')}.` : null,
@@ -335,7 +402,9 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     },
     tuitions.length ? {
       question: `How much does it cost to study at ${name}?`,
-      answer: tuitions.length === 1
+      answer: hasTuitionReferences
+        ? 'The table lists the available fees and references with their fee year, student category and any limitations. Verify the current fee on the official source.'
+        : tuitions.length === 1
         ? `The catalog lists tuition of ${tuitions[0]}. Confirm the fee year, study period and student category on the official source.`
         : `Tuition differs by programme; the table above lists the published value and fee year for every programme. Confirm the study period and student category on the official source.`,
     } : {
@@ -435,8 +504,8 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
     const alternates = alternateEntries.length > 1
       ? Object.fromEntries(alternateEntries.map(entry => [entry.language, `${entry.language === 'en' ? '' : `/${entry.language}`}/guides/${entry.slug}`])) : null;
     if (alternates?.en) alternates['x-default'] = alternates.en;
-    articles.push(page(path, heading, intro, [home, guideIndex], guideSections(guide, institutions, countryHubs), {
-      language, actions: [{ ...survey, label: surveyLabels[language] }, catalog],
+    articles.push(page(path, heading, intro, [home, { ...guideIndex, label: guideIndexLabels[language] }], guideSections(guide, institutions, countryHubs), {
+      language, actions: [{ ...survey, label: surveyLabels[language] }, { href: catalogPath(language), label: guideCatalogLabels[language] }],
       ...(alternates ? { alternates } : {}),
       schema: [{
         '@type': 'Article', headline: heading, description: intro, inLanguage: language,

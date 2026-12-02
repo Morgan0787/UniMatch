@@ -169,16 +169,23 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
   const country = canonicalCountry(safeText(verifiedLocation?.country) || safeText(institution.country));
   const campus = safeText(verifiedLocation?.campus);
 
-  const tuition = projectDescriptiveFact(facts.tuition, 'tuition', sources);
+  const tuition = projectDescriptiveFact(facts.tuition, 'tuition', sources, {
+    includeScope: facts.tuition?.status === 'historical_reference',
+  });
   const tuitionScope = facts.tuition?.scope;
-  const deadline = projectDescriptiveFact(facts.deadline, 'deadline', sources);
+  const deadline = projectDescriptiveFact(facts.deadline, 'deadline', sources, {
+    includeScope: facts.deadline?.status === 'historical_reference',
+  });
   const academicRequirement = facts.requirementPolicy === null
     ? projectDescriptiveFact(facts.academicRequirement, 'rule', sources)
     : null;
   const languageSourceFact = facts.languageThreshold && facts.languageThreshold.status !== 'unknown'
     ? facts.languageThreshold
     : facts.languageRequirement;
-  const languageRequirement = projectDescriptiveFact(languageSourceFact, 'rule', sources);
+  const languageRequirement = projectDescriptiveFact(languageSourceFact, 'rule', sources, {
+    includeScope: languageSourceFact?.status === 'historical_reference',
+  });
+  const historicalLanguage = languageSourceFact?.status === 'historical_reference';
 
   const includedFacts = [nameFact, degreeFact];
   if (field) includedFacts.push(fieldFact);
@@ -205,10 +212,13 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
         .every(value => value == null),
       usd: tuitionUsd(facts.tuition),
     } : null,
-    deadline: deadline ? { value: deadline.value, notice: deadline.notice, short: deadlineShort(facts.deadline.value) } : null,
+    deadline: deadline ? { value: deadline.value, notice: deadline.notice, status: deadline.status, short: deadlineShort(facts.deadline.value) } : null,
     academicRequirement: academicRequirement ? { value: academicRequirement.value, notice: academicRequirement.notice } : null,
-    languageRequirement: languageRequirement ? { value: languageRequirement.value, notice: languageRequirement.notice } : null,
-    ieltsMinimum: languageRequirement ? ieltsMinimum(languageSourceFact.value) : null,
+    languageRequirement: languageRequirement
+      ? { value: languageRequirement.value, notice: languageRequirement.notice, status: languageRequirement.status } : null,
+    ieltsMinimum: languageRequirement && !historicalLanguage && languageSourceFact.status !== 'estimate'
+      ? ieltsMinimum(languageSourceFact.value) : null,
+    historicalIeltsMinimum: languageRequirement && historicalLanguage ? ieltsMinimum(languageSourceFact.historical?.value) : null,
     evidenceSources: [
       ...(teachingLanguage ? teachingLanguageSources.map(source => ({ url: source.url, fact: 'teaching language' })) : []),
       ...(intake ? intakeSources.map(source => ({ url: source.url, fact: 'intake' })) : []),

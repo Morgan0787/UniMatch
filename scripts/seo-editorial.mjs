@@ -173,13 +173,13 @@ export const guides = [
     slug: 'check-university-application-requirements',
     language: 'en',
     datePublished: '2026-11-11',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'How to check university application requirements',
     intro: 'Turn an overseas university shortlist into a checklist you can verify. Keep one record per programme and intake so requirements for different degrees or applicant groups do not get mixed together.',
     sections: [
       {
         heading: 'Record the exact programme and intake',
-        paragraphs: ['Save the official programme and admissions links. Record the degree, campus, teaching language and intake. For example, in Poland you apply directly to each institution and use its programme page to confirm the required documents and deadlines.'],
+        paragraphs: ['Save the official programme and admissions links. Record the degree, campus, teaching language and intake. For example, in Poland you apply directly to each institution and use its programme page to confirm the required documents and deadlines.', 'Copy these fields into your shortlist: programme, campus, intake, applicant category, deadline, official link and date checked.'],
         links: [polandSource],
       },
       {
@@ -199,13 +199,13 @@ export const guides = [
     slug: 'kak-proverit-trebovaniya-k-postupleniyu',
     language: 'ru',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'Как проверить требования к поступлению в зарубежный университет',
     intro: 'Превратите список зарубежных вузов в понятный чек-лист перед подачей документов. Ведите отдельную карточку для каждой программы и года набора, чтобы не смешивать условия разных стран и факультетов.',
     sections: [
       {
         heading: 'Фиксируйте точную программу и набор',
-        paragraphs: ['Сохраняйте прямые ссылки на официальную страницу программы и приёмной комиссии. Записывайте степень, кампус, язык обучения, дату проверки и дедлайн именно для вашей категории абитуриента (например, non-EU).'],
+        paragraphs: ['Сохраняйте прямые ссылки на официальную страницу программы и приёмной комиссии. Записывайте степень, кампус, язык обучения, дату проверки и дедлайн именно для вашей категории абитуриента (например, non-EU).', 'Скопируйте в список поля: программа, кампус, набор, категория абитуриента, дедлайн, официальная ссылка и дата проверки.'],
         links: [polandSource, ukSource],
       },
       {
@@ -221,13 +221,13 @@ export const guides = [
     slug: 'universitet-qabul-talablarini-tekshirish',
     language: 'uz',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'Xorijiy universitetga qabul talablarini qanday tekshirish mumkin',
     intro: 'Xorijiy universitetlar ro‘yxatini hujjat topshirishdan oldin aniq tekshiruv jadvaliga aylantiring. Turli davlat va fakultet talablarini aralashtirib yubormaslik uchun har bir dastur va qabul yili uchun alohida yozuv yuriting.',
     sections: [
       {
         heading: 'Aniq dastur, til va qabul davrini qayd eting',
-        paragraphs: ['Har bir universitet profilidagi rasmiy dastur va qabul sahifasini saqlab qo‘ying. Ta’lim bosqichi, kampus, o‘qitish tili va xalqaro abituriyentlar uchun amal qiladigan hujjat topshirish muddatini yozib oling.'],
+        paragraphs: ['Har bir universitet profilidagi rasmiy dastur va qabul sahifasini saqlab qo‘ying. Ta’lim bosqichi, kampus, o‘qitish tili va xalqaro abituriyentlar uchun amal qiladigan hujjat topshirish muddatini yozib oling.', 'Jadvalga dastur, kampus, qabul davri, abituriyent toifasi, muddat, rasmiy havola va tekshirgan sanangizni kiriting.'],
         links: [polandSource, ukSource],
       },
       {
@@ -243,13 +243,13 @@ export const guides = [
     slug: 'compare-tuition-and-english-programmes',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'How to compare tuition fees and English-taught bachelor’s programmes',
     intro: 'Compare international bachelor’s tuition across currencies, billing periods and fee categories accurately, while keeping tuition budgets separate from living costs.',
     sections: [
       {
         heading: 'Match the billing period and student category',
-        paragraphs: ['Universities publish tuition per year, per semester or per credit, and often distinguish domestic or EU fees from international non-EU rates. Always verify the exact scope on the programme source before comparing totals.'],
+        paragraphs: ['Universities publish tuition per year, per semester or per credit, and often distinguish domestic or EU fees from international non-EU rates. Always verify the exact scope on the programme source before comparing totals.', 'Record the amount, currency, billing period, fee year, student category and mandatory fees. Flag earlier figures and annualise fees only when the university confirms the number of billable semesters or credits.'],
         links: [netherlandsSource, finlandSource],
       },
       {
@@ -265,13 +265,13 @@ export const guides = [
     slug: 'sravnenie-stoimosti-obucheniya-i-programm-na-angliyskom',
     language: 'ru',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'Как сравнивать стоимость обучения и программы бакалавриата на английском',
     intro: 'Сравнивайте стоимость обучения за рубежом корректно: учитывайте валюту, период оплаты и статус абитуриента (EU или non-EU), отделяя плату за учёбу от расходов на проживание.',
     sections: [
       {
         heading: 'Сверяйте период оплаты и категорию студента',
-        paragraphs: ['В разных странах цена указывается за год, семестр или кредит. Перед расчётом бюджета уточните, для какой категории студентов (international / non-EU) указана сумма на официальной странице программы.'],
+        paragraphs: ['В разных странах цена указывается за год, семестр или кредит. Перед расчётом бюджета уточните, для какой категории студентов (international / non-EU) указана сумма на официальной странице программы.', 'Запишите сумму, валюту, период оплаты, учебный год, категорию и обязательные сборы. Помечайте старые цены годом. Пересчитывайте цену в годовую, когда вуз подтверждает число оплачиваемых семестров или кредитов.'],
         links: [netherlandsSource, finlandSource],
       },
       {
@@ -287,13 +287,13 @@ export const guides = [
     slug: 'oqish-haqi-va-ingliz-tilidagi-bakalavr-dasturlarini-solishtirish',
     language: 'uz',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'O‘qish haqi va ingliz tilidagi bakalavr dasturlarini qanday solishtirish mumkin',
     intro: 'Turli mamlakatlardagi o‘qish haqini valyuta, to‘lov davri va talaba toifasi (xalqaro / non-EU) bo‘yicha to‘g‘ri taqqoslang hamda yashash xarajatlarini alohida hisoblang.',
     sections: [
       {
         heading: 'To‘lov davri va talaba toifasini aniqlang',
-        paragraphs: ['Universitetlar o‘qish narxini yiliga, semestrga yoki kreditga qarab belgilaydi. Bir nechta dasturni solishtirishdan oldin ko‘rsatilgan summa xalqaro talabalar uchun ekanini rasmiy manbadan tekshiring.'],
+        paragraphs: ['Universitetlar o‘qish narxini yiliga, semestrga yoki kreditga qarab belgilaydi. Bir nechta dasturni solishtirishdan oldin ko‘rsatilgan summa xalqaro talabalar uchun ekanini rasmiy manbadan tekshiring.', 'Summa, valyuta, to‘lov davri, o‘quv yili, talaba toifasi va majburiy yig‘imlarni yozing. Eski narxni yili bilan belgilang. Universitet to‘lanadigan semestr yoki kredit sonini tasdiqlasa, yillik summani hisoblang.'],
         links: [netherlandsSource, finlandSource],
       },
       {
@@ -309,13 +309,13 @@ export const guides = [
     slug: 'prepare-academic-documents-and-language-scores',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'Preparing transcripts, GPA scales and language certificates for bachelor’s applications',
     intro: 'Organise your secondary school transcripts, original grading scale, official translations and IELTS or TOPIK validity dates early so deadlines do not catch you off guard.',
     sections: [
       {
         heading: 'Keep your original GPA scale clearly documented',
-        paragraphs: ['Universities evaluate applicants on their original national grading system or request certified evaluations rather than informal estimates. Keep official transcripts showing both grades and grading scales ready.'],
+        paragraphs: ['Universities evaluate applicants on their original national grading system or request certified evaluations rather than informal estimates. Keep official transcripts showing both grades and grading scales ready.', 'For each document, record who issues it, whether a certified translation or direct submission is required, and the date it must arrive.'],
         links: [usaSource, irelandSource],
       },
       {
@@ -331,13 +331,13 @@ export const guides = [
     slug: 'podgotovka-dokumentov-gpa-i-yazykovyh-sertifikatov',
     language: 'ru',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'Подготовка аттестата, GPA и языковых сертификатов для поступления на бакалавриат',
     intro: 'Заранее подготовьте выписку оценок в оригинальной шкале, переводы документов и действительный сертификат IELTS или TOPIK, чтобы вовремя уложиться в приёмные окна.',
     sections: [
       {
         heading: 'Сохраняйте оригинальную шкалу оценок',
-        paragraphs: ['Приёмные комиссии оценивают аттестат в исходной национальной системе или запрашивают официальную нострификацию. Не опирайтесь на примерные пересчёты без подтверждения со стороны вуза.'],
+        paragraphs: ['Приёмные комиссии оценивают аттестат в исходной национальной системе или запрашивают официальную нострификацию. Не опирайтесь на примерные пересчёты без подтверждения со стороны вуза.', 'Для каждого документа запишите, кто его выдаёт, нужен ли заверенный перевод, кто должен отправить файл и к какой дате его должен получить вуз.'],
         links: [usaSource, irelandSource],
       },
       {
@@ -353,13 +353,13 @@ export const guides = [
     slug: 'attestat-gpa-va-til-sertifikatlarini-tayyorlash',
     language: 'uz',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'Bakalavriatga hujjat topshirishda attestat, GPA va til sertifikatlarini tayyorlash',
     intro: 'Qabul muddatlariga ulgurish uchun maktab baholari ko‘chirmasi, asl baholash shkalasi, rasmiy tarjimalar hamda IELTS yoki TOPIK sertifikatlaringizni oldindan tayyorlab qo‘ying.',
     sections: [
       {
         heading: 'Asl baholash shkalasini saqlab qo‘ying',
-        paragraphs: ['Universitetlar abituriyentlarni milliy baholash tizimi asosida yoki rasmiy tasdiqlangan baholash hujjati orqali ko‘rib chiqadi. Universitet tasdiqlamagan taxminiy GPA konvertatsiyasiga tayanmang.'],
+        paragraphs: ['Universitetlar abituriyentlarni milliy baholash tizimi asosida yoki rasmiy tasdiqlangan baholash hujjati orqali ko‘rib chiqadi. Universitet tasdiqlamagan taxminiy GPA konvertatsiyasiga tayanmang.', 'Har bir hujjat uchun uni kim berishini, tasdiqlangan tarjima kerakligini, kim yuborishini va universitet uni qachon olishi kerakligini yozib qo‘ying.'],
         links: [usaSource, irelandSource],
       },
       {
@@ -371,6 +371,7 @@ export const guides = [
   },
   {
     state: 'published',
+    translationKey: 'ielts-for-study-abroad',
     slug: 'ielts-for-study-abroad',
     language: 'en',
     datePublished: '2026-11-22',
@@ -399,6 +400,36 @@ export const guides = [
   },
   {
     state: 'published',
+    translationKey: 'ielts-for-study-abroad',
+    slug: 'kakoy-ball-ielts-nuzhen-dlya-ucheby-za-rubezhom',
+    language: 'ru',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    heading: 'Какой балл IELTS нужен для учёбы за рубежом?',
+    intro: 'Узнайте, как проверить, какой тип теста IELTS и какой балл принимает ваша программа, и когда отправить результат.',
+    sections: [
+      {
+        heading: 'Начните со страницы программы',
+        paragraphs: ['Откройте страницу университета для вашей программы и года начала обучения. Проверьте, принимает ли программа IELTS и какой тип теста сдавать. Обратите внимание на два числа: общий балл и минимальный балл за каждую часть теста.'],
+        links: [
+          { label: 'Тест IELTS Academic', href: 'https://ielts.org/take-a-test/test-types/ielts-academic-test', detail: 'Проверено 22 ноября 2026' },
+          { label: 'Как университеты устанавливают баллы IELTS', href: 'https://ielts.org/organisations/academic-institutions', detail: 'Проверено 22 ноября 2026' },
+        ],
+      },
+      {
+        heading: 'Составьте чек-лист баллов и дат',
+        paragraphs: ['Скопируйте этот список в заметку по каждой программе. Если что-то неясно, спросите университет до записи на тест. Оставьте время на получение и отправку результата.'],
+        items: ['Название программы и дата начала', 'Тип и формат IELTS, которые принимает университет', 'Общий балл и нужный балл за аудирование, чтение, письмо и говорение', 'Последний день отправки результата'],
+      },
+      {
+        heading: 'Разберите пример',
+        paragraphs: ['Предположим, программа требует 6,5 в целом и 6,0 за каждую часть. Если у вас 6,5 в целом, но 5,5 за письмо, балла за письмо всё равно не хватает. Проверяйте оба показателя на официальной странице программы.'],
+      },
+    ],
+  },
+  {
+    state: 'published',
+    translationKey: 'study-abroad-costs',
     slug: 'study-abroad-costs',
     language: 'en',
     datePublished: '2026-11-22',
@@ -427,10 +458,40 @@ export const guides = [
   },
   {
     state: 'published',
+    translationKey: 'study-abroad-costs',
+    slug: 'skolko-stoit-uchitsya-za-rubezhom',
+    language: 'ru',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    heading: 'Сколько стоит учёба за рубежом?',
+    intro: 'Рассчитайте бюджет первого года. Сложите плату за обучение, жильё, питание и дорогу, затем сравните две программы.',
+    sections: [
+      {
+        heading: 'Соберите расходы за полный год',
+        paragraphs: ['Начните с платы за обучение. Найдите цену для иностранных студентов на сайте университета. Затем узнайте стоимость жизни в этом городе. Запишите валюту и проверьте, указана ли цена за месяц, семестр или год.'],
+        links: [
+          { label: 'Руководство EducationUSA по стоимости обучения в США', href: 'https://www.educationusa.state.gov/your-5-steps-us-study/finance-your-studies/undergraduate', detail: 'Проверено 22 ноября 2026' },
+          { label: 'Оценка расходов на жизнь в Дублине от Trinity College Dublin', href: 'https://www.tcd.ie/study/international/welcome/cost-of-living/', detail: 'Пример бюджета вуза. Проверено 22 ноября 2026' },
+        ],
+      },
+      {
+        heading: 'Добавьте расходы сверх обучения',
+        paragraphs: ['Уточните у университета, что входит в цену. По жилью проверьте, отдельно ли оплачиваются вода, электричество и интернет. Если цены по-прежнему нет, отметьте её как «уточнить». Если у вас есть подтверждённая стипендия, выясните, что она покрывает и когда её начислят.'],
+        items: ['Обучение, сборы вуза и учебники', 'Жильё, питание, местный транспорт и страховка', 'Разовые расходы: перелёт, визовый сбор, перевод документов'],
+      },
+      {
+        heading: 'Сравнивайте два варианта честно',
+        paragraphs: ['Пример с условными ценами. Программа A: 8 000 € за обучение и 7 000 € на жизнь, итого 15 000 € за год. Программа B: 6 000 € за обучение и 10 000 € на жизнь, итого 16 000 €. Сравнивайте суммы за один и тот же период и в одной валюте.'],
+      },
+    ],
+  },
+  {
+    state: 'published',
+    translationKey: 'study-abroad-application-timeline',
     slug: 'study-abroad-application-timeline',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-11-22',
+    dateModified: '2026-12-02',
     heading: 'When Should I Apply to Study Abroad?',
     intro: 'Use your course deadline to decide when to start looking, book a test and ask for school documents.',
     sections: [
@@ -438,7 +499,7 @@ export const guides = [
         heading: 'Start from the course deadline',
         paragraphs: ['Find the course page for the year you want to start. Write down the last day to apply. If you need a scholarship or a test, check those dates too. For U.S. study, EducationUSA suggests starting your research 12 to 18 months before classes begin. Use your own university’s dates to make your plan.'],
         links: [
-          { label: 'EducationUSA guide to researching U.S. universities', href: 'https://www.educationusa.state.gov/your-5-steps-us-study/research-your-options', detail: 'Checked 22 November 2026' },
+          { label: 'EducationUSA guide to researching U.S. universities', href: 'https://www.educationusa.state.gov/your-5-steps-us-study/research-your-options/undergraduate', detail: 'Checked 2 December 2026' },
         ],
       },
       {
@@ -449,6 +510,34 @@ export const guides = [
       {
         heading: 'Put the dates on your calendar',
         paragraphs: ['Imagine your application is due on 15 January. If your school needs two weeks to send your grades, ask before the end of December and leave extra days for holidays. Save a reminder to check that your grades arrived before you send your application. Use this same approach for tests and letters.'],
+      },
+    ],
+  },
+  {
+    state: 'published',
+    translationKey: 'study-abroad-application-timeline',
+    slug: 'kogda-podavat-dokumenty-na-uchebu-za-rubezhom',
+    language: 'ru',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    heading: 'Когда подавать документы на учёбу за рубежом?',
+    intro: 'Отталкивайтесь от дедлайна программы, чтобы решить, когда начинать поиск, записываться на тест и запрашивать школьные документы.',
+    sections: [
+      {
+        heading: 'Начните с дедлайна программы',
+        paragraphs: ['Найдите страницу программы для года, в котором хотите начать учёбу. Запишите последний день подачи. Если нужны стипендия или тест, проверьте и эти даты. Для учёбы в США EducationUSA советует начинать поиск за 12–18 месяцев до начала занятий. Стройте план по датам своего университета.'],
+        links: [
+          { label: 'Руководство EducationUSA по поиску университетов США', href: 'https://www.educationusa.state.gov/your-5-steps-us-study/research-your-options/undergraduate', detail: 'Проверено 22 ноября 2026' },
+        ],
+      },
+      {
+        heading: 'Двигайтесь назад небольшими шагами',
+        paragraphs: ['Начните с задач, которые занимают много времени. Дайте школе время отправить оценки и оставьте запас на ответы университета. Ведите отдельный план по каждой программе.'],
+        items: ['Сравните программы и проверьте даты на сайтах вузов', 'Запишитесь на тест заранее, чтобы результат успел прийти', 'Запросите школьные документы, рекомендации или переводы, если они нужны', 'Отправьте заявку и убедитесь, что университет её получил', 'Добавьте более поздние даты по финансированию, визе и жилью'],
+      },
+      {
+        heading: 'Отметьте даты в календаре',
+        paragraphs: ['Предположим, заявку нужно подать 15 января. Если школе нужно две недели на отправку оценок, попросите об этом до конца декабря и оставьте запас на праздники. Поставьте напоминание проверить, что оценки дошли, до отправки заявки. Так же поступайте с тестами и рекомендациями.'],
       },
     ],
   },

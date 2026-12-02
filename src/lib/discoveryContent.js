@@ -3,7 +3,7 @@ import { getWikimediaResponsiveSources } from './admissions/presentation.js';
 
 /** @typedef {{label: string, href: string, detail?: string}} DiscoveryLink */
 /** @typedef {{columns: string[], compact?: boolean, rows: Array<{cells: Array<string | {label: string, href: string}>, note?: string}>}} DiscoveryTable */
-/** @typedef {{heading: string, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, links?: DiscoveryLink[]}} DiscoverySection */
+/** @typedef {{heading: string, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[]}} DiscoverySection */
 /** @typedef {{
  * path: string, language: string, heading: string, intro: string,
  * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[],
@@ -114,11 +114,12 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
   const breadcrumbs = guide ? page.breadcrumbs?.filter(({ href }) => href !== '/') : page.breadcrumbs;
   const canvas = standalone ? 'discovery-canvas' : 'discovery-canvas discovery-embedded';
   const actions = !directory && page.actions?.length ? linkList(page.actions) : null;
+  const copy = catalogCopy[page.language] || catalogCopy.en;
   return h('main', { className: guide ? `${canvas} discovery-guides` : canvas },
     h('div', { className: 'discovery-card' },
       standalone && h('header', { className: 'discovery-header' },
         h('a', { href: '/', className: 'discovery-brand' }, 'UniMatch'),
-        h('a', { href: '/Search', className: 'discovery-link text-sm font-medium' }, 'Explore catalog')),
+        h('a', { href: catalogPath(page.language), className: 'discovery-link text-sm font-medium' }, copy.searchHeroTitle)),
       breadcrumbs?.length ? h('nav', { 'aria-label': 'Breadcrumb', className: 'discovery-breadcrumb mb-5 text-sm' },
         h('ol', { className: 'flex flex-wrap gap-x-2 gap-y-1' }, breadcrumbs.map(({ href, label }, i) =>
           h('li', { key: `${href}-${i}`, className: 'inline-flex items-center' }, h('a', { href, className: 'inline-flex items-center min-h-[36px] py-1' }, label))))) : null,
@@ -141,7 +142,7 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
 
 /** @param {{sections: DiscoverySection[], cards?: boolean}} props */
 export function DiscoverySections({ sections, cards = false }) {
-  return sections.map(({ heading, paragraphs, items, table, note, links }) => h('section', { key: heading, className: 'mb-7' },
+  return sections.map(({ heading, paragraphs, items, table, note, footnote, links }) => h('section', { key: heading, className: 'mb-7' },
     h('h2', { className: 'text-xl font-semibold mb-3' }, heading),
     paragraphs?.map((paragraph, i) => h('p', { key: i, className: 'leading-relaxed mb-3' }, paragraph)),
     items?.length ? h('ul', { className: 'space-y-3 pl-5 list-disc' }, items.map((item, i) => h('li', { key: i }, item))) : null,
@@ -158,6 +159,7 @@ export function DiscoverySections({ sections, cards = false }) {
             h('td', { colSpan: table.columns.length, className: 'px-3 pb-3 text-xs text-[#47443f] border-b border-[#e4e0d8]' }, row.note)) : null,
         ])))) : null,
     note ? h('p', { className: 'text-xs text-[#47443f] mb-3' }, note) : null,
+    footnote ? h('p', { className: 'text-xs leading-relaxed text-[#6b645b] mb-3' }, footnote) : null,
     links?.length ? linkList(links, cards) : null));
 }
 

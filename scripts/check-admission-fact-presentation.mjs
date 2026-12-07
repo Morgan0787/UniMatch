@@ -8,6 +8,7 @@ const fact = (value, extra = {}) => ({ status: 'current_verified', value, applic
 const tuition = describePublicFact(fact({ amount: 12500, currency: 'USD', period: 'semester', feeYear: '2026–27' }), 'en', 'tuition');
 assert.equal(tuition.value, '$12,500 / semester (2026–27)');
 assert.deepEqual(tuition.sourceIds, ['official']);
+assert.equal(describePublicFact(fact({ amount: 17500, currency: 'USD', period: 'year', label: 'tuition; degree; inferred_from_annual_course_fee_context' }), 'en', 'tuition').value, '$17,500 / year');
 const eur = { amount: 12345.6789, currency: 'EUR', period: 'credit_hour', feeYear: '2026' };
 const eurQuote = describePublicFact(fact(eur), 'en', 'tuition');
 assert.equal(eurQuote.value, `${formatUsd(toUsd(eur.amount, eur.currency), 'en')} / credit hour (2026)`);
@@ -37,6 +38,10 @@ assert.equal(rule.value, 'minimum 3.5 on the original 4-point scale and (IELTS m
 assert.ok(rule.value.includes('original 4-point scale'));
 assert.ok(rule.value.includes('IELTS minimum 6.5 or IELTS minimum 7'));
 assert.ok(rule.value.includes('test date validity also applies'));
+const incompleteRule = describePublicFact(fact({
+  type: 'all', children: [{ type: 'grade', minimum: 85, scale: '100' }, { type: 'unknown' }],
+}), 'en', 'rule');
+assert.equal(incompleteRule.value, 'minimum 85 on the original 100-point scale and a condition to confirm with the university');
 const detailedIelts = describePublicFact(fact({
   type: 'ielts', minimum: 6.5, sections: { Writing: 6, Speaking: 6.5 }, validityYears: 2, referenceDate: '2027-01-01',
 }), 'en', 'rule');

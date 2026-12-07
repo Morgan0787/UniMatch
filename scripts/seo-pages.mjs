@@ -560,11 +560,20 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
       });
       if (selectedProgrammes.length >= 2) {
         const path = '/study/computer-science-in-poland';
+        const lodzEnglishProgramme = selectedProgrammes.find(({ institution, programme }) =>
+          institution.slug === 'oc90-038' && programme.name === 'Computer Science (in English)' && !programme.teachingLanguage);
+        const lodzSource = {
+          href: 'https://apply.p.lodz.pl/en/kierunek/first-cycle-computer-science',
+          label: 'Lodz University of Technology — first-cycle Computer Science',
+          detail: 'Teaching language listed on the official programme page. Checked 7 December 2026.',
+        };
         const links = selectedProgrammes.map(({ institution, programme }) => ({ ...institutionLink(institution), detail: programme.name }));
         const programmeDifferences = selectedProgrammes.map(({ institution, programme }) => [
           `${programme.name} — ${institution.name}`,
           programme.campus ? `Campus: ${programme.campus}` : null,
-          programme.teachingLanguage ? `Verified teaching language: ${programme.teachingLanguage}` : 'Teaching language: not confirmed in this record',
+          programme.teachingLanguage ? `Verified teaching language: ${programme.teachingLanguage}`
+            : programme === lodzEnglishProgramme?.programme ? 'Teaching language: English (official programme listing)'
+            : 'Teaching language: not confirmed in this record',
           programme.intake ? `Published intake: ${displayIntake(programme.intake)}` : 'Intake: not confirmed in this record',
           programme.tuition
             ? `${programme.tuition.status === 'current_verified' ? 'Current verified tuition' : 'Tuition reference'}: ${programme.tuition.value}${programme.tuition.notice ? ` — ${programme.tuition.notice}` : ''}`
@@ -576,6 +585,9 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
             label: source.title,
             detail: `${institution.name} · ${programme.name} · Checked ${source.checkedAt}`,
           })));
+        if (lodzEnglishProgramme && !programmeSources.some(source => source.href === lodzSource.href)) {
+          programmeSources.unshift(lodzSource);
+        }
         const broadComputerScience = study.find(hub => hub.path === '/study/computer-science');
         study.push(page(path, 'Study computer science in Poland',
           'Compare selected bachelor’s programmes in computer science at Polish universities. Start with the programme name and campus, then follow the sources on each university profile.',

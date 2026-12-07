@@ -166,6 +166,35 @@ export const countries = {
   },
 };
 
+const uweComputerScience = 'https://courses.uwe.ac.uk/G400/2027/computer-science';
+const manchesterComputerScience = 'https://www.manchester.ac.uk/study/undergraduate/courses/2027/00560/bsc-computer-science/all-content/';
+
+const firstYearBudgetRows = [
+  { cells: [
+    'UWE Bristol',
+    { label: '£17,500', href: uweComputerScience },
+    { label: '£14,000–£15,000', href: 'https://www.uwe.ac.uk/courses/fees' },
+    '£31,500–£32,500',
+  ] },
+  { cells: [
+    'University of Manchester',
+    { label: '£39,700', href: manchesterComputerScience },
+    { label: '£15,030', href: 'https://www.manchester.ac.uk/study/undergraduate/fees-and-funding/cost-of-living/' },
+    '£54,730',
+  ] },
+  { cells: [
+    'Trinity College Dublin',
+    { label: '€30,450', href: 'https://www.tcd.ie/courses/undergraduate/fees/' },
+    { label: '€19,937–€29,050', href: 'https://www.tcd.ie/study/international/welcome/cost-of-living/' },
+    '€50,387–€59,500',
+  ] },
+];
+
+const ieltsExampleRows = [
+  { cells: [{ label: 'UWE Bristol', href: uweComputerScience }, '6.0', '5.5'] },
+  { cells: [{ label: 'University of Manchester', href: manchesterComputerScience }, '6.5', '6.5'] },
+];
+
 export const guides = [
   {
     state: 'published',
@@ -375,13 +404,19 @@ export const guides = [
     slug: 'ielts-for-study-abroad',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-07',
     heading: 'What IELTS Score Do I Need to Study Abroad?',
-    intro: 'Find out how to check which IELTS test and score your course accepts, and when to send your result.',
+    intro: 'For 2027 Computer Science entry, UWE Bristol asks for IELTS 6.0 overall and 5.5 in each section. Manchester asks for 6.5 overall and in each section.',
     sections: [
       {
+        heading: 'IELTS scores for two Computer Science degrees',
+        paragraphs: ['Published IELTS Academic minimums for 2027 entry.'],
+        table: { columns: ['University and course requirements', 'Overall', 'Each section'], rows: ieltsExampleRows },
+        note: 'With 6.5 overall, 6.0 in Writing and at least 5.5 in the other sections, you meet UWE Bristol’s IELTS minimum. Manchester requires at least 6.5 in Writing and in each of the other sections.',
+      },
+      {
         heading: 'Start with the course page',
-        paragraphs: ['Open the university page for your course and start date. Check if the course accepts IELTS and which type of test to take. Look for two numbers: the overall score and the lowest score allowed in each part of the test.'],
+        paragraphs: ['Use the official page for your degree and entry year. Check the accepted test format, minimum for Listening, Reading, Writing and Speaking, and deadline for sending your results.'],
         links: [
           { label: 'IELTS Academic test', href: 'https://ielts.org/take-a-test/test-types/ielts-academic-test', detail: 'Checked 22 November 2026' },
           { label: 'How universities set IELTS scores', href: 'https://ielts.org/organisations/academic-institutions', detail: 'Checked 22 November 2026' },
@@ -392,10 +427,6 @@ export const guides = [
         paragraphs: ['Copy this list into a note for each course. If anything is unclear, ask the university before you book a test. Leave enough time to get your result and send it.'],
         items: ['Course name and start date', 'IELTS test type and format accepted by the university', 'Overall score and the score you need in Listening, Reading, Writing and Speaking', 'Last day to send your score'],
       },
-      {
-        heading: 'Work through one example',
-        paragraphs: ['Imagine a course asks for 6.5 overall and 6.0 in each part. If you score 6.5 overall and 5.5 in Writing, you still need a higher Writing score. Check both numbers on the official course page.'],
-      },
     ],
   },
   {
@@ -404,13 +435,22 @@ export const guides = [
     slug: 'kakoy-ball-ielts-nuzhen-dlya-ucheby-za-rubezhom',
     language: 'ru',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-07',
     heading: 'Какой балл IELTS нужен для учёбы за рубежом?',
-    intro: 'Узнайте, как проверить, какой тип теста IELTS и какой балл принимает ваша программа, и когда отправить результат.',
+    intro: 'Для поступления на Computer Science в 2027 году UWE Bristol просит IELTS 6,0 в целом и 5,5 за каждый раздел. University of Manchester требует 6,5 и в целом, и за каждый раздел.',
     sections: [
       {
+        heading: 'Минимальные баллы IELTS для двух программ по Computer Science',
+        paragraphs: ['Опубликованные требования IELTS Academic для набора 2027 года.'],
+        table: {
+          columns: ['Университет и требования программы', 'Общий балл', 'Каждый раздел'],
+          rows: ieltsExampleRows.map(({ cells: [course, overall, section] }) => ({ cells: [course, overall.replace('.', ','), section.replace('.', ',')] })),
+        },
+        note: 'Если у вас 6,5 в целом, 6,0 за письмо и от 5,5 за остальные разделы, вы выполняете требование UWE Bristol по IELTS. University of Manchester требует от 6,5 за письмо и за каждый другой раздел.',
+      },
+      {
         heading: 'Начните со страницы программы',
-        paragraphs: ['Откройте страницу университета для вашей программы и года начала обучения. Проверьте, принимает ли программа IELTS и какой тип теста сдавать. Обратите внимание на два числа: общий балл и минимальный балл за каждую часть теста.'],
+        paragraphs: ['Откройте страницу программы для своего года поступления. Проверьте, какой формат теста принимают, сколько баллов нужно за аудирование, чтение, письмо и говорение и к какой дате отправить результат.'],
         links: [
           { label: 'Тест IELTS Academic', href: 'https://ielts.org/take-a-test/test-types/ielts-academic-test', detail: 'Проверено 22 ноября 2026' },
           { label: 'Как университеты устанавливают баллы IELTS', href: 'https://ielts.org/organisations/academic-institutions', detail: 'Проверено 22 ноября 2026' },
@@ -421,10 +461,6 @@ export const guides = [
         paragraphs: ['Скопируйте этот список в заметку по каждой программе. Если что-то неясно, спросите университет до записи на тест. Оставьте время на получение и отправку результата.'],
         items: ['Название программы и дата начала', 'Тип и формат IELTS, которые принимает университет', 'Общий балл и нужный балл за аудирование, чтение, письмо и говорение', 'Последний день отправки результата'],
       },
-      {
-        heading: 'Разберите пример',
-        paragraphs: ['Предположим, программа требует 6,5 в целом и 6,0 за каждую часть. Если у вас 6,5 в целом, но 5,5 за письмо, балла за письмо всё равно не хватает. Проверяйте оба показателя на официальной странице программы.'],
-      },
     ],
   },
   {
@@ -433,16 +469,21 @@ export const guides = [
     slug: 'study-abroad-costs',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-07',
     heading: 'How Much Does It Cost to Study Abroad?',
-    intro: 'Work out your first-year budget. Add the cost of classes, rent, food and travel, then compare two courses.',
+    intro: 'A first year of Computer Science including tuition and living costs comes to about £31,500–£32,500 at UWE Bristol or €50,387–€59,500 at Trinity College Dublin in these examples.',
     sections: [
+      {
+        heading: 'First-year budgets at three universities',
+        paragraphs: ['These examples use 2027 entry tuition for international students in the UK and 2027/28 first-year non-EU tuition in Dublin. Living costs are university estimates that include housing.'],
+        table: { columns: ['University', 'Tuition', 'Living costs', 'Estimated total'], rows: firstYearBudgetRows },
+        note: 'Bristol’s estimate covers the academic year and assumes mid-range housing. Manchester’s 2026/27 estimate includes £8,290 for self-catered housing (41 weeks) and £6,740 for other living costs. Dublin’s undergraduate estimate already allows for flights, health insurance and immigration costs.',
+      },
       {
         heading: 'Collect costs for one full year',
         paragraphs: ['Start with tuition, the amount you pay for classes. Look up the price for international students on the university website. Then find the cost of living in that city. Write down the currency and check whether each price is for one month, one term or one year.'],
         links: [
           { label: 'EducationUSA guide to university costs in the U.S.', href: 'https://www.educationusa.state.gov/your-5-steps-us-study/finance-your-studies/undergraduate', detail: 'Checked 22 November 2026' },
-          { label: 'Cost of living at Trinity College Dublin', href: 'https://www.tcd.ie/study/international/welcome/cost-of-living/', detail: 'University budget example. Checked 22 November 2026' },
         ],
       },
       {
@@ -451,8 +492,8 @@ export const guides = [
         items: ['Classes, university fees and books', 'Rent, food, local travel and insurance', 'One-time costs such as flights, visa fees and document translation'],
       },
       {
-        heading: 'Compare two options fairly',
-        paragraphs: ['Here is an example with sample prices. Course A costs €8,000 in university fees and €7,000 for living costs. That is €15,000 for the year. Course B costs €6,000 in fees and €10,000 for living costs. That is €16,000. Compare the total for the same time period and in the same currency.'],
+        heading: 'Put both budgets on the same basis',
+        paragraphs: ['Check how many months each estimate covers and budget separately for any months left out. Convert the totals using the same exchange-rate date. Add required expenses only if the estimate leaves them out.'],
       },
     ],
   },
@@ -462,16 +503,21 @@ export const guides = [
     slug: 'skolko-stoit-uchitsya-za-rubezhom',
     language: 'ru',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-07',
     heading: 'Сколько стоит учёба за рубежом?',
-    intro: 'Рассчитайте бюджет первого года. Сложите плату за обучение, жильё, питание и дорогу, затем сравните две программы.',
+    intro: 'Первый год на Computer Science с учётом обучения и проживания обойдётся примерно в £31 500–£32 500 в UWE Bristol или €50 387–€59 500 в Trinity College Dublin по расчётам ниже.',
     sections: [
+      {
+        heading: 'Бюджет первого года в трёх университетах',
+        paragraphs: ['Для британских вузов взяты цены набора 2027 года для иностранных студентов. Для Дублина взята стоимость первого курса в 2027/28 году для студентов из-за пределов ЕС. Расходы на жизнь приведены по оценкам вузов и включают жильё.'],
+        table: { columns: ['Университет', 'Обучение', 'Расходы на жизнь', 'Примерный итог'], rows: firstYearBudgetRows },
+        note: 'В Бристоле расчёт на учебный год предполагает жильё средней ценовой категории. Оценка Манчестера на 2026/27 год включает £8 290 за жильё без питания на 41 неделю и £6 740 на остальные расходы. Дублинский расчёт для бакалавров уже включает бюджет на перелёты, медицинскую страховку и иммиграционные сборы.',
+      },
       {
         heading: 'Соберите расходы за полный год',
         paragraphs: ['Начните с платы за обучение. Найдите цену для иностранных студентов на сайте университета. Затем узнайте стоимость жизни в этом городе. Запишите валюту и проверьте, указана ли цена за месяц, семестр или год.'],
         links: [
           { label: 'Руководство EducationUSA по стоимости обучения в США', href: 'https://www.educationusa.state.gov/your-5-steps-us-study/finance-your-studies/undergraduate', detail: 'Проверено 22 ноября 2026' },
-          { label: 'Оценка расходов на жизнь в Дублине от Trinity College Dublin', href: 'https://www.tcd.ie/study/international/welcome/cost-of-living/', detail: 'Пример бюджета вуза. Проверено 22 ноября 2026' },
         ],
       },
       {
@@ -480,8 +526,8 @@ export const guides = [
         items: ['Обучение, сборы вуза и учебники', 'Жильё, питание, местный транспорт и страховка', 'Разовые расходы: перелёт, визовый сбор, перевод документов'],
       },
       {
-        heading: 'Сравнивайте два варианта честно',
-        paragraphs: ['Пример с условными ценами. Программа A: 8 000 € за обучение и 7 000 € на жизнь, итого 15 000 € за год. Программа B: 6 000 € за обучение и 10 000 € на жизнь, итого 16 000 €. Сравнивайте суммы за один и тот же период и в одной валюте.'],
+        heading: 'Приведите бюджеты к одному периоду и валюте',
+        paragraphs: ['Проверьте, сколько месяцев покрывает каждый расчёт, и отдельно заложите расходы на оставшиеся месяцы. Пересчитайте суммы по курсам на одну дату. Добавляйте обязательные платежи, только если их ещё нет в расчёте.'],
       },
     ],
   },

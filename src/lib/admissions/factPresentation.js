@@ -4,6 +4,7 @@ import { formatUsd, toUsd } from '../tuitionCurrency.js';
 const COPY = {
   en: {
     unknown: 'Unknown', unknownNotice: 'This condition still needs confirmation for your application.',
+    unconfirmedRule: 'a condition to confirm with the university',
     published: 'Published; applicability to this intake is unconfirmed.', historical: 'Historical reference for {season}; current applicability is unconfirmed.',
     estimate: 'Estimate; not a confirmed programme requirement.', year: 'year', semester: 'semester', creditHour: 'credit hour', nineMonthYear: '9-month academic year', twelveMonths: '12 months', unknownPeriod: 'period unknown', amountUnknown: 'Amount unknown', all: 'and', any: 'or',
     grade: 'minimum {minimum} on the original {scale}-point scale', ielts: 'IELTS minimum {minimum}',
@@ -11,6 +12,7 @@ const COPY = {
   },
   ru: {
     unknown: 'Неизвестно', unknownNotice: 'Это условие ещё нужно подтвердить для вашего поступления.',
+    unconfirmedRule: 'условие, которое нужно уточнить у университета',
     published: 'Опубликовано; применимость к этому набору не подтверждена.', historical: 'Историческая справка за сезон {season}; текущая применимость не подтверждена.',
     estimate: 'Оценка; это не подтверждённое требование программы.', year: 'год', semester: 'семестр', creditHour: 'кредитный час', nineMonthYear: 'учебный год из 9 месяцев', twelveMonths: '12 месяцев', unknownPeriod: 'период неизвестен', amountUnknown: 'Сумма неизвестна', all: 'и', any: 'или',
     grade: 'минимум {minimum} по исходной шкале из {scale} баллов', ielts: 'минимальный IELTS {minimum}',
@@ -18,6 +20,7 @@ const COPY = {
   },
   uz: {
     unknown: 'Noma’lum', unknownNotice: 'Bu shart arizangiz uchun hali tasdiqlanishi kerak.',
+    unconfirmedRule: 'universitetdan aniqlashtirish kerak bo‘lgan shart',
     published: 'E’lon qilingan; ushbu qabul davriga tegishliligi tasdiqlanmagan.', historical: '{season} mavsumi uchun tarixiy ma’lumot; joriy qo‘llanishi tasdiqlanmagan.',
     estimate: 'Taxmin; bu dastur uchun tasdiqlangan talab emas.', year: 'yil', semester: 'semestr', creditHour: 'kredit soati', nineMonthYear: '9 oylik o‘quv yili', twelveMonths: '12 oy', unknownPeriod: 'davr noma’lum', amountUnknown: 'Summa noma’lum', all: 'va', any: 'yoki',
     grade: 'asl {scale} ballik shkalada kamida {minimum}', ielts: 'IELTS kamida {minimum}',
@@ -87,7 +90,7 @@ function renderRule(rule, language, nested = false) {
     return `${template(c.ielts, { minimum: number(rule.minimum) })}${details.length ? `; ${details.join('; ')}` : ''}${scopeText(rule.scope, language) ? ` (${scopeText(rule.scope, language)})` : ''}`;
   }
   const scoped = scopeText(rule.scope, language);
-  return `${c.unknown}${scoped ? ` (${scoped})` : ''}`;
+  return `${nested && rule.type === 'unknown' ? c.unconfirmedRule : c.unknown}${scoped ? ` (${scoped})` : ''}`;
 }
 
 export function normalizeIntakeText(value) {
@@ -131,6 +134,9 @@ function renderValue(value, kind, language) {
     const feeYear = typeof value.feeYear === 'string' && value.feeYear ? ` (${value.feeYear})` : '';
     const cleanLabel = typeof value.label === 'string' ? normalizeIntakeText(value.label)
       .replace(/\s*Original fee line:.*$/i, '')
+      .split(';').map(part => part.trim())
+      .filter(part => part && !/^(tuition|degree|inferred_from_annual_course_fee_context)$/i.test(part))
+      .join('; ')
       .replace(/^Estimate:\s*€[\d,.]+\/year if paid in one instalment\b/i, 'Single annual instalment') : '';
     const label = cleanLabel ? ` · ${cleanLabel}` : '';
     return `${amount} / ${period}${feeYear}${label}`;

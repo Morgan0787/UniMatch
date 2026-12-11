@@ -1,5 +1,5 @@
 import { SITE_URL } from '../src/lib/seo.js';
-import { catalogPath, homeHero } from '../src/lib/discoveryContent.js';
+import { catalogPath, homeHero, LANGUAGE_NAMES } from '../src/lib/discoveryContent.js';
 import { normalizeIntakeText } from '../src/lib/admissions/factPresentation.js';
 import { namedPublicSources } from '../src/lib/admissions/sourcePresentation.js';
 import { canonicalCountry } from '../src/lib/universityGeography.js';
@@ -101,7 +101,26 @@ function guideSections(guide, institutions, countryHubs) {
   if (!isTuition && key !== 'ielts-for-study-abroad') return guide.sections;
   const makeSection = isTuition ? tuitionSection : ieltsSection;
   const generated = [false, true].map(historical => makeSection(copy, guide.language, institutions, countryHubs, historical)).filter(Boolean);
-  return [guide.sections[0], ...generated, ...guide.sections.slice(1)];
+  const ru = guide.language === 'ru';
+  const action = isTuition
+    ? (ru ? 'Сравнить годовую стоимость обучения' : 'Compare annual tuition')
+    : (ru ? 'Изучить требования программ' : 'Explore programme requirements');
+  const [examples, ...otherSections] = guide.sections;
+  const table = examples.table;
+  const profileSlugs = new Set(institutions.map(institution => institution.slug));
+  return [{
+    ...examples,
+    action: { href: catalogPath(guide.language), label: action },
+    ...(table && {
+      table: {
+        ...table,
+        ...(isTuition && { emphasis: table.columns.length - 1 }),
+        rows: table.rows.map(({ institutionSlug, ...row }) => profileSlugs.has(institutionSlug)
+          ? { ...row, profile: { href: `/universities/${institutionSlug}`, label: ru ? 'Профиль вуза' : 'University profile' } }
+          : row),
+      },
+    }),
+  }, ...otherSections, ...generated];
 }
 
 const countryLabels = {
@@ -283,7 +302,29 @@ function displayIntake({ text, year }) {
   return normalized.includes(String(year)) ? normalized : `${normalized} ${year}`;
 }
 
+const uweComputerScience2027 = 'https://courses.uwe.ac.uk/G400/2027/computer-science';
+const uweCourse = item => item.id === 'gb-uwe-computer-science' && item.intake?.year === 2027
+  && item.sources.some(source => source.url === uweComputerScience2027);
+
+function uweCourseFacts(item) {
+  return {
+    ...item,
+    tuition: {
+      ...item.tuition,
+      value: '£17,500 per year',
+      notice: '2027/28 international fee',
+      status: 'current_verified',
+      generalAudience: false,
+    },
+    languageRequirement: { value: 'IELTS Academic 6.0 overall, 5.5 in each section', status: 'current_verified' },
+  };
+}
+
 function profile(institution, countryLink, needsDisambiguation, { studyLinks = [], peerLinks = [], guideLinks = [] } = {}) {
+  const hasUweCourse = institution.programmes.some(uweCourse);
+  if (hasUweCourse) {
+    institution = { ...institution, programmes: institution.programmes.map(item => uweCourse(item) ? uweCourseFacts(item) : item) };
+  }
   const where = location(institution);
   const path = universityPath(institution);
   const programme = institution.programmes[0];
@@ -313,12 +354,29 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
       ? [{ header: 'Application deadline', cell: item => item.deadline ? (item.deadline.short || item.deadline.value) : null }] : []),
     ...(institution.programmes.some(item => item.languageRequirement?.value || item.teachingLanguage)
       ? [{ header: 'Language requirement', cell: item => item.languageRequirement?.value || item.teachingLanguage }] : []),
-    ...(institution.programmes.some(item => item.academicRequirement?.value)
+    ...(hasUweCourse || institution.programmes.some(item => item.academicRequirement?.value)
       ? [{ header: 'Academic requirement', cell: item => item.academicRequirement?.value }] : []),
   ];
   const programmeTable = {
+    ...(hasUweCourse && { layout: 'cards' }),
     columns: ['Programme', 'Degree', ...factColumns.map(column => column.header)],
     rows: institution.programmes.map(item => {
+      if (uweCourse(item)) {
+        const usd = Number.isFinite(item.tuition.usd) ? ` (~${USD.en.format(item.tuition.usd)} USD)` : '';
+        const facts = {
+          Tuition: { label: `${item.tuition.value}${usd} · ${item.tuition.notice}`, href: uweComputerScience2027 + '#fees' },
+          'Language requirement': { label: item.languageRequirement.value, href: uweComputerScience2027 + '#entry' },
+          'Academic requirement': { label: 'Typical UK offer: 112 UCAS points. Check requirements for your qualification.', href: uweComputerScience2027 + '#entry' },
+        };
+        return {
+          cells: [
+            item.name,
+            item.degree,
+            ...factColumns.map(column => facts[column.header] || column.cell(item) || 'Not published'),
+          ],
+          note: 'The IELTS minimum applies to international and EU applicants. UWE Bristol also accepts approved equivalents.',
+        };
+      }
       const noteFacts = [
         ['Tuition', item.tuition?.notice],
         ['Deadline', item.deadline?.notice],
@@ -417,7 +475,9 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     }] : []),
     ...(languageValues.length ? [{
       question: `What language requirement does ${name} list?`,
-      answer: `Published language requirement${languageValues.length > 1 ? 's' : ''}: ${languageValues.slice(0, 4).join('; ')}.`,
+      answer: hasUweCourse && programmeCount === 1
+        ? `${languageValues[0]} for international and EU applicants, or an approved equivalent.`
+        : `Published language requirement${languageValues.length > 1 ? 's' : ''}: ${languageValues.slice(0, 4).join('; ')}.`,
     }] : []),
     ...(cleanSources.length ? [{
       question: `Where should applicants verify official admission conditions for ${name}?`,
@@ -488,6 +548,7 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
     .map(([key, country]) => [canonicalCountry(country.name) || country.name, countryPath(key)]));
 
   const published = editorial.filter(entry => entry.state === 'published');
+  const topics = new Map();
   for (const guide of published) {
     const { language, slug, heading, intro } = guide;
     const sections = guide.sections;
@@ -497,6 +558,11 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
       throw new Error(`Invalid published guide: ${slug}`);
     }
     const path = `${language === 'en' ? '' : `/${language}`}/guides/${slug}`;
+    const topicKey = guide.translationKey || path;
+    const topic = topics.get(topicKey) || { heading: guide.topicLabel || heading, links: [] };
+    if (language === 'en') topic.heading = guide.topicLabel || heading;
+    topic.links.push({ href: path, label: LANGUAGE_NAMES[language], language });
+    topics.set(topicKey, topic);
     const alternateEntries = published.filter(entry => entry.translationKey && entry.translationKey === guide.translationKey);
     if (new Set(alternateEntries.map(entry => entry.language)).size !== alternateEntries.length) {
       throw new Error(`Duplicate language in guide translations: ${guide.translationKey}`);
@@ -654,7 +720,8 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
     ));
   }
 
-  const languageDetail = { en: 'English guide', ru: 'Русский · Руководство', uz: 'Oʻzbekcha · Qo‘llanma' };
+  const featuredTopics = ['study-abroad-costs', 'ielts-for-study-abroad', 'study-abroad-application-timeline'];
+  const orderedTopics = [...new Set([...featuredTopics, ...topics.keys()])].map(key => topics.get(key)).filter(Boolean);
   const indexes = [
     ...(profiles.length ? [page(universityIndex.href, universityIndex.label,
       'Browse university profiles with official programme sources. Open a profile to find degree options and links you can use to confirm current admission details.',
@@ -666,8 +733,8 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
       'Explore verified bachelor’s programmes grouped by study subject and English-taught availability across top destinations.',
       [home], [{ heading: 'Study fields & tracks', links: study.map(hub => ({ href: hub.path, label: hub.heading })) }])] : []),
     ...(articles.length ? [page(guideIndex.href, guideIndex.label,
-      'Use these practical checklists to prepare your study shortlist and verify information before you apply.',
-      [home], [{ heading: 'Guides', links: articles.map(article => ({ href: article.path, label: article.heading, detail: languageDetail[article.language] || article.language })) }])] : []),
+      'Plan your study budget, check entry requirements and organise your application. Choose a topic and a language.',
+      [home], [{ heading: 'Browse by topic', topics: orderedTopics }])] : []),
   ];
   const pages = [...indexes, ...profiles, ...destinations, ...study, ...articles];
   const emittedPaths = new Set(pages.map(entry => entry.path));

@@ -198,6 +198,7 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
   if (languageRequirement) includedFacts.push(languageSourceFact);
 
   return {
+    id: programme.id,
     name,
     degree,
     field,

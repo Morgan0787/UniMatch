@@ -179,6 +179,86 @@
 .discovery-table--compact { min-width: 0; }
 .discovery-table th, .discovery-table td { text-align: left; }
 .discovery-table tbody tr:hover { background: rgba(255, 255, 255, .6); }
+.discovery-fact-cards,
+.discovery-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  gap: .75rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.discovery-fact-cards > li,
+.discovery-topics > li {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #e3d6c7;
+  border-radius: 16px;
+  background: #fffdf8;
+  overflow-wrap: anywhere;
+}
+.discovery-fact-cards h3,
+.discovery-topics h3 {
+  margin: 0 0 .65rem;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.discovery-fact-cards dl { margin: 0; }
+.discovery-fact-cards dl > div {
+  display: grid;
+  gap: .15rem;
+  padding: .4rem 0;
+  border-top: 1px solid #eae0d3;
+}
+.discovery-fact-cards dt,
+.discovery-fact-note {
+  color: #63564a;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+.discovery-fact-cards dd { margin: 0; }
+.discovery-fact-cards .discovery-fact-total {
+  margin-top: .25rem;
+  padding: .55rem .65rem;
+  border-top: 0;
+  border-radius: 9px;
+  background: #f7e9d5;
+}
+.discovery-fact-total dd { font-weight: 700; }
+.discovery-fact-note { margin: .5rem 0 0; }
+.discovery-fact-profile,
+.discovery-section-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: .4rem;
+}
+.discovery-fact-profile { font-size: .875rem; }
+.discovery-topics ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.discovery-topics a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .35rem .7rem;
+  border: 1px solid #dbc7af;
+  border-radius: 999px;
+  color: #5e381d;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.discovery-topics a:hover { background: #f7e9d5; text-decoration: underline; }
+.discovery-fact-cards a:focus-visible {
+  outline: 2px solid #96500f;
+  outline-offset: 3px;
+}
 .discovery-details {
   margin-top: 32px;
   padding-top: 20px;
@@ -255,7 +335,7 @@
   max-width: 68ch;
 }
 
-.discovery-guides .discovery-card > section:has(.discovery-card-link) {
+.discovery-guides .discovery-card > section:has(.discovery-card-link, .discovery-fact-cards, .discovery-topics) {
   max-width: none;
 }
 

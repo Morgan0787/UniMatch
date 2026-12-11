@@ -170,20 +170,20 @@ const uweComputerScience = 'https://courses.uwe.ac.uk/G400/2027/computer-science
 const manchesterComputerScience = 'https://www.manchester.ac.uk/study/undergraduate/courses/2027/00560/bsc-computer-science/all-content/';
 
 const firstYearBudgetRows = [
-  { cells: [
+  { institutionSlug: 'gb-university-of-west-of-england', cells: [
     'UWE Bristol',
     { label: '£17,500', href: uweComputerScience },
     { label: '£14,000–£15,000', href: 'https://www.uwe.ac.uk/courses/fees' },
     '£31,500–£32,500',
   ] },
-  { cells: [
+  { institutionSlug: 'oc90-001', cells: [
     'University of Manchester',
     { label: '£39,700', href: manchesterComputerScience },
     { label: '£15,030', href: 'https://www.manchester.ac.uk/study/undergraduate/fees-and-funding/cost-of-living/' },
     '£54,730',
   ] },
   { cells: [
-    'Trinity College Dublin',
+    { label: 'Trinity College Dublin', href: 'https://www.tcd.ie/courses/undergraduate/courses/computer-science/' },
     { label: '€30,450', href: 'https://www.tcd.ie/courses/undergraduate/fees/' },
     { label: '€19,937–€29,050', href: 'https://www.tcd.ie/study/international/welcome/cost-of-living/' },
     '€50,387–€59,500',
@@ -191,14 +191,15 @@ const firstYearBudgetRows = [
 ];
 
 const ieltsExampleRows = [
-  { cells: [{ label: 'UWE Bristol', href: uweComputerScience }, '6.0', '5.5'] },
-  { cells: [{ label: 'University of Manchester', href: manchesterComputerScience }, '6.5', '6.5'] },
+  { institutionSlug: 'gb-university-of-west-of-england', cells: [{ label: 'UWE Bristol', href: uweComputerScience }, '6.0', '5.5'] },
+  { institutionSlug: 'oc90-001', cells: [{ label: 'University of Manchester', href: manchesterComputerScience }, '6.5', '6.5'] },
 ];
 
 export const guides = [
   {
     state: 'published',
     translationKey: 'check-university-application-requirements',
+    topicLabel: 'Admissions requirements',
     slug: 'check-university-application-requirements',
     language: 'en',
     datePublished: '2026-11-11',
@@ -225,6 +226,7 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'check-university-application-requirements',
+    topicLabel: 'Требования к поступлению',
     slug: 'kak-proverit-trebovaniya-k-postupleniyu',
     language: 'ru',
     datePublished: '2026-11-22',
@@ -247,6 +249,7 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'check-university-application-requirements',
+    topicLabel: 'Qabul talablari',
     slug: 'universitet-qabul-talablarini-tekshirish',
     language: 'uz',
     datePublished: '2026-11-22',
@@ -269,6 +272,7 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'compare-tuition-and-english-programmes',
+    topicLabel: 'Tuition and programmes',
     slug: 'compare-tuition-and-english-programmes',
     language: 'en',
     datePublished: '2026-11-22',
@@ -291,6 +295,7 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'compare-tuition-and-english-programmes',
+    topicLabel: 'Стоимость и программы',
     slug: 'sravnenie-stoimosti-obucheniya-i-programm-na-angliyskom',
     language: 'ru',
     datePublished: '2026-11-22',
@@ -313,6 +318,7 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'compare-tuition-and-english-programmes',
+    topicLabel: 'O‘qish haqi va dasturlar',
     slug: 'oqish-haqi-va-ingliz-tilidagi-bakalavr-dasturlarini-solishtirish',
     language: 'uz',
     datePublished: '2026-11-22',
@@ -335,6 +341,7 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'prepare-academic-documents-and-language-scores',
+    topicLabel: 'Application documents',
     slug: 'prepare-academic-documents-and-language-scores',
     language: 'en',
     datePublished: '2026-11-22',
@@ -357,6 +364,7 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'prepare-academic-documents-and-language-scores',
+    topicLabel: 'Документы для поступления',
     slug: 'podgotovka-dokumentov-gpa-i-yazykovyh-sertifikatov',
     language: 'ru',
     datePublished: '2026-11-22',
@@ -379,6 +387,7 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'prepare-academic-documents-and-language-scores',
+    topicLabel: 'Hujjatlar va sertifikatlar',
     slug: 'attestat-gpa-va-til-sertifikatlarini-tayyorlash',
     language: 'uz',
     datePublished: '2026-11-22',
@@ -401,18 +410,19 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'ielts-for-study-abroad',
+    topicLabel: 'IELTS scores',
     slug: 'ielts-for-study-abroad',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-07',
+    dateModified: '2026-12-11',
     heading: 'What IELTS Score Do I Need to Study Abroad?',
-    intro: 'For 2027 Computer Science entry, UWE Bristol asks for IELTS 6.0 overall and 5.5 in each section. Manchester asks for 6.5 overall and in each section.',
+    intro: 'IELTS requirements can set a minimum overall band and a separate minimum in each of the four sections: Listening, Reading, Writing and Speaking. For 2027 Computer Science entry, UWE Bristol asks for 6.0 overall and 5.5 in each section; Manchester asks for 6.5 overall and in each section.',
     sections: [
       {
         heading: 'IELTS scores for two Computer Science degrees',
         paragraphs: ['Published IELTS Academic minimums for 2027 entry.'],
-        table: { columns: ['University and course requirements', 'Overall', 'Each section'], rows: ieltsExampleRows },
-        note: 'With 6.5 overall, 6.0 in Writing and at least 5.5 in the other sections, you meet UWE Bristol’s IELTS minimum. Manchester requires at least 6.5 in Writing and in each of the other sections.',
+        table: { columns: ['University and course requirements', 'Overall', 'Each section'], rows: ieltsExampleRows, layout: 'cards' },
+        note: 'Example: Listening 7.0, Reading 6.5, Writing 6.0 and Speaking 6.5 give you 6.5 overall. That meets UWE Bristol’s IELTS minimum. Manchester requires 6.5 in Writing.',
       },
       {
         heading: 'Start with the course page',
@@ -432,21 +442,26 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'ielts-for-study-abroad',
+    topicLabel: 'Баллы IELTS',
     slug: 'kakoy-ball-ielts-nuzhen-dlya-ucheby-za-rubezhom',
     language: 'ru',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-07',
+    dateModified: '2026-12-11',
     heading: 'Какой балл IELTS нужен для учёбы за рубежом?',
-    intro: 'Для поступления на Computer Science в 2027 году UWE Bristol просит IELTS 6,0 в целом и 5,5 за каждый раздел. University of Manchester требует 6,5 и в целом, и за каждый раздел.',
+    intro: 'В требованиях IELTS указывают общий балл и отдельный минимум по каждому из четырёх разделов: аудированию, чтению, письму и говорению. Для поступления на Computer Science в 2027 году UWE Bristol просит 6,0 в целом и 5,5 за каждый раздел; University of Manchester требует 6,5 и в целом, и за каждый раздел.',
     sections: [
       {
         heading: 'Минимальные баллы IELTS для двух программ по Computer Science',
         paragraphs: ['Опубликованные требования IELTS Academic для набора 2027 года.'],
         table: {
           columns: ['Университет и требования программы', 'Общий балл', 'Каждый раздел'],
-          rows: ieltsExampleRows.map(({ cells: [course, overall, section] }) => ({ cells: [course, overall.replace('.', ','), section.replace('.', ',')] })),
+          rows: ieltsExampleRows.map(({ institutionSlug, cells: [course, overall, section] }) => ({
+            institutionSlug,
+            cells: [course, overall.replace('.', ','), section.replace('.', ',')],
+          })),
+          layout: 'cards',
         },
-        note: 'Если у вас 6,5 в целом, 6,0 за письмо и от 5,5 за остальные разделы, вы выполняете требование UWE Bristol по IELTS. University of Manchester требует от 6,5 за письмо и за каждый другой раздел.',
+        note: 'Пример: 7,0 за аудирование, 6,5 за чтение, 6,0 за письмо и 6,5 за говорение дают общий балл 6,5. Этого достаточно для UWE Bristol. University of Manchester требует 6,5 за письмо.',
       },
       {
         heading: 'Начните со страницы программы',
@@ -466,17 +481,18 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'study-abroad-costs',
+    topicLabel: 'Study costs',
     slug: 'study-abroad-costs',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-07',
+    dateModified: '2026-12-11',
     heading: 'How Much Does It Cost to Study Abroad?',
-    intro: 'A first year of Computer Science including tuition and living costs comes to about £31,500–£32,500 at UWE Bristol or €50,387–€59,500 at Trinity College Dublin in these examples.',
+    intro: 'Your first-year budget is tuition plus living costs and any one-time expenses the estimate leaves out. At UWE Bristol, Computer Science tuition and estimated living costs add up to £31,500–£32,500 for the first year.',
     sections: [
       {
         heading: 'First-year budgets at three universities',
         paragraphs: ['These examples use 2027 entry tuition for international students in the UK and 2027/28 first-year non-EU tuition in Dublin. Living costs are university estimates that include housing.'],
-        table: { columns: ['University', 'Tuition', 'Living costs', 'Estimated total'], rows: firstYearBudgetRows },
+        table: { columns: ['University', 'Tuition', 'Living costs', 'Estimated total'], rows: firstYearBudgetRows, layout: 'cards' },
         note: 'Bristol’s estimate covers the academic year and assumes mid-range housing. Manchester’s 2026/27 estimate includes £8,290 for self-catered housing (41 weeks) and £6,740 for other living costs. Dublin’s undergraduate estimate already allows for flights, health insurance and immigration costs.',
       },
       {
@@ -500,17 +516,18 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'study-abroad-costs',
+    topicLabel: 'Стоимость учёбы',
     slug: 'skolko-stoit-uchitsya-za-rubezhom',
     language: 'ru',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-07',
+    dateModified: '2026-12-11',
     heading: 'Сколько стоит учёба за рубежом?',
-    intro: 'Первый год на Computer Science с учётом обучения и проживания обойдётся примерно в £31 500–£32 500 в UWE Bristol или €50 387–€59 500 в Trinity College Dublin по расчётам ниже.',
+    intro: 'Сложите плату за обучение, расходы на жизнь и разовые траты, которых ещё нет в смете. Например, в UWE Bristol обучение на Computer Science и расходы на жизнь в первый год составят примерно £31 500–£32 500.',
     sections: [
       {
         heading: 'Бюджет первого года в трёх университетах',
         paragraphs: ['Для британских вузов взяты цены набора 2027 года для иностранных студентов. Для Дублина взята стоимость первого курса в 2027/28 году для студентов из-за пределов ЕС. Расходы на жизнь приведены по оценкам вузов и включают жильё.'],
-        table: { columns: ['Университет', 'Обучение', 'Расходы на жизнь', 'Примерный итог'], rows: firstYearBudgetRows },
+        table: { columns: ['Университет', 'Обучение', 'Расходы на жизнь', 'Примерный итог'], rows: firstYearBudgetRows, layout: 'cards' },
         note: 'В Бристоле расчёт на учебный год предполагает жильё средней ценовой категории. Оценка Манчестера на 2026/27 год включает £8 290 за жильё без питания на 41 неделю и £6 740 на остальные расходы. Дублинский расчёт для бакалавров уже включает бюджет на перелёты, медицинскую страховку и иммиграционные сборы.',
       },
       {
@@ -534,13 +551,22 @@ export const guides = [
   {
     state: 'published',
     translationKey: 'study-abroad-application-timeline',
+    topicLabel: 'Application timeline',
     slug: 'study-abroad-application-timeline',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-11',
     heading: 'When Should I Apply to Study Abroad?',
-    intro: 'Use your course deadline to decide when to start looking, book a test and ask for school documents.',
+    intro: 'Start with your programme’s deadline and work backwards to schedule tests, documents and translations. Check scholarship deadlines separately because they can come earlier.',
     sections: [
+      {
+        heading: 'Example calendar for a 15 January deadline',
+        items: [
+          'November to early December — check funding deadlines and book any required test with time to receive the result.',
+          'Before the December holidays — request school records, references and translations if required.',
+          'Early January — check that your documents arrived and submit ahead of the 15 January example deadline.',
+        ],
+      },
       {
         heading: 'Start from the course deadline',
         paragraphs: ['Find the course page for the year you want to start. Write down the last day to apply. If you need a scholarship or a test, check those dates too. For U.S. study, EducationUSA suggests starting your research 12 to 18 months before classes begin. Use your own university’s dates to make your plan.'],
@@ -555,20 +581,29 @@ export const guides = [
       },
       {
         heading: 'Put the dates on your calendar',
-        paragraphs: ['Imagine your application is due on 15 January. If your school needs two weeks to send your grades, ask before the end of December and leave extra days for holidays. Save a reminder to check that your grades arrived before you send your application. Use this same approach for tests and letters.'],
+        paragraphs: ['Keep a reminder to confirm that the university received your school records before the application deadline.'],
       },
     ],
   },
   {
     state: 'published',
     translationKey: 'study-abroad-application-timeline',
+    topicLabel: 'Сроки подачи',
     slug: 'kogda-podavat-dokumenty-na-uchebu-za-rubezhom',
     language: 'ru',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-11',
     heading: 'Когда подавать документы на учёбу за рубежом?',
-    intro: 'Отталкивайтесь от дедлайна программы, чтобы решить, когда начинать поиск, записываться на тест и запрашивать школьные документы.',
+    intro: 'Узнайте дедлайн своей программы и отсчитайте от него время на тесты, документы и переводы. Отдельно проверьте даты подачи на стипендии, поскольку они могут быть раньше.',
     sections: [
+      {
+        heading: 'Пример календаря с дедлайном 15 января',
+        items: [
+          'Ноябрь — начало декабря. Проверьте сроки подачи на стипендии и запишитесь на тест с запасом на получение результата.',
+          'До декабрьских праздников. Запросите школьные документы, рекомендации и переводы, если они нужны.',
+          'Начало января. Убедитесь, что документы пришли, и отправьте заявку до 15 января.',
+        ],
+      },
       {
         heading: 'Начните с дедлайна программы',
         paragraphs: ['Найдите страницу программы для года, в котором хотите начать учёбу. Запишите последний день подачи. Если нужны стипендия или тест, проверьте и эти даты. Для учёбы в США EducationUSA советует начинать поиск за 12–18 месяцев до начала занятий. Стройте план по датам своего университета.'],
@@ -583,7 +618,7 @@ export const guides = [
       },
       {
         heading: 'Отметьте даты в календаре',
-        paragraphs: ['Предположим, заявку нужно подать 15 января. Если школе нужно две недели на отправку оценок, попросите об этом до конца декабря и оставьте запас на праздники. Поставьте напоминание проверить, что оценки дошли, до отправки заявки. Так же поступайте с тестами и рекомендациями.'],
+        paragraphs: ['Поставьте напоминание проверить, что университет получил школьные документы до дедлайна подачи.'],
       },
     ],
   },

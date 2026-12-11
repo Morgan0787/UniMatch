@@ -15,6 +15,8 @@ Home, the three catalog languages and the admissions survey display route-matche
 
 Home shares its English heading and introduction between both versions. Its links to published directories remain available after React starts. The 3D scene loads inside the hero, and the first catalog request starts when the visitor scrolls or focuses the discovery section or its link. The saved-profile and administration routes retain their existing access rules.
 
+The `/guides` directory groups published translations by `translationKey` and links directly to each available language. The cost and IELTS guides show sourced examples before the catalog summaries. Example cards link to university profiles when those profiles are present in the build.
+
 ## Build and test
 
 Use the existing `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` settings. For a local build with actual published catalog data:

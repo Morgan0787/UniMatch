@@ -1,9 +1,10 @@
 import { createElement as h } from 'react';
 import { getWikimediaResponsiveSources } from './admissions/presentation.js';
 
-/** @typedef {{label: string, href: string, detail?: string}} DiscoveryLink */
-/** @typedef {{columns: string[], compact?: boolean, rows: Array<{cells: Array<string | {label: string, href: string}>, note?: string}>}} DiscoveryTable */
-/** @typedef {{heading: string, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[]}} DiscoverySection */
+/** @typedef {{label: string, href: string, detail?: string, language?: string}} DiscoveryLink */
+/** @typedef {string | DiscoveryLink} DiscoveryCell */
+/** @typedef {{columns: string[], compact?: boolean, layout?: 'cards', emphasis?: number, rows: Array<{cells: DiscoveryCell[], note?: string, profile?: DiscoveryLink}>}} DiscoveryTable */
+/** @typedef {{heading: string, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[], action?: DiscoveryLink, topics?: Array<{heading: string, links: DiscoveryLink[]}>}} DiscoverySection */
 /** @typedef {{
  * path: string, language: string, heading: string, intro: string,
  * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[],
@@ -142,11 +143,11 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
 
 /** @param {{sections: DiscoverySection[], cards?: boolean}} props */
 export function DiscoverySections({ sections, cards = false }) {
-  return sections.map(({ heading, paragraphs, items, table, note, footnote, links }) => h('section', { key: heading, className: 'mb-7' },
+  return sections.map(({ heading, paragraphs, items, table, note, footnote, links, action, topics }) => h('section', { key: heading, className: 'mb-7' },
     h('h2', { className: 'text-xl font-semibold mb-3' }, heading),
     paragraphs?.map((paragraph, i) => h('p', { key: i, className: 'leading-relaxed mb-3' }, paragraph)),
     items?.length ? h('ul', { className: 'space-y-3 pl-5 list-disc' }, items.map((item, i) => h('li', { key: i }, item))) : null,
-    table ? h('div', { className: 'discovery-table-wrap mb-3' },
+    table?.layout === 'cards' ? h(DiscoveryFactCards, { table }) : table ? h('div', { className: 'discovery-table-wrap mb-3' },
       h('table', { className: `discovery-table w-full text-sm${table.compact ? ' discovery-table--compact' : ''}` },
         h('caption', { className: 'sr-only' }, heading),
         h('thead', null, h('tr', null, table.columns.map((column, i) =>
@@ -154,13 +155,43 @@ export function DiscoverySections({ sections, cards = false }) {
         h('tbody', null, table.rows.flatMap((row, i) => [
           h('tr', { key: `row-${i}` }, row.cells.map((cell, j) =>
             h('td', { key: j, className: 'align-top px-3 py-2 border-b border-[#e4e0d8]' },
-              typeof cell === 'string' ? cell : h('a', { href: cell.href, className: 'underline underline-offset-2' }, cell.label)))),
+              discoveryCell(cell)))),
           row.note ? h('tr', { key: `note-${i}` },
             h('td', { colSpan: table.columns.length, className: 'px-3 pb-3 text-xs text-[#47443f] border-b border-[#e4e0d8]' }, row.note)) : null,
         ])))) : null,
     note ? h('p', { className: 'text-xs text-[#47443f] mb-3' }, note) : null,
     footnote ? h('p', { className: 'text-xs leading-relaxed text-[#6b645b] mb-3' }, footnote) : null,
-    links?.length ? linkList(links, cards) : null));
+    links?.length ? linkList(links, cards) : null,
+    action ? h('a', { href: action.href, className: 'discovery-cta discovery-section-action' }, action.label) : null,
+    topics?.length ? h(DiscoveryTopics, { topics }) : null));
+}
+
+/** @param {DiscoveryCell} cell */
+function discoveryCell(cell) {
+  return typeof cell === 'string' ? cell : h('a', { href: cell.href, className: 'underline underline-offset-2' }, cell.label);
+}
+
+/** @param {{table: DiscoveryTable}} props */
+function DiscoveryFactCards({ table }) {
+  return h('ul', { className: 'discovery-fact-cards', role: 'list' }, table.rows.map(({ cells, note, profile }, i) =>
+    h('li', { key: i },
+      h('h3', null, discoveryCell(cells[0])),
+      h('dl', null, cells.slice(1).map((cell, offset) => {
+        const index = offset + 1;
+        return h('div', { key: index, className: index === table.emphasis ? 'discovery-fact-total' : undefined },
+          h('dt', null, table.columns[index]), h('dd', null, discoveryCell(cell)));
+      })),
+      note ? h('p', { className: 'discovery-fact-note' }, note) : null,
+      profile ? h('a', { href: profile.href, className: 'discovery-link discovery-fact-profile' }, profile.label) : null)));
+}
+
+/** @param {{topics: NonNullable<DiscoverySection['topics']>}} props */
+function DiscoveryTopics({ topics }) {
+  return h('ul', { className: 'discovery-topics', role: 'list' }, topics.map(topic =>
+    h('li', { key: topic.heading },
+      h('h3', null, topic.heading),
+      h('ul', { 'aria-label': topic.heading, role: 'list' }, topic.links.map(({ href, label, language }) =>
+        h('li', { key: href }, h('a', { href, hrefLang: language, lang: language }, label)))))));
 }
 
 function collectPublicEntryLinks(page) {

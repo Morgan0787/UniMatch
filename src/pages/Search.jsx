@@ -214,6 +214,14 @@ export default function Search() {
             {favoriteAction && favoriteMutation.isError && <p role="alert" className="max-w-7xl mx-auto px-4 py-2 text-sm text-red-700">{favoriteText.saveError}</p>}
             {profileQuery.isError && <div className="max-w-7xl mx-auto px-4 py-2 text-sm"><p role="alert">{favoriteText[profileQuery.error?.message === 'Your profile could not be selected safely.' ? 'saveDuplicates' : 'saveError']}</p><Button variant="outline" onClick={() => void profileQuery.refetch()}>{favoriteText.saveRetry}</Button></div>}
             <p role="status" className="sr-only">{pendingLabel || (favoriteAction && favoriteMutation.isSuccess ? favoriteText[favoriteAction.remove ? 'removedFromAccount' : 'savedInAccount'] : '')}</p>
+            {filters.field && (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-2">
+                    {[filters.country, 'Computer Science', filters.degree].filter(Boolean).map(label => (
+                        <span key={label} className="rounded-full border border-white bg-white/75 px-3 py-1 text-sm text-[#292823]">{label}</span>
+                    ))}
+                    <Button variant="ghost" size="sm" onClick={resetFilters}>{t('search.resetFilters')}</Button>
+                </div>
+            )}
             <div className="catalog-toolbar">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
                     <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">

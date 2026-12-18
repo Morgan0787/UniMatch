@@ -1,6 +1,6 @@
 import { toUsd } from './tuitionCurrency.js';
 
-export const DEFAULT_FILTERS = { gpa: null, ielts: null, topikLevel: null, budget: null, region: '', country: '', languages: [], degree: '', scholarshipsOnly: false };
+export const DEFAULT_FILTERS = { gpa: null, ielts: null, topikLevel: null, budget: null, region: '', country: '', field: '', languages: [], degree: '', scholarshipsOnly: false };
 
 /** @param {Record<string, any>} [value] */
 export function normalizeFilters(value = {}) {
@@ -13,6 +13,7 @@ export function normalizeFilters(value = {}) {
         topikLevel: typeof input.topikLevel === 'string' && input.topikLevel ? input.topikLevel : null,
         region: typeof input.region === 'string' && input.region !== 'all' ? input.region : '',
         country: typeof input.country === 'string' && input.country !== 'all' ? input.country : '',
+        field: input.field === 'computer_science' ? input.field : '',
         languages: Array.isArray(input.languages) ? input.languages.filter(v => typeof v === 'string' && v) : [],
         degree: typeof input.degree === 'string' ? input.degree : '',
         scholarshipsOnly: Boolean(input.scholarshipsOnly),

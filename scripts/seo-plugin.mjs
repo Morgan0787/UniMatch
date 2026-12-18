@@ -203,6 +203,10 @@ export default function seoPlugin() {
           : basePage;
         output = withContent(output, page, { previewRows: isSearch ? previewRows : [] });
         if (catalogPreview && isSearch) {
+          // Avoid flashing unrelated static cards before React applies URL filters.
+          output = output.replace('</head>', `<script>if(new URLSearchParams(location.search).has('filters'))document.documentElement.classList.add('catalog-filtered')</script>
+    <style>.catalog-filtered .entry-preview-grid{display:none}</style>
+  </head>`);
           output = output.replace('</body>', () =>
             `<script id="unimatch-catalog-preview" type="application/json">${scriptJson(catalogPreview)}</script>\n  </body>`);
         }

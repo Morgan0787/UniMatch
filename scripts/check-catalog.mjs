@@ -164,4 +164,25 @@ assert.deepEqual(unknownTotal.offsets, [0, 500, 1000]);
 const growing = mockCatalog(2063, { count: 1000 });
 assert.deepEqual(await loadUniversityCatalog(growing.client, 'universities'), catalogRows);
 await assert.rejects(loadUniversityCatalog(mockCatalog(2063, { failAt: 1000 }).client, 'universities'), /page failed/);
+const polandCs = { ...filters, country: 'Poland', field: 'computer_science', degree: 'Bachelor' };
+const fact = value => ({ status: 'current_verified', applicability: 'confirmed', value });
+const programme = (name, field, degree) => ({ facts: { name: fact(name), field: fact(field), degree: fact(degree) } });
+const polish = { id: 'pl', name: 'Polish University', country: 'Poland', admissionCatalog: { status: 'valid', programmes: [
+  programme('Business', 'business', 'Bachelor'),
+  programme('Artificial Intelligence', 'computer_science', 'Bachelor'),
+  programme('Computer Science MSc', 'computer_science', 'Master'),
+  programme('Computer Science BSc', 'computer_science', 'Bachelor')
+] } };
+const split = { ...polish, id: 'split', admissionCatalog: { status: 'valid', programmes: [polish.admissionCatalog.programmes[0], polish.admissionCatalog.programmes[2]] } };
+const journey = selectCatalogSearchResults([polish, split, { ...polish, id: 'hu', country: 'Hungary' }], polandCs, '');
+assert.equal(journey.length, 1);
+assert.equal(journey[0].programme.facts.name.value, 'Computer Science BSc');
+const foreignCampus = programme('Computer Science', 'computer_science', 'Bachelor');
+foreignCampus.facts.location = fact({ country: 'Germany' });
+assert.deepEqual(selectCatalogSearchResults([{ ...polish, admissionCatalog: { programmes: [foreignCampus] } }], polandCs, ''), []);
+const journeyUrl = writeCatalogState(new URLSearchParams(), { filters: polandCs });
+assert.equal(readCatalogState(new URLSearchParams(journeyUrl.toString())).filters.field, 'computer_science');
+assert.equal(readCatalogState(writeCatalogState(journeyUrl, { filters, query: '', page: 1 })).filters.field, '');
+assert.deepEqual(selectCatalogSearchResults([split], polandCs, ''), [], 'degree and field must match the same programme');
+
 console.log('Catalog checks passed: pagination, stable browse, annual tuition filter, programme campus and detail links, and URL state.');

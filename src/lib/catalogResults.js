@@ -52,6 +52,14 @@ const normalizeDegree = (value) => {
   return null;
 };
 const programmeDegree = (programme) => normalizeDegree(factValue(programme, 'degree'));
+// Use the same programme and campus for the subject, degree and displayed result.
+function matchesSubject(programme, filters, university) {
+  if (!filters.field) return true;
+  const field = confirmedFactValue(getCatalogueProgrammeFact(programme, 'field'));
+  const country = getCatalogueProgrammeLocation(programme)?.country || university.country;
+  return field === filters.field && (!filters.country || country === filters.country)
+    && /\bcomputer science\b/i.test(factValue(programme, 'name') || '');
+}
 const matchesText = (value, query) => typeof value === 'string' && value.toLowerCase().includes(query);
 const matchesInstitution = (university, query) => [university.name, university.country, university.city].some(value => matchesText(value, query));
 
@@ -63,13 +71,14 @@ export function selectCatalogResults(universities, filters, searchQuery) {
     if (query && !matchesInstitution(uni, query) && ![...(Array.isArray(uni.notable_programs) ? uni.notable_programs : []), ...canonicalProgrammes(uni).flatMap(programmeText)].some(value => matchesText(value, query))) return false;
     if (filters.ielts > 0 && uni.required_ielts && uni.required_ielts > filters.ielts) return false;
     if (filters.region && uni.region !== filters.region) return false;
-    if (filters.country && uni.country !== filters.country) return false;
+    if (!filters.field && filters.country && uni.country !== filters.country) return false;
     if (filters.languages?.length > 0 && ![...(Array.isArray(uni.language) ? uni.language : [uni.language]), ...canonicalProgrammes(uni).map(programmeLanguage).filter(value => typeof value === 'string')].some(language => filters.languages.includes(language))) return false;
     if (filters.degree && ![...(Array.isArray(uni.degree_levels) ? uni.degree_levels : []).map(normalizeDegree), ...canonicalProgrammes(uni).map(programmeDegree).filter(Boolean)].includes(normalizeDegree(filters.degree))) return false;
+    if (filters.field && !canonicalProgrammes(uni).some(p => matchesSubject(p, filters, uni))) return false;
     if (filters.scholarshipsOnly && !uni.scholarships_available) return false;
     return true;
   });
-  const defaultView = !query && !filters.region && !filters.country && !filters.languages?.length && !filters.degree && !filters.scholarshipsOnly;
+  const defaultView = !query && !filters.region && !filters.country && !filters.languages?.length && !filters.degree && !filters.field && !filters.scholarshipsOnly;
   if (!defaultView) return prioritizePhotos([...filtered].sort(byGpaGap(filters.gpa)));
   const countries = new Map();
   for (const uni of filtered) {
@@ -138,8 +147,10 @@ export function selectCatalogSearchResults(universities, filters, searchQuery, c
     const programmes = canonicalProgrammes(university);
     const matchesQuery = query ? programmes.filter(programme => programmeText(programme).some(value => matchesText(value, query))) : [];
     const candidates = (!query || (matchesQuery.length === 0 && matchesInstitution(university, query)) ? programmes : matchesQuery)
-      .filter(programme => (!filters.languages?.length || filters.languages.includes(programmeLanguage(programme)))
+      .filter(programme => matchesSubject(programme, filters, university)
+        && (!filters.languages?.length || filters.languages.includes(programmeLanguage(programme)))
         && (!filters.degree || (requestedDegree && programmeDegree(programme) === requestedDegree)));
+    if (filters.field && !candidates.length) return [];
     if (!hasBudget) return [{ university, programme: candidates[0] ?? programmes[0] ?? null, budget: null }];
     if (programmes.length && !candidates.length) return [];
     if (!candidates.length) return [{ university, programme: null, budget: assessProgrammeBudget(null, null, filters.budget, currentYear) }];

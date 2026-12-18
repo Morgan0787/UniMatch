@@ -73,6 +73,7 @@ if (process.argv.includes('--protected')) {
   for (const file of ['Search.html', 'ru/Search.html', 'uz/Search.html']) {
     const html = await readFile(path.join(dist, file), 'utf8');
     const [, payload] = singleMatch(html, /<script id="unimatch-catalog-preview" type="application\/json">(.*?)<\/script>/s, file);
+    assert.ok(html.includes('.catalog-filtered .entry-preview-grid{display:none}'), file + ': suppress unrelated static cards on filtered visits');
     assert.deepEqual(JSON.parse(payload), preview, `${file}: in-document and navigation snapshots must match`);
     assert.doesNotMatch(html, /<link[^>]+href="\/assets\/catalog-preview\.json"/, file);
     if (preview.rows[0].admissionCatalog?.media?.image) {
@@ -164,6 +165,15 @@ for (const file of builtPages) {
     }
   }
 
+  if (route === '/study/computer-science-in-poland') {
+    const targets = [...html.matchAll(/<a\b[^>]*href="(\/Search[^"]*)"/g)].map(match => match[1]);
+    assert.equal(targets.length, 2, 'header and final action should both lead to the catalog');
+    for (const target of targets) {
+      const filters = new URL(target, SITE_URL).searchParams.get('filters');
+      assert.ok(filters, 'missing filters on the Polish Computer Science guide');
+      assert.deepEqual(JSON.parse(filters), { country: 'Poland', field: 'computer_science', degree: 'Bachelor' });
+    }
+  }
   if (route === '/Search' || route === '/ru/Search' || route === '/uz/Search') {
     assert.ok(html.includes(`<html lang="${route === '/Search' ? 'en' : route.split('/')[1]}">`), file);
     for (const [lang, pathName] of Object.entries({ en: '/Search', ru: '/ru/Search', uz: '/uz/Search', 'x-default': '/Search' })) {

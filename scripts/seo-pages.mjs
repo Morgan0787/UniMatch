@@ -626,6 +626,8 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
       });
       if (selectedProgrammes.length >= 2) {
         const path = '/study/computer-science-in-poland';
+        const filters = { country: 'Poland', field: 'computer_science', degree: 'Bachelor' };
+        const catalogHref = catalog.href + '?' + new URLSearchParams({ filters: JSON.stringify(filters) });
         const lodzEnglishProgramme = selectedProgrammes.find(({ institution, programme }) =>
           institution.slug === 'oc90-038' && programme.name === 'Computer Science (in English)' && !programme.teachingLanguage);
         const lodzSource = {
@@ -663,7 +665,7 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
             ...(programmeSources.length ? [{ heading: 'Official programme sources', links: programmeSources }] : []),
             { heading: 'How to compare the programmes', paragraphs: ['Compare the published programme details and follow each official source for current course content, language and application requirements. Confirm the intake and applicant category that apply to you.'], links: [country.source] },
             ...(broadComputerScience ? [{ heading: 'Explore computer science programmes abroad', links: [{ href: broadComputerScience.path, label: broadComputerScience.heading }] }] : []),
-          ]));
+          ], { catalogHref, actions: [{ ...catalog, href: catalogHref }] }));
         subjectLinks.push({ href: path, label: 'Computer science in Poland' });
       }
     }

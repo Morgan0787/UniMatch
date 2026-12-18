@@ -7,7 +7,7 @@ import { getWikimediaResponsiveSources } from './admissions/presentation.js';
 /** @typedef {{heading: string, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[], action?: DiscoveryLink, topics?: Array<{heading: string, links: DiscoveryLink[]}>}} DiscoverySection */
 /** @typedef {{
  * path: string, language: string, heading: string, intro: string,
- * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[],
+ * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[], catalogHref?: string,
  * universityId?: string, title?: string, description?: string,
  * schema?: Record<string, unknown>[], alternates?: Record<string, string>
  * }} DiscoveryPage */
@@ -120,7 +120,7 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
     h('div', { className: 'discovery-card' },
       standalone && h('header', { className: 'discovery-header' },
         h('a', { href: '/', className: 'discovery-brand' }, 'UniMatch'),
-        h('a', { href: catalogPath(page.language), className: 'discovery-link text-sm font-medium' }, copy.searchHeroTitle)),
+        h('a', { href: page.catalogHref ?? catalogPath(page.language), className: 'discovery-link text-sm font-medium' }, copy.searchHeroTitle)),
       breadcrumbs?.length ? h('nav', { 'aria-label': 'Breadcrumb', className: 'discovery-breadcrumb mb-5 text-sm' },
         h('ol', { className: 'flex flex-wrap gap-x-2 gap-y-1' }, breadcrumbs.map(({ href, label }, i) =>
           h('li', { key: `${href}-${i}`, className: 'inline-flex items-center' }, h('a', { href, className: 'inline-flex items-center min-h-[36px] py-1' }, label))))) : null,

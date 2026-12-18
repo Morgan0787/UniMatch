@@ -4,6 +4,7 @@ Paths below are relative to the repository root. Choose documents by the task; a
 
 | Task or missing context | Read |
 | --- | --- |
+| Start or resume a UniMatch task, give the next-step reminder, or update priorities | [ROADMAP.md](../../../ROADMAP.md) at the repository root. Start with “Сейчас” and “Как продолжать работу”, then the relevant task ID. Follow its dated evidence links only when needed. |
 | Product scope, architecture, priorities, or first substantial work in an unfamiliar area | `docs/agents/context/PROJECT.md` |
 | Imports, matching, university displays, auth access rules, or schema changes | Relevant sections of `docs/agents/context/DECISIONS.md` |
 | Interpreting lint/typecheck coverage or choosing matching checks | Tooling coverage in `docs/agents/context/DECISIONS.md` |

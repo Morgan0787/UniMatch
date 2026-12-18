@@ -1,5 +1,9 @@
 # UniMatch agent entrypoint
 
+At the start of each UniMatch task, read “Сейчас” and “Как продолжать работу” in [ROADMAP.md](ROADMAP.md). Use its queue to resume work across chats. The user's latest request sets the scope. A roadmap entry alone does not authorize execution or publication.
+
+When progress changes, update the roadmap before finishing. End substantive UniMatch replies with one short reminder in the user's language naming the next actionable step and why it matters, unless the user requests a different format or no reminder. Follow the current task through verification before moving the pointer.
+
 Use `docs/agents/context/README.md` to choose context by task; read only the documents needed for the affected area. For imports, matching, university displays, auth access rules, or schema changes, apply `docs/agents/context/DECISIONS.md`.
 
 For source, test, script, or documentation edits, read `CODING_STANDARDS.md`. For implementation planning, delegation, or resuming multi-batch work, follow `docs/agents/WORKFLOW.md`; this project authorizes the subagent work specified there.

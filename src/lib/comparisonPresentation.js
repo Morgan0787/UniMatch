@@ -1,4 +1,4 @@
-import { describePublicFact } from './admissions/factPresentation.js';
+import { describePublicFact, languageReference } from './admissions/factPresentation.js';
 import { groupPublicSources } from './admissions/sourcePresentation.js';
 import { catalogValue } from './catalogCopy.js';
 
@@ -16,7 +16,8 @@ export function comparisonProgrammes(university) {
 }
 
 export function comparisonFact(programme, key, kind, language = 'en') {
-  const fact = programme?.facts?.[key] ?? programme?.[key];
+  const facts = programme?.facts ?? programme;
+  const fact = key === 'languageRequirement' ? languageReference(facts?.languageRequirement, facts?.languageThreshold) : facts?.[key];
   const display = describePublicFact(fact, language, kind);
   const scoped = describePublicFact(fact, language, kind, { includeScope: true });
   return { ...display, detail: scoped.notice !== display.notice ? scoped.notice : '' };
@@ -32,7 +33,7 @@ export function comparisonProgrammeSources(university, programme, labels) {
   const facts = programme.facts || programme;
   return groupPublicSources([
     { fact: facts.name, label: labels.programme },
-    ...COMPARISON_FIELDS.map(([key]) => ({ fact: facts[key], label: labels[key] })),
+    ...COMPARISON_FIELDS.map(([key]) => ({ fact: key === 'languageRequirement' ? languageReference(facts[key], facts.languageThreshold) : facts[key], label: labels[key] })),
     ...(programme.costReferences || []).map(fact => ({ fact, label: labels.tuition })),
     ...(programme.publicNotes || []).map(fact => ({ fact, label: labels.scope })),
   ], university?.admissionCatalog?.sources || {});

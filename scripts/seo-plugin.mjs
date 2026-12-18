@@ -129,6 +129,7 @@ export default function seoPlugin() {
   let discovery = buildDiscoveryPages([]);
   let publicPaths = [...basePaths, ...discovery.pages.map(page => page.path)];
   let telemetryEntry;
+  let calculatorEntry;
   let catalogPreview = null;
   let supabaseOrigin = null;
   return {
@@ -150,6 +151,7 @@ export default function seoPlugin() {
         publicPaths = [...basePaths, ...discovery.pages.map(page => page.path)];
         if (publicCatalogEnabled(env)) assertProtectedSeoPaths(publicPaths);
         catalogPreview = preview;
+        calculatorEntry = this.emitFile({ type: 'chunk', id: resolve(config.root, 'src/lib/firstYearCosts.js') });
         telemetryEntry = this.emitFile({ type: 'chunk', id: resolve(config.root, 'src/lib/staticTelemetry.js') });
       }
     },
@@ -166,6 +168,7 @@ export default function seoPlugin() {
       if (!entry || entry.type !== 'asset') throw new Error('Missing built index.html');
       const html = String(entry.source);
       const telemetryScript = `<script type="module" src="/${escape(this.getFileName(telemetryEntry))}"></script>`;
+      const calculatorScript = `<script type="module" src="/${escape(this.getFileName(calculatorEntry))}"></script>`;
       const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source });
       if (catalogPreview) emit('assets/catalog-preview.json', JSON.stringify(catalogPreview));
       const preloadChunk = (targetHtml, chunkName) => {
@@ -215,7 +218,9 @@ export default function seoPlugin() {
       for (const page of discovery.pages) {
         const interactive = Boolean(page.universityId);
         const output = withContent(withSeo(html, page.path, page), page, { standalone: true, interactive });
-        emit(`${page.path.slice(1)}.html`, interactive ? output : output.replace('</body>', `${telemetryScript}\n  </body>`));
+        const isCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
+        const scripts = isCalculator ? calculatorScript : '';
+        emit(`${page.path.slice(1)}.html`, interactive ? output : output.replace('</body>', `${telemetryScript}\n${scripts}\n  </body>`));
       }
       emit('seo/private.html', withSeo(html, '/Login'));
       emit('404.html', withContent(withSeo(html, '/not-found'), {

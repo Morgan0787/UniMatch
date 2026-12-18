@@ -6,8 +6,14 @@ const fact = value => ({ status: 'current_verified', applicability: 'confirmed',
 const programme = { id: 'cs', name: fact('Computer Science'), tuition: fact({ amount: 17970, currency: 'GBP', period: 'year', feeYear: '2027/28' }) };
 const university = { id: 'uuid', tuition_min: 999, admissionCatalog: { status: 'valid', programmes: [programme], sources: { official: { key: 'official', url: 'https://example.edu/fees' } } } };
 assert.equal(comparisonProgrammes(university)[0], programme);
+const threshold = { status: 'historical_reference', historical: { value: { type: 'ielts', minimum: 5.5 }, referenceSeason: '2026/27' } };
+const reference = comparisonFact({ languageThreshold: threshold, languageRequirement: { status: 'unknown' } }, 'languageRequirement', 'rule');
+assert.match(reference.value, /IELTS.*5.5/);
+assert.match(reference.notice, /2026\/27/);
+const requirement = fact({ type: 'ielts', minimum: 6.5 });
+assert.match(comparisonFact({ languageThreshold: threshold, languageRequirement: requirement }, 'languageRequirement', 'rule').value, /6.5/);
 const tuition = comparisonFact(programme, 'tuition', 'tuition');
-assert.equal(tuition.value, `${formatUsd(toUsd(17970, 'GBP'), 'en')} / year (2027/28)`);
+assert.equal(tuition.value, `${formatUsd(toUsd(17970, 'GBP'), 'en')} / year (17,970 GBP) (2027/28)`);
 assert.match(tuition.value, /2027\/28/);
 assert.match(tuition.detail, /2027/);
 assert.equal(comparisonSources(university, tuition).length, 1);

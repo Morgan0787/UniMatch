@@ -1,0 +1,8 @@
+.first-year-calculator { border: 1px solid #d8d2c6; border-radius: 16px; padding: 20px; margin: 24px 0; color: #302b25; background: #faf8f3; }
+.first-year-calculator h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+.first-year-calculator p { margin: 8px 0 14px; }
+.first-year-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.first-year-fields label { display: grid; gap: 5px; }
+.first-year-fields input { width: 100%; min-width: 0; background: white; border: 1px solid #a49b8c; border-radius: 8px; padding: 8px; }
+.first-year-check { display: flex; align-items: center; gap: 8px; margin: 14px 0; }
+.first-year-calculator a { color: #74471f; text-decoration: underline; }

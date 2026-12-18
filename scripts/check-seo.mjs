@@ -165,7 +165,12 @@ for (const file of builtPages) {
     }
   }
 
+  if (route === '/guides/study-abroad-costs' || route === '/ru/guides/skolko-stoit-uchitsya-za-rubezhom') {
+    assert.ok(html.includes('data-first-year') && html.includes('href="#calculator"') && html.includes('firstYearCosts-'), route);
+  }
   if (route === '/study/computer-science-in-poland') {
+    assert.ok(html.includes('Planning for October 2027') && html.includes('2026/27 per semester'), 'separate past fees from upcoming intake');
+    assert.ok(html.includes('Uzbekistan_1.pdf') && html.includes('recognition statement'));
     const targets = [...html.matchAll(/<a\b[^>]*href="(\/Search[^"]*)"/g)].map(match => match[1]);
     assert.equal(targets.length, 2, 'header and final action should both lead to the catalog');
     for (const target of targets) {
@@ -264,7 +269,8 @@ assert.match(firstProgrammeRow, /BSc Computer Science/);
 assert.match(firstProgrammeRow, /Autumn 2027/);
 assert.match(firstProgrammeRow, /English/);
 assert.ok(firstProgrammeRow.includes(formatUsd(toUsd(12000, 'EUR'))));
-assert.doesNotMatch(firstProgrammeRow, /Approx\.|12,000 EUR|ECB/);
+assert.match(firstProgrammeRow, /12,000 EUR/);
+assert.doesNotMatch(firstProgrammeRow, /Approx\.|ECB/);
 assert.match(firstProgrammeRow, /2027-05-01/);
 assert.match(firstProgrammeRow, /Europe\/London/);
 assert.match(firstProgrammeRow, /minimum 3 on the original 4-point scale/);

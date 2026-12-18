@@ -1,3 +1,4 @@
+import { FirstYearCalculator } from './FirstYearCalculator.js';
 import { createElement as h } from 'react';
 import { getWikimediaResponsiveSources } from './admissions/presentation.js';
 
@@ -109,6 +110,7 @@ function linkList(links, cards = false) {
 
 /** @param {{page: DiscoveryPage, children?: import('react').ReactNode, standalone?: boolean}} props */
 export function DiscoveryContent({ page, children = null, standalone = true }) {
+  const showCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
   const directory = page.path === '/universities';
   const guideDirectory = page.path === '/guides';
   const guide = guideDirectory || Boolean(page.path?.includes('/guides/'));
@@ -136,7 +138,9 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
             href, hrefLang: lang, lang, 'aria-current': lang === page.language ? 'page' : undefined,
             className: 'discovery-link',
           }, LANGUAGE_NAMES[lang] || lang))))),
+      page.path && showCalculator && h('a', { href: '#calculator', className: 'discovery-link inline-block mb-6' }, page.language === 'ru' ? 'Рассчитать расходы на первый год' : 'Calculate your first-year costs'),
       h(DiscoverySections, { sections: page.sections, cards: directory || guideDirectory }),
+      showCalculator && h(FirstYearCalculator, { language: page.language, standalone }),
       guide && actions ? h('div', { className: 'discovery-guide-actions' }, actions) : actions,
       children));
 }

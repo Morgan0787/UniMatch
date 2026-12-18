@@ -9,6 +9,7 @@ import SurveyFields from '@/components/admissions/SurveyFields';
 import PreliminaryResults from '@/components/admissions/PreliminaryResults';
 import SurveyStory from '@/components/admissions/SurveyStory';
 import SurveyProfileAction from '@/components/admissions/SurveyProfileAction';
+import PolandPlanningChecklist from '@/components/admissions/PolandPlanningChecklist';
 import useAdmissionFavorites from '@/components/admissions/useAdmissionFavorites';
 import usePublicAdmissionsCatalog from '@/components/admissions/usePublicAdmissionsCatalog';
 import CatalogStatus from '@/components/admissions/CatalogStatus';
@@ -147,6 +148,7 @@ export default function AdmissionsSurvey() {
         </form> : catalogQuery.isPending || catalog.version === 'db-v1:unavailable'
           ? <button type="button" className="admission-button admission-secondary" onClick={edit}>{c.edit}</button>
           : <PreliminaryResults evaluation={evaluation} answers={answers} onEdit={edit} onApply={apply} errors={errors} c={c} language={language} favorites={favorites} institutions={catalog.institutions} catalogEmpty={catalog.options.length === 0} />}
+        {view === 'results' && <PolandPlanningChecklist answers={answers} language={language} />}
         {view === 'results' && <SurveyProfileAction answers={answers} language={language} restored={initial.status === 'restored' && initial.view === 'results'} storage={storage()} />}
       </div>
     </div>

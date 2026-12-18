@@ -11,15 +11,15 @@ assert.deepEqual(tuition.sourceIds, ['official']);
 assert.equal(describePublicFact(fact({ amount: 17500, currency: 'USD', period: 'year', label: 'tuition; degree; inferred_from_annual_course_fee_context' }), 'en', 'tuition').value, '$17,500 / year');
 const eur = { amount: 12345.6789, currency: 'EUR', period: 'credit_hour', feeYear: '2026' };
 const eurQuote = describePublicFact(fact(eur), 'en', 'tuition');
-assert.equal(eurQuote.value, `${formatUsd(toUsd(eur.amount, eur.currency), 'en')} / credit hour (2026)`);
+assert.equal(eurQuote.value, `${formatUsd(toUsd(eur.amount, eur.currency), 'en')} / credit hour (12,345.6789 EUR) (2026)`);
 assert.equal(describePublicFact(fact({ amount: 12000, currency: 'USD', period: 'academic_year_9_months' }), 'en', 'tuition').value, '$12,000 / 9-month academic year');
 assert.equal(describePublicFact(fact({ amount: 12000, currency: 'USD', period: '12_months' }), 'en', 'tuition').value, '$12,000 / 12 months');
 assert.equal(describePublicFact(fact({ amount: null, currency: 'USD', period: null, feeYear: '2026–27' }), 'en', 'tuition').value, 'Amount unknown / period unknown (2026–27)');
 const smallEur = { amount: 9, currency: 'EUR', period: null };
 const smallEurQuote = describePublicFact(fact(smallEur), 'ru', 'tuition');
-assert.equal(smallEurQuote.value, `${formatUsd(toUsd(smallEur.amount, smallEur.currency), 'ru')} / период неизвестен`);
-assert.equal(describePublicFact(fact({ ...eur, currency: 'UZS' }), 'en', 'tuition').value, 'Amount unknown / credit hour (2026)');
-assert.match(describePublicFact(fact({ amount: 396.6, currency: 'USD', period: 'credit_hour', label: 'Nonresident undergraduate base tuition. Original fee line: $396.6 per credit.' }), 'en', 'tuition').value, /^\$397 \/ credit hour · Nonresident undergraduate base tuition\.$/);
+assert.equal(smallEurQuote.value, `${formatUsd(toUsd(smallEur.amount, smallEur.currency), 'ru')} / период неизвестен (9 EUR)`);
+assert.equal(describePublicFact(fact({ ...eur, currency: 'UZS' }), 'en', 'tuition').value, 'Amount unknown / credit hour (12,345.6789 UZS) (2026)');
+assert.match(describePublicFact(fact({ amount: 396.6, currency: 'USD', period: 'credit_hour', label: 'Nonresident undergraduate base tuition. Original fee line: $396.6 per credit.' }), 'en', 'tuition').value, /^\$397 \/ credit hour \(396.6 USD\) · Nonresident undergraduate base tuition\.$/);
 assert.match(describePublicFact(fact({ ...eur, period: 'year', label: 'Estimate: €4,000/year if paid in one instalment; 2027/28 fee not published yet.' }), 'en', 'tuition').value, / · Single annual instalment; 2027\/28 fee not published yet\.$/);
 assert.equal(legacyTuitionPresentation(10000, 12000, 'en'), `${formatUsd(toUsd(10000, 'EUR'))}–${formatUsd(toUsd(12000, 'EUR'))}`);
 assert.equal(legacyTuitionPresentation(10000, null, 'en'), formatUsd(toUsd(10000, 'EUR')));
@@ -68,7 +68,7 @@ const historical = describePublicFact({
   status: 'historical_reference', value: null, applicability: 'unconfirmed', sourceIds: [],
   historical: { value: { amount: 9000, currency: 'EUR', period: 'year', feeYear: '2025–26' }, referenceSeason: '2025–26', sourceIds: ['archive'] },
 }, 'en', 'tuition');
-assert.equal(historical.value, `${formatUsd(toUsd(9000, 'EUR'))} / year (2025–26)`);
+assert.equal(historical.value, `${formatUsd(toUsd(9000, 'EUR'))} / year (9,000 EUR) (2025–26)`);
 assert.match(historical.notice, /Historical reference for 2025–26; current applicability is unconfirmed/);
 assert.deepEqual(historical.sourceIds, ['archive']);
 

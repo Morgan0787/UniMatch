@@ -1,3 +1,4 @@
+import { polishAdmissions } from './poland-admissions.mjs';
 import { SITE_URL } from '../src/lib/seo.js';
 import { catalogPath, homeHero, LANGUAGE_NAMES } from '../src/lib/discoveryContent.js';
 import { normalizeIntakeText } from '../src/lib/admissions/factPresentation.js';
@@ -660,6 +661,7 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
         study.push(page(path, 'Study computer science in Poland',
           'Compare selected bachelor’s programmes in computer science at Polish universities. Start with the programme name and campus, then follow the sources on each university profile.',
           [home, countryIndex, countryLink], [
+            ...polishAdmissions(selectedProgrammes),
             { heading: 'Computer science programmes', links },
             { heading: 'Published programme details', items: programmeDifferences },
             ...(programmeSources.length ? [{ heading: 'Official programme sources', links: programmeSources }] : []),

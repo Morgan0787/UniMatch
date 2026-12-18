@@ -138,8 +138,10 @@ function renderValue(value, kind, language) {
       .filter(part => part && !/^(tuition|degree|inferred_from_annual_course_fee_context)$/i.test(part))
       .join('; ')
       .replace(/^Estimate:\s*€[\d,.]+\/year if paid in one instalment\b/i, 'Single annual instalment') : '';
+    const original = Number.isFinite(value.amount) && typeof value.currency === 'string' && /^[A-Z]{3}$/.test(value.currency)
+      ? `${new Intl.NumberFormat(language, { maximumFractionDigits: 20 }).format(value.amount)} ${value.currency}` : '';
     const label = cleanLabel ? ` · ${cleanLabel}` : '';
-    return `${amount} / ${period}${feeYear}${label}`;
+    return `${amount} / ${period}${original && (value.currency !== 'USD' || !Number.isInteger(value.amount)) ? ` (${original})` : ''}${feeYear}${label}`;
   }
   if (kind === 'deadline') {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return c.unknown;
@@ -179,12 +181,17 @@ export function describePublicFact(fact, language = 'en', kind = 'text', { inclu
     ...(Array.isArray(fact.sourceIds) ? fact.sourceIds : []),
     ...(Array.isArray(fact.historical?.sourceIds) ? fact.historical.sourceIds : []),
   ].filter(id => typeof id === 'string'))];
+  const displayValue = value => {
+    const rendered = renderValue(value, kind, language);
+    const category = !includeScope && fact.scope?.studentCategory;
+    return kind === 'tuition' && value && category ? `${rendered} · ${scopeValue(category, language)}` : rendered;
+  };
 
   if (fact.status === 'historical_reference') {
     const historical = fact.historical;
     const season = typeof historical?.referenceSeason === 'string' ? historical.referenceSeason : '';
     const scope = includeScope ? scopeText(fact.scope, language) : '';
-    return { value: renderValue(historical?.value, kind, language), notice: [template(c.historical, { season }), scope].filter(Boolean).join(' '), sourceIds };
+    return { value: displayValue(historical?.value), notice: [template(c.historical, { season }), scope].filter(Boolean).join(' '), sourceIds };
   }
   if (fact.status === 'unknown' || fact.value == null) {
     const scope = includeScope ? scopeText(fact.scope, language) : '';
@@ -194,5 +201,12 @@ export function describePublicFact(fact, language = 'en', kind = 'text', { inclu
     ? c.published
     : fact.status === 'estimate' ? c.estimate : '';
   const scope = includeScope ? scopeText(fact.scope, language) : '';
-  return { value: renderValue(fact.value, kind, language), notice: [notice, scope].filter(Boolean).join(' '), sourceIds };
+  return { value: displayValue(fact.value), notice: [notice, scope].filter(Boolean).join(' '), sourceIds };
+}
+
+// An exam threshold is a reference, never a complete admission rule.
+export function languageReference(requirement, threshold) {
+  if (requirement && requirement.status !== 'unknown') return requirement;
+  const value = threshold?.status === 'historical_reference' ? threshold.historical?.value : threshold?.value;
+  return value?.type === 'ielts' && Number.isFinite(value.minimum) ? threshold : requirement;
 }

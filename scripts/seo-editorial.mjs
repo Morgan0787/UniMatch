@@ -485,9 +485,9 @@ export const guides = [
     slug: 'study-abroad-costs',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-11',
+    dateModified: '2026-12-19',
     heading: 'How Much Does It Cost to Study Abroad?',
-    intro: 'Your first-year budget is tuition plus living costs and any one-time expenses the estimate leaves out. At UWE Bristol, Computer Science tuition and estimated living costs add up to £31,500–£32,500 for the first year.',
+    intro: 'An international Computer Science student starting at UWE Bristol in 2027 can budget £31,500–£32,500 for first-year tuition and living costs, before extras. If you are leaving the UK to study elsewhere, use your destination’s fees, housing and travel costs instead.',
     sections: [
       {
         heading: 'First-year budgets at three universities',
@@ -520,9 +520,9 @@ export const guides = [
     slug: 'skolko-stoit-uchitsya-za-rubezhom',
     language: 'ru',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-11',
+    dateModified: '2026-12-19',
     heading: 'Сколько стоит учёба за рубежом?',
-    intro: 'Сложите плату за обучение, расходы на жизнь и разовые траты, которых ещё нет в смете. Например, в UWE Bristol обучение на Computer Science и расходы на жизнь в первый год составят примерно £31 500–£32 500.',
+    intro: 'Для иностранного студента на Computer Science в UWE Bristol с началом учёбы в 2027 году обучение и жизнь в первый год обойдутся примерно в £31 500–£32 500 без дополнительных расходов. Если вы едете из Великобритании в другую страну, берите цены принимающего вуза и добавьте расходы на жильё и дорогу.',
     sections: [
       {
         heading: 'Бюджет первого года в трёх университетах',

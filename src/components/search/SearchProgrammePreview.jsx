@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import TuitionValue from '@/components/admissions/TuitionValue';
-import { describePublicFact } from '@/lib/admissions/factPresentation';
+import { describePublicFact, languageReference } from '@/lib/admissions/factPresentation';
 import { catalogValue } from '@/lib/catalogCopy';
 import { getCatalogueProgrammeLocation, getCatalogueProgrammeFact } from '@/lib/catalogResults';
 import { catalogSearchCopy } from '@/lib/catalogSearchCopy';
@@ -19,7 +19,9 @@ export default function SearchProgrammePreview({ programme, budgetReason = '', l
   const fact = key => getCatalogueProgrammeFact(programme, key);
   const name = describePublicFact(fact('name'), language, 'programme');
   const location = getCatalogueProgrammeLocation(programme);
-  const languageFact = describePublicFact(fact('languageRequirement'), language, 'rule', { includeScope: false });
+  const reference = languageReference(fact('languageRequirement'), fact('languageThreshold'));
+  const usesThreshold = reference && reference === fact('languageThreshold');
+  const languageFact = describePublicFact(reference, language, 'rule', { includeScope: false });
   const academic = describePublicFact(fact('academicRequirement'), language, 'rule', { includeScope: false });
   const languageParts = languageFact.value.split(';');
 
@@ -43,14 +45,15 @@ export default function SearchProgrammePreview({ programme, budgetReason = '', l
         {budgetReason && <dd><small className="catalog-budget-reason">{budgetReason}</small></dd>}
       </div>
       <div className="search-stat-item">
-        <dt>{copy.language}</dt>
+        <dt>{usesThreshold ? ({ en: 'Language score reference', ru: 'Языковой ориентир', uz: 'Til bali bo‘yicha ma’lumot' }[language] || copy.language) : copy.language}</dt>
         <dd>{languageParts[0]}</dd>
-        {(languageParts.length > 1 || languageFact.notice) && <dd>
+        {usesThreshold && languageFact.notice && <dd className="text-xs text-amber-900">{languageFact.notice}</dd>}
+        {(languageParts.length > 1 || (!usesThreshold && languageFact.notice)) && <dd>
           <details className="search-language-conditions">
             <summary><span>{copy.conditions}</span><ChevronDown size={14} className="disclosure-chevron shrink-0" aria-hidden="true" /></summary>
             <div className="search-language-conditions-body">
               {languageParts.length > 1 && <p>{languageParts.slice(1).join(';').trim()}</p>}
-              {languageFact.notice && <p>{languageFact.notice}</p>}
+              {!usesThreshold && languageFact.notice && <p>{languageFact.notice}</p>}
             </div>
           </details>
         </dd>}

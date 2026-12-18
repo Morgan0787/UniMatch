@@ -9,7 +9,7 @@ import { canonicalCountry } from '../src/lib/universityGeography.js';
 import { toUsd } from '../src/lib/tuitionCurrency.js';
 
 const DEFAULT_TABLE = 'universities';
-const FETCH_TIMEOUT_MS = 15_000;
+const FETCH_TIMEOUT_MS = 45_000;
 const SAFE_TABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/;
 
 function isObject(value) {

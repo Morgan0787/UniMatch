@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { listenForArticleCatalog, trackRepeatVisit } from './productEvents';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { useLocation } from 'react-router-dom';
@@ -5,6 +7,10 @@ import { filterPageView, filterVital, shouldLoadTelemetry, trackablePath } from 
 
 export default function VercelTelemetry() {
   const { pathname } = useLocation();
+  useEffect(() => {
+    trackRepeatVisit();
+    return listenForArticleCatalog();
+  }, []);
   if (!shouldLoadTelemetry()) return null;
 
   const path = trackablePath(pathname);

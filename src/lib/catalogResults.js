@@ -112,7 +112,7 @@ function feeStartYear(season) {
 }
 
 /** @param {number} budget @param {number} currentYear */
-function assessProgrammeBudget(programme, catalog, budget, currentYear) {
+export function assessProgrammeBudget(programme, catalog, budget, currentYear) {
   const fact = getCatalogueProgrammeFact(programme, 'tuition');
   const value = confirmedFactValue(fact);
   const scope = fact?.scope;

@@ -1,3 +1,4 @@
+import { trackProductEvent } from '@/lib/productEvents';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n';
@@ -40,6 +41,11 @@ export default function AdmissionsSurvey() {
   const [storageBlocked, setStorageBlocked] = useState(initial.status === 'unavailable');
   const [generation, setGeneration] = useState(0);
   const [errors, setErrors] = useState({});
+  const started = useRef(false);
+  const start = () => {
+    if (!started.current) { started.current = true; trackProductEvent("survey_start"); }
+  };
+  const complete = () => { start(); trackProductEvent("survey_complete"); setView("results"); };
   const title = useRef(null);
   const form = useRef(null);
   const firstRender = useRef(true);
@@ -65,6 +71,7 @@ export default function AdmissionsSurvey() {
   }, [step, view]);
 
   const update = (name, value) => {
+    start();
     setAnswers(previous => ({ ...previous, [name]: value, ...(name === 'exam' ? { score: '', examDate: '', listening: '', reading: '', writing: '', speaking: '' } : {}) }));
     setErrors(previous => ({ ...previous, [name]: undefined, ...(name === 'exam' ? { listening: undefined, reading: undefined, writing: undefined, speaking: undefined } : {}) }));
   };
@@ -74,18 +81,20 @@ export default function AdmissionsSurvey() {
     requestAnimationFrame(() => form.current?.querySelector('[aria-invalid="true"]')?.focus());
   };
   const advance = () => {
+    start();
     const allErrors = validateAnswers(answers);
     const currentKeys = step === 0 ? ['field', 'regions', 'language'] : step === 1 ? ['exam', 'score', 'grade', 'scale', 'schoolCountry', 'credential'] : ['budget', 'currency', 'scholarship'];
     const relevant = Object.fromEntries(Object.entries(allErrors).filter(([key]) => currentKeys.includes(key)));
     if (Object.keys(relevant).length) { showErrors(relevant); return; }
     setErrors({});
     if (step < 2) setStep(previous => /** @type {0|1|2} */ (previous + 1));
-    else setView('results');
+    else complete();
   };
   const skip = () => {
+    start();
     const cleared = step === 0 ? { field: '', regions: [], language: '' } : step === 1 ? { exam: '', score: '', listening: '', reading: '', writing: '', speaking: '', grade: '', scale: '', schoolCountry: '', credential: '', examDate: '' } : { budget: '', currency: '', scholarship: '' };
     setAnswers(previous => ({ ...previous, ...cleared })); setErrors({});
-    if (step < 2) setStep(previous => /** @type {0|1|2} */ (previous + 1)); else setView('results');
+    if (step < 2) setStep(previous => /** @type {0|1|2} */ (previous + 1)); else complete();
   };
   const edit = () => { setView('survey'); setStep(0); setErrors({}); };
   const reset = () => {

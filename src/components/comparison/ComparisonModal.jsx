@@ -1,3 +1,5 @@
+import { trackProductEvent } from '@/lib/productEvents';
+import { assessProgrammeBudget } from '@/lib/catalogResults';
 import { useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import OptionSelect from '@/components/ui/OptionSelect';
@@ -31,19 +33,26 @@ function ComparisonCell({ fact, copy }) {
   </>;
 }
 
-/** @param {{universities: any[], isOpen: boolean, onClose: () => void, onRemove: (id: any) => void, userProfile?: any}} props */
-export default function ComparisonModal({ universities, isOpen, onClose, onRemove }) {
+/** @param {{universities: any[], isOpen: boolean, onClose: () => void, onRemove: (id: any) => void, userProfile?: any, budget?: number, rows?: any[]}} props */
+export default function ComparisonModal({ universities, budget, rows = [], isOpen, onClose, onRemove }) {
   const { language } = useLanguage();
   const c = COPY[language] || COPY.en;
   const [selection, setSelection] = useState({});
+  const fit = {
+    en: { within: 'Within budget', above: 'Over budget', unknown: 'Budget fit unknown' },
+    ru: { within: 'В бюджете', above: 'Выше бюджета', unknown: 'Бюджет не подтверждён' },
+    uz: { within: 'Byudjet doirasida', above: 'Byudjetdan yuqori', unknown: 'Byudjetga mosligi noma’lum' },
+  }[language];
   const columns = universities.map(university => {
     const programmes = comparisonProgrammes(university);
-    const programme = programmes.find(item => item.id === selection[university.id]) || programmes[0];
+    const programme = programmes.find(item => item.id === selection[university.id]) || rows.find(row => row.university.id === university.id)?.programme || programmes[0];
     return {
       university,
       programmes,
       programme,
       sources: comparisonProgrammeSources(university, programme, c),
+      budgetFit: Number.isFinite(budget) && budget >= 0
+        ? fit[assessProgrammeBudget(programme, university.admissionCatalog, budget, new Date().getUTCFullYear()).group] : null,
       facts: COMPARISON_FIELDS.map(([key, kind]) => ({ key, ...comparisonFact(programme, key, kind, language) })),
       institutionFacts: ['country', 'city', 'website'].map(key => ({ key, value: comparisonInstitutionValue(university, key, language) })),
     };
@@ -56,7 +65,7 @@ export default function ComparisonModal({ universities, isOpen, onClose, onRemov
       {universities.length < 2 && <p role="status" className="text-sm text-[#55504a]">{c.less}</p>}
       <p className="comparison-scroll-hint inline-flex items-center gap-1 text-xs text-[#55504a]"><span>{{en:'Scroll across to compare universities',ru:'Прокрутите вправо, чтобы сопоставить вузы',uz:'Universitetlarni taqqoslash uchun o‘ngga suring'}[language]}</span><ArrowRight size={13} className="shrink-0" aria-hidden="true" /></p>
       <div className="comparison-scroll overflow-auto rounded-xl border border-[#ded5c6]" role="region" aria-label={c.title} tabIndex={0}>
-        <table className="comparison-table min-w-full border-collapse text-left text-sm">
+        <table data-count={columns.length} className="comparison-table min-w-full border-collapse text-left text-sm">
           <thead>
             <tr>
               <th scope="col" className="comparison-label sticky left-0 z-20 min-w-[100px] sm:min-w-40 bg-[#f4efe6] p-3 text-xs font-semibold uppercase tracking-wide text-[#55504a]"><span className="sr-only">{c.title}</span></th>
@@ -72,17 +81,6 @@ export default function ComparisonModal({ universities, isOpen, onClose, onRemov
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="rowgroup" colSpan={columns.length + 1} className="bg-[#efe6d7] p-3 text-xs font-semibold uppercase tracking-wide text-[#5c3c1b]">{c.institution}</th></tr>
-            {['country', 'city', 'website'].map(key => <tr key={key} className="border-t border-[#ece4d8]">
-              <th scope="row" className="comparison-label sticky left-0 z-10 bg-[#faf7ef] p-3 align-top font-medium text-[#47443f]">{rowLabel(key)}</th>
-              {columns.map(({ university, institutionFacts }) => {
-                const value = institutionFacts.find(fact => fact.key === key)?.value;
-                return <td key={university.id} className="border-l border-[#ece4d8] p-3 align-top break-words">
-                  {key === 'website' && value ? <a className="break-all text-[#704a2d] underline hover:text-[#4e311a]" href={value} target="_blank" rel="noopener noreferrer">{value}</a> : value || c.unknown}
-                </td>;
-              })}
-            </tr>)}
-            <tr><th scope="rowgroup" colSpan={columns.length + 1} className="bg-[#efe6d7] p-3 text-xs font-semibold uppercase tracking-wide text-[#5c3c1b]">{c.programme}</th></tr>
             <tr className="border-t border-[#ece4d8]">
               <th scope="row" className="comparison-label sticky left-0 z-10 bg-[#faf7ef] p-3 align-top font-medium text-[#47443f]">{c.programme}</th>
               {columns.map(({ university, programme }) => <td key={university.id} className="border-l border-[#ece4d8] p-3 align-top font-medium text-[#292823]">
@@ -91,7 +89,8 @@ export default function ComparisonModal({ universities, isOpen, onClose, onRemov
             </tr>
             {COMPARISON_FIELDS.map(([key]) => <tr key={key} className="border-t border-[#ece4d8]">
               <th scope="row" className="comparison-label sticky left-0 z-10 bg-[#faf7ef] p-3 align-top font-medium text-[#47443f]">{rowLabel(key)}</th>
-              {columns.map(({ university, programme, facts }) => <td key={university.id} className="border-l border-[#ece4d8] p-3 align-top break-words text-[#292823]">
+              {columns.map(({ university, programme, facts, budgetFit }) => <td key={university.id} className="border-l border-[#ece4d8] p-3 align-top break-words text-[#292823]">
+                {key === 'tuition' && budgetFit && <strong className="block text-xs mb-1">{budgetFit}</strong>}
                 {programme ? <ComparisonCell fact={facts.find(fact => fact.key === key)} copy={c} /> : c.unknown}
               </td>)}
             </tr>)}
@@ -101,6 +100,16 @@ export default function ComparisonModal({ universities, isOpen, onClose, onRemov
                 {sources.length ? <OfficialSources sources={sources} language={language} /> : c.unknown}
               </td>)}
             </tr>
+            <tr><th scope="rowgroup" colSpan={columns.length + 1} className="bg-[#efe6d7] p-3 text-xs font-semibold uppercase tracking-wide text-[#5c3c1b]">{c.institution}</th></tr>
+            {['country', 'city', 'website'].map(key => <tr key={key} className="border-t border-[#ece4d8]">
+              <th scope="row" className="comparison-label sticky left-0 z-10 bg-[#faf7ef] p-3 align-top font-medium text-[#47443f]">{rowLabel(key)}</th>
+              {columns.map(({ university, institutionFacts }) => {
+                const value = institutionFacts.find(fact => fact.key === key)?.value;
+                return <td key={university.id} className="border-l border-[#ece4d8] p-3 align-top break-words">
+                  {key === 'website' && value ? <a className="break-all text-[#704a2d] underline hover:text-[#4e311a]" onClick={() => trackProductEvent('university_outbound')} href={value} target="_blank" rel="noopener noreferrer">{value}</a> : value || c.unknown}
+                </td>;
+              })}
+            </tr>)}
           </tbody>
         </table>
       </div>

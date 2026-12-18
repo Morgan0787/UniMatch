@@ -5,9 +5,8 @@ import { catalogValue } from './catalogCopy.js';
 export const COMPARISON_INSTITUTION_FIELDS = ['country', 'city', 'website'];
 
 export const COMPARISON_FIELDS = [
-  ['degree', 'degree'], ['teachingLanguage', 'text'], ['tuition', 'tuition'],
-  ['intake', 'intake'], ['deadline', 'deadline'],
-  ['academicRequirement', 'rule'], ['languageRequirement', 'rule'],
+  ['tuition', 'tuition'], ['teachingLanguage', 'text'], ['languageRequirement', 'rule'],
+  ['deadline', 'deadline'], ['academicRequirement', 'rule'], ['degree', 'degree'], ['intake', 'intake'],
 ];
 
 /** Compare the validated programme facts used by university cards. */

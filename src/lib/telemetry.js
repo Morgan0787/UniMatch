@@ -22,6 +22,12 @@ function publicPath(eventUrl) {
 }
 
 export function filterPageView(event) {
+  if (event.type === 'event') {
+    try {
+      const url = new URL(event.url, SITE_URL);
+      return url.origin === SITE_URL ? { ...event, url: SITE_URL + '/' } : null;
+    } catch { return null; }
+  }
   const path = event.type === 'pageview' && publicPath(event.url);
   return path ? { ...event, url: SITE_URL + path } : null;
 }

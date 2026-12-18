@@ -1,3 +1,4 @@
+import { trackProductEvent } from './productEvents.js';
 import { admissionFavoriteRepository } from './admissions/favoriteRepository';
 import { canonicalFavoriteId, serializeFavoriteWrite, writeAdmissionFavorite } from './admissions/favorites';
 
@@ -45,6 +46,7 @@ export function writeConfirmedFavorite(queryClient, owner, institutionId, remove
   return serializeFavoriteWrite(owner.id, async () => {
     const profile = await writeAdmissionFavorite(admissionFavoriteRepository(owner), owner, institutionId, remove, institutions);
     await publishProfile(queryClient, owner, profile);
+    if (!remove) trackProductEvent("favorite_saved");
     return profile;
   });
 }

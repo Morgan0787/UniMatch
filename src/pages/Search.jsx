@@ -1,3 +1,5 @@
+import { trackProductEvent } from '@/lib/productEvents';
+import { createPortal } from 'react-dom';
 import React, { useState, useEffect, useMemo, useCallback, useDeferredValue } from 'react';
 import { apiClient } from '@/lib/apiClient';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -171,6 +173,7 @@ export default function Search() {
     };
 
     const rememberCatalogPosition = university => {
+        trackProductEvent('program_open');
         navigate(location.pathname + location.search + location.hash, { replace: true, state: { ...location.state, catalogScrollY: window.scrollY, catalogCompareList: compareList, catalogFocusId: university.id } });
     };
     useEffect(() => {
@@ -183,12 +186,17 @@ export default function Search() {
     }, [isLoading]);
 
     const resetFilters = () => setSearchParams(params => writeCatalogState(params, { filters: DEFAULT_FILTERS, query: '', page: 1 }), { replace: true });
+    const openComparison = () => {
+        trackProductEvent('compare_open');
+        setShowComparison(true);
+    };
     const compareStatus = {en:'3 of 3 selected. Remove a university to add another.',ru:'Выбрано 3 из 3. Уберите один вуз, чтобы добавить другой.',uz:'3 tadan 3 tasi tanlandi. Boshqasini qo‘shish uchun bittasini olib tashlang.'}[language];
     const handleCompareToggle = useCallback((universityId) => {
+        if (!compareList.includes(universityId) && compareList.length < 3) trackProductEvent('compare_add');
         setCompareList(prev => prev.includes(universityId) ? prev.filter(id => id !== universityId) : prev.length < 3 ? [...prev, universityId] : prev);
     }, [compareList]);
     const handleRemoveFromCompare = (universityId) => setCompareList(prev => prev.filter(id => id !== universityId));
-    const compareUniversities = useMemo(() => universities.filter(uni => compareList.includes(uni.id)), [universities, compareList]);
+    const compareUniversities = useMemo(() => compareList.map(id => universities.find(uni => uni.id === id)).filter(Boolean), [universities, compareList]);
     const loadingLabel = { en: 'Loading all universities…', ru: 'Загружаем полный каталог…', uz: 'To‘liq katalog yuklanmoqda…' }[language];
     const searchPlaceholder = { en: 'Search universities', ru: 'Поиск вузов', uz: 'Universitet qidirish' }[language];
     const filterDoneLabel = { en: 'Show results', ru: 'Показать результаты', uz: 'Natijalarni ko‘rsatish' }[language] || 'Show results';
@@ -246,7 +254,6 @@ export default function Search() {
                     <div className="catalog-results flex flex-wrap items-center justify-between mt-4 gap-4">
                         <div className="text-[#55504a]" role="status">{isLoading ? <ParticleLoader variant="pill" label={loadingLabel} decorative /> : <><span className="font-semibold text-[#292823]">{shownResults.length}</span> {t('search.results')}</>}</div>
                         <div className="flex flex-wrap items-center gap-3">
-                            {compareList.length > 0 && <Button disabled={isLoading} onClick={() => setShowComparison(true)} className="bg-[#252c2f] hover:bg-[#354044] text-white rounded-full gap-2 min-h-10" size="sm"><GitCompare className="w-4 h-4" />{t('search.compare')} ({compareList.length})</Button>}
                             <div className="flex gap-2 items-center text-sm text-[#47443f]"><span>{t('search.yourGpa')}:</span><Badge variant="secondary" className="bg-[#f4e4cc] text-[#5c3c1b] border border-[#e3caa6]">{filters.gpa == null ? unsetLabel : filters.gpa.toFixed(1)}</Badge></div>
                         </div>
                     </div>
@@ -308,7 +315,11 @@ export default function Search() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
                 <DiscoverySections sections={catalogContent(language, discoveryLinks).sections} />
             </div>
-            <ComparisonModal universities={compareUniversities} isOpen={showComparison} onClose={() => setShowComparison(false)} onRemove={handleRemoveFromCompare} userProfile={userProfile} />
+            {compareList.length > 0 && !compactFiltersOpen && !showComparison && createPortal(
+                <Button disabled={isLoading} onClick={openComparison} className="catalog-compare-dock fixed z-40 rounded-full bg-[#252c2f] text-white shadow-lg gap-2 min-h-11">
+                    <GitCompare size={16} />{t('search.compare')} ({compareList.length}/3)
+                </Button>, document.body)}
+            <ComparisonModal budget={filters.budget} rows={shownResults} universities={compareUniversities} isOpen={showComparison} onClose={() => setShowComparison(false)} onRemove={handleRemoveFromCompare} userProfile={userProfile} />
         </div>
     );
 }

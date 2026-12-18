@@ -1,3 +1,4 @@
+import { trackProductEvent } from '@/lib/productEvents';
 import { useState } from 'react';
 import { ArrowUpRight, Camera, ChevronDown } from 'lucide-react';
 import { getInstitutionPresentation } from '@/lib/admissions/presentation';
@@ -26,7 +27,7 @@ export default function InstitutionMedia({ option, c, compact = false }) {
 export function InstitutionLinks({ option, c }) {
   const media = getInstitutionPresentation(option);
   return <div className="admission-official-links">
-    {media.homepage && <a className="inline-flex items-center gap-1" href={media.homepage} target="_blank" rel="noopener noreferrer"><span>{c.officialHomepage}</span><ArrowUpRight size={14} className="shrink-0" aria-hidden="true" /></a>}
-    {media.programLink && <a className="inline-flex items-center gap-1" href={media.programLink} target="_blank" rel="noopener noreferrer"><span>{c.officialProgramme}</span><ArrowUpRight size={14} className="shrink-0" aria-hidden="true" /></a>}
+    {media.homepage && <a className="inline-flex items-center gap-1" onClick={()=> trackProductEvent("university_outbound")} href={media.homepage} target="_blank" rel="noopener noreferrer"><span>{c.officialHomepage}</span><ArrowUpRight size={14} className="shrink-0" aria-hidden="true" /></a>}
+    {media.programLink && <a className="inline-flex items-center gap-1" onClick={()=> trackProductEvent("university_outbound")} href={media.programLink} target="_blank" rel="noopener noreferrer"><span>{c.officialProgramme}</span><ArrowUpRight size={14} className="shrink-0" aria-hidden="true" /></a>}
   </div>;
 }

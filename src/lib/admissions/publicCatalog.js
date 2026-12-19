@@ -305,7 +305,11 @@ function makeOption(programme, institution, sources, surveyRegion, targetIntakeY
     discoveryPolicy: discovery?.use === 'ambitious_only' ? 'ambitious_only' : discovery?.use === 'explore' ? 'explore' : 'unreviewed',
     discoveryBasis: text(discovery?.basis) ? discovery.basis : null,
     fieldVerified: current('field'), languageVerified: current('teachingLanguage'), eligibilityComplete: false,
-    tuition: { ...(object(f.tuition.value) ? f.tuition.value : {}), comparisonVerified: false },
+    tuition: { ...(object(f.tuition.value) ? f.tuition.value : {}),
+      comparisonVerified: current('tuition') && f.tuition.sourceIds.length > 0
+        && f.tuition.scope?.intakeYear === targetIntakeYear
+        && f.tuition.scope?.schoolCountry == null && f.tuition.scope?.credential == null
+        && f.tuition.scope?.studentCategory == null },
     facts: f, media: institution.media,
   };
 }

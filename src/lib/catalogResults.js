@@ -134,7 +134,7 @@ export function assessProgrammeBudget(programme, catalog, budget, currentYear) {
   if (!['year', '12_months'].includes(value.period)) return { group: 'unknown', reason: 'nonAnnualTuition' };
   const amountUsd = toUsd(value.amount, value.currency);
   if (amountUsd == null) return { group: 'unknown', reason: 'unavailableExchangeRate' };
-  return { group: Math.round(amountUsd) <= Math.round(budget) ? 'within' : 'above', reason: null };
+  return { group: Math.round(amountUsd * 100) <= Math.round(budget * 100) ? 'within' : 'above', reason: null };
 }
 
 /** One card per institution. Programme filters must agree on a single preview before claiming budget fit. */
@@ -153,10 +153,15 @@ export function selectCatalogSearchResults(universities, filters, searchQuery, c
     if (filters.field && !candidates.length) return [];
     if (!hasBudget) return [{ university, programme: candidates[0] ?? programmes[0] ?? null, budget: null }];
     if (programmes.length && !candidates.length) return [];
-    if (!candidates.length) return [{ university, programme: null, budget: assessProgrammeBudget(null, null, filters.budget, currentYear) }];
+    if (!candidates.length) {
+      // These are institution-level EUR ranges, never a guaranteed programme price.
+      const { tuition_min: low, tuition_max: high } = university;
+      if (university.admissionCatalog || !university.verified || !Number.isFinite(low) || low <= 0
+        || !Number.isFinite(high) || high < low || toUsd(high, 'EUR') > filters.budget) return [];
+      return [{ university, programme: null, budget: { group: 'reference', reason: null } }];
+    }
     const options = candidates.map(programme => ({ university, programme, budget: assessProgrammeBudget(programme, university.admissionCatalog, filters.budget, currentYear) }));
-    const representative = options.find(option => option.budget.group === 'within')
-      ?? options.find(option => option.budget.group === 'unknown');
+    const representative = options.find(option => option.budget.group === 'within');
     return representative ? [representative] : [];
   });
 }

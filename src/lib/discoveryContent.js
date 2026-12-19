@@ -139,8 +139,9 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
             className: 'discovery-link',
           }, LANGUAGE_NAMES[lang] || lang))))),
       page.path && showCalculator && h('a', { href: '#calculator', className: 'discovery-link inline-block mb-6' }, page.language === 'ru' ? 'Рассчитать расходы на первый год' : 'Calculate your first-year costs'),
-      h(DiscoverySections, { sections: page.sections, cards: directory || guideDirectory }),
+      h(DiscoverySections, { sections: showCalculator ? page.sections.slice(0, 1) : page.sections, cards: directory || guideDirectory }),
       showCalculator && h(FirstYearCalculator, { language: page.language, standalone }),
+      showCalculator && h(DiscoverySections, { sections: page.sections.slice(1) }),
       guide && actions ? h('div', { className: 'discovery-guide-actions' }, actions) : actions,
       children));
 }

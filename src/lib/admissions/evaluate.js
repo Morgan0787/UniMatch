@@ -51,7 +51,7 @@ export function validateAnswers(answers) {
     }
   }
   if (typeof answers.scale !== 'string' || !GRADE_SCALES.has(answers.scale)) errors.scale = 'scale_invalid';
-  if (typeof answers.currency !== 'string' || !CURRENCIES.has(answers.currency)) errors.currency = 'currency_invalid';
+  if (typeof answers.currency !== 'string' || !CURRENCIES.has(answers.currency) || (answers.budget !== '' && answers.budget != null && !answers.currency)) errors.currency = 'currency_invalid';
   for (const key of ['schoolCountry', 'credential']) {
     if (answers[key] != null && (typeof answers[key] !== 'string' || answers[key].length > 200)) errors[key] = `${key}_invalid`;
   }
@@ -72,11 +72,12 @@ export function validateAnswers(answers) {
 /**
  * @param {Record<string, any>} answers
  * @param {any[]} [options] Injectable normalized catalogue for synthetic checks.
+ * @param {number} [limit] Number of institutions to display.
  */
-export function evaluateAnswers(answers, options = []) {
+export function evaluateAnswers(answers, options = [], limit = Number.MAX_SAFE_INTEGER) {
   const errors = validateAnswers(answers);
   if (Object.keys(errors).length) return { results: [], alternatives: [], topCount: 0, mode: 'explore', totalInstitutions: 0, emptyReason: null, errors };
   const rows = (Array.isArray(options) ? options : []).map(option => evaluateCandidate(option, answers));
-  const selection = selectPreliminaryResults(rows, answers);
+  const selection = selectPreliminaryResults(rows, answers, limit);
   return { ...selection, emptyReason: selection.results.length || selection.alternatives.length ? null : 'coverage', errors: {} };
 }

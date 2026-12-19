@@ -1,6 +1,7 @@
 import { evaluateRequirement } from './requirements.js';
 import { academicContext } from './nativeAcademic.js';
 import { comparePublishedAcademic } from './academicReference.js';
+import { toUsd } from '../tuitionCurrency.js';
 
 /** @param {unknown} value */
 function numberOrNull(value) {
@@ -120,13 +121,16 @@ export function evaluateCandidate(option, answers) {
   const tuition = option.tuition;
   if (budget === null) add('BUDGET_MISSING');
   else if (!answers.currency) add('BUDGET_CURRENCY_UNKNOWN');
-  else if (!tuition || tuition.amount == null || tuition.period !== 'year' || tuition.applicable === false) add('TUITION_SCOPE_UNKNOWN', 'unknown', tuition?.source);
-  else if (answers.currency !== tuition.currency) add('BUDGET_CURRENCY_MISMATCH');
-  else if (budget < tuition.amount) {
+  else if (!tuition || !Number.isFinite(tuition.amount) || tuition.amount < 0
+    || !['year', '12_months'].includes(tuition.period) || tuition.applicable === false
+    || tuition.comparisonVerified !== true) add('TUITION_SCOPE_UNKNOWN', 'unknown', tuition?.source);
+  else if (!tuition.currency || (answers.currency !== tuition.currency
+    && (toUsd(budget, String(answers.currency)) === null || toUsd(tuition.amount, tuition.currency) === null))) add('BUDGET_CURRENCY_MISMATCH');
+  else if (answers.currency === tuition.currency ? budget < tuition.amount
+    : toUsd(budget, String(answers.currency)) < toUsd(tuition.amount, tuition.currency)) {
     // A dated/base amount is a reason to clarify, not a current affordability verdict.
-    if (tuition.comparisonVerified === true) budgetStatus = 'unmet';
-    else requiresClarification = true;
-    add('BUDGET_BELOW_PUBLISHED_TUITION', tuition.comparisonVerified === true ? 'unmet' : 'unknown', tuition.source);
+    budgetStatus = 'unmet';
+    add('BUDGET_BELOW_PUBLISHED_TUITION', 'unmet', tuition.source);
   } else {
     if (tuition.comparisonVerified === true) budgetStatus = 'met';
     add('BUDGET_COVERS_TUITION_ONLY', tuition.comparisonVerified === true ? 'met' : 'unknown', tuition.source);

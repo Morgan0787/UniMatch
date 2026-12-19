@@ -87,6 +87,9 @@ export default function UniversityCard({ university, programme = comparisonProgr
                 {/* Content */}
                 <div className="catalog-card-body p-4 flex-1 flex flex-col">
                     {!previewOnly && <>
+                    {budget?.group === 'reference' && <p className="mb-2 text-xs text-amber-900">
+                        {{ en: 'University estimate · confirm the programme fee', ru: 'Ориентир по вузу · уточните цену программы', uz: 'Universitet narxi taxminiy · dastur narxini tekshiring' }[language]}
+                    </p>}
                     {/* Quick stats */}
                     <div className="catalog-card-facts flex-1 flex flex-col space-y-1.5">
                         {hasAdmissionCatalog ? (

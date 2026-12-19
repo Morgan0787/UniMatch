@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { calculateFirstYear } from '../src/lib/firstYearCosts.js';
+import { calculateFirstYear, presets } from '../src/lib/firstYearCosts.js';
+import { toUsd } from '../src/lib/tuitionCurrency.js';
+assert.equal(presets.bristol.tuition + presets.bristol.living, 32000);
+assert.equal(presets.manchester.tuition + presets.manchester.living, 54730);
+assert.equal(presets.dublin.tuition + presets.dublin.living, 54943.5);
+assert.ok(toUsd(presets.bristol.tuition, 'GBP') > 0);
 const values = { tuition: 8000, housing: 4000, food: 2000, transport: 500, insurance: 300, oneOff: 200, aid: 1000, aidConfirmed: true };
 assert.deepEqual(calculateFirstYear(values), { subtotal: 15000, aid: 1000, net: 14000, missing: [] });
 assert.equal(calculateFirstYear({ ...values, aidConfirmed: false }).net, 15000);

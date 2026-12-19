@@ -145,7 +145,7 @@ function isFallbackInstitution(row) {
  */
 export function selectPreliminaryResults(rows, answers, limit = MAX_RESULTS) {
   const requestedLimit = Number.isFinite(limit) ? Math.floor(limit) : MAX_RESULTS;
-  const cap = Math.min(MAX_RESULTS, Math.max(0, requestedLimit));
+  const cap = Math.max(0, requestedLimit);
   const selectedRegions = Array.isArray(answers?.regions) ? answers.regions : [];
   const selectedField = typeof answers?.field === 'string' ? answers.field : '';
   const hasComparableGrade = comparableGrade(answers);
@@ -167,6 +167,11 @@ export function selectPreliminaryResults(rows, answers, limit = MAX_RESULTS) {
     if (option.discoveryPolicy === 'unreviewed') return false;
     if (option.competitiveness?.category === 'extremely_selective') return false;
     if (row.requiresAlternativePath === true) return false;
+    // A supplied tuition ceiling applies to every result, including alternatives.
+    // Unknown or nonannual fees cannot establish affordability.
+    const budgetProvided = answers?.budget !== '' && answers?.budget != null
+      && Number.isFinite(Number(answers.budget)) && Number(answers.budget) >= 0;
+    if (budgetProvided && row.budgetStatus !== 'met') return false;
     if (selectedRegions.length && !selectedRegions.includes(option.region)) return false;
     if (selectedField && !fieldsFor(option).includes(selectedField)) return false;
     if (isFallbackInstitution(row) && (!hasComparableGrade || row.academicStatus !== 'met')) return false;

@@ -1,6 +1,13 @@
-export const costFields = ['tuition', 'housing', 'food', 'transport', 'insurance', 'oneOff'];
+import { toUsd } from './tuitionCurrency.js';
 
-/** Values are first-year totals in USD. Empty values remain unknown. */
+export const costFields = ['tuition', 'housing', 'food', 'transport', 'insurance', 'oneOff'];
+export const presets = {
+  bristol: { currency: 'GBP', tuition: 17500, living: 14500 },
+  manchester: { currency: 'GBP', tuition: 39700, living: 15030 },
+  dublin: { currency: 'EUR', tuition: 30450, living: 24493.5 },
+};
+
+/** Empty values remain unknown. */
 export function calculateFirstYear(values) {
   const known = costFields.filter(key => values[key] !== '' && values[key] != null && Number.isFinite(Number(values[key])) && Number(values[key]) >= 0);
   const missing = costFields.filter(key => !known.includes(key));
@@ -10,29 +17,66 @@ export function calculateFirstYear(values) {
 }
 
 export function bindFirstYearCalculator(root) {
+  const field = name => root.elements.namedItem(name);
+  const select = field('preset');
+  let currency = 'GBP';
+  let current = '';
   const update = () => {
-    const values = Object.fromEntries(costFields.map(key => [key, root.elements.namedItem(key).value]));
-    values.aid = root.elements.namedItem('aid').value;
-    values.aidConfirmed = root.elements.namedItem('aidConfirmed').checked;
+    const preset = presets[select.value];
+    if (current !== select.value) {
+      current = select.value;
+      currency = preset?.currency || 'USD';
+      root.querySelector('[data-edit]').open = !preset;
+      field('tuition').value = preset?.tuition ?? '';
+      field('living').value = preset?.living ?? '';
+      for (const key of ['housing', 'food', 'transport', 'insurance', 'oneOff', 'aid']) field(key).value = '';
+      field('aidConfirmed').checked = false;
+      root.querySelector('[data-currency]').textContent = currency;
+      root.querySelector('[data-living]').hidden = !preset;
+      root.querySelector('[data-manual]').hidden = Boolean(preset);
+      root.querySelectorAll('[data-source]').forEach(el => { el.hidden = el.dataset.source !== select.value; });
+    }
+    const values = Object.fromEntries(costFields.map(key => [key, field(key).value]));
+    values.aid = field('aid').value;
+    values.aidConfirmed = field('aidConfirmed').checked;
+    if (preset) {
+      for (const key of ['housing', 'food', 'transport', 'insurance', 'oneOff']) values[key] = '';
+      values.oneOff = field('oneOff').value;
+    }
+    const invalid = Array.from(root.querySelectorAll('input[type=number]')).some(input => !input.validity.valid);
     const result = calculateFirstYear(values);
-    const format = amount => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(amount);
-    root.querySelector('[data-total]').textContent = format(result.net);
-    root.querySelector('[data-missing]').textContent = result.missing.length
-      ? root.dataset.missing + ' ' + result.missing.map(key => root.querySelector('[name="' + key + '"]').dataset.label).join(', ')
-      : root.dataset.complete;
+    const living = preset && field('living').value !== '' && Number(field('living').value) >= 0 ? Number(field('living').value) : 0;
+    const net = Math.max(0, result.subtotal + living - result.aid);
+    const format = amount => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount);
+    root.querySelector('[data-total]').textContent = format(net);
+    const breakdown = root.querySelector('[data-breakdown]');
+    breakdown.textContent = preset && !invalid && values.tuition !== '' && field('living').value !== ''
+      ? [field('tuition').dataset.label + ' ' + format(Number(values.tuition)),
+        field('living').dataset.label + ' ' + format(living)].join(' · ')
+      : '';
+    const missing = preset ? [
+      ...(values.tuition === '' ? [field('tuition').dataset.label] : []),
+      ...(field('living').value === '' ? [field('living').dataset.label] : []),
+      ...(values.oneOff === '' ? [field('oneOff').dataset.label] : []),
+    ] : result.missing.map(key => field(key).dataset.label);
+    root.querySelector('[data-missing]').textContent = missing.length ? root.dataset.missing + ' — ' + missing.join(', ').toLowerCase() : root.dataset.complete;
     const link = root.querySelector('[data-catalog]');
     const url = new URL(link.dataset.base, 'https://example.com');
-    const tuition = values.tuition;
-    if (tuition !== '' && Number.isFinite(Number(tuition)) && Number(tuition) >= 0) url.searchParams.set('filters', JSON.stringify({ budget: Number(tuition), budgetCurrency: 'USD' }));
+    const tuition = values.tuition === '' ? null : toUsd(Number(values.tuition), currency);
+    if (tuition != null) url.searchParams.set('filters', JSON.stringify({ budget: Number(tuition.toFixed(2)), budgetCurrency: 'USD' }));
+    if (invalid) {
+      root.querySelector('[data-total]').textContent = '—';
+      root.querySelector('[data-missing]').textContent = document.documentElement.lang === 'ru' ? 'Введите суммы от нуля и выше' : 'Enter non-negative amounts';
+    }
+    link.hidden = invalid || tuition == null;
     link.setAttribute('href', url.pathname + url.search);
   };
   const submit = event => event.preventDefault();
   root.addEventListener('input', update);
+  root.addEventListener('change', update);
   root.addEventListener('submit', submit);
   update();
-  return () => { root.removeEventListener('input', update); root.removeEventListener('submit', submit); };
+  return () => { root.removeEventListener('input', update); root.removeEventListener('change', update); root.removeEventListener('submit', submit); };
 }
 
-if (typeof document !== 'undefined') {
-  document.querySelectorAll('[data-first-year]').forEach(bindFirstYearCalculator);
-}
+if (typeof document !== 'undefined') document.querySelectorAll('[data-first-year]').forEach(bindFirstYearCalculator);

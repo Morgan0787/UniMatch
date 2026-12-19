@@ -45,16 +45,7 @@ const recommendationMessages = {
     },
 };
 
-// How many universities this page shows.
-const RECOMMENDATION_LIMIT = 20;
-
-// How many of those slots are held back for rows we cannot score, so that a
-// university with no published GPA cutoff still reaches the student as an
-// honest "Not enough data" row instead of being ranked away. Only ~24 of
-// ~1,968 rows publish a cutoff, so without a reservation the scored tiers
-// would fill every slot and no unknown row would ever render.
-const RESERVED_UNSCORED_ROWS = 5;
-
+const PAGE_SIZE = 20;
 
 // Daily shuffle function - gives different order each day but consistent within the day
 function getDailyShuffle(arr) {
@@ -130,7 +121,7 @@ export default function Recommendations() {
     const navigate = useNavigate();
     const navigationType = useNavigationType();
     const [searchParams] = useSearchParams();
-    const { filter: resultFilter, sort: sortOrder } = readRecommendationState(searchParams);
+    const { filter: requestedFilter, sort: sortOrder } = readRecommendationState(searchParams);
     const messages = recommendationMessages[language] || recommendationMessages.en;
     const favoriteText = admissionCopy[language] || admissionCopy.en;
     const [compareList, setCompareList] = useState([]);
@@ -139,6 +130,7 @@ export default function Recommendations() {
     const [compareNotice, setCompareNotice] = useState('');
     const profileQuery = useQuery(studentProfileQueryOptions(owner));
     const userProfile = profileQuery.data?.[0];
+    const resultFilter = userProfile?.budget_max != null && requestedFilter === 'all' ? 'budget' : requestedFilter;
     const favoriteMutation = useMutation({
         /** @param {import('@/lib/studentProfile').UniversityFavoriteRequest} request */
         mutationFn: ({ owner, university, remove }) => writeConfirmedUniversityFavorite(queryClient, owner, university, remove),
@@ -153,14 +145,16 @@ export default function Recommendations() {
     }[language] || {title:t('recommendations.title'), subtitle:t('recommendations.subtitle')};
     
     const { data: universities = [], isLoading: loadingUniversities, isError, refetch } = useQuery({
-        queryKey: ['universities', new Date().toISOString().split('T')[0]], // Daily cache key
-        queryFn: () => apiClient.entities.University.list(),
+        queryKey: ['universityCatalog'],
+        queryFn: () => apiClient.entities.University.listCatalog(),
         staleTime: 1000 * 60 * 60, // 1 hour
         refetchOnMount: 'always',
         refetchOnWindowFocus: true,
     });
     
+    const [rowLimit, setRowLimit] = useState(() => location.state?.rowLimit || PAGE_SIZE);
     const changeResults = patch => {
+        setRowLimit(PAGE_SIZE);
         const query = writeRecommendationState(searchParams, patch).toString();
         navigate({ pathname: location.pathname, search: query, hash: location.hash }, { replace: true });
     };
@@ -168,7 +162,7 @@ export default function Recommendations() {
     const rememberPosition = university => {
         navigate(location.pathname + location.search + location.hash, {
             replace: true,
-            state: { recommendationFocusId: university.id, recommendationScrollY: window.scrollY },
+            state: { rowLimit, recommendationFocusId: university.id, recommendationScrollY: window.scrollY },
         });
     };
 
@@ -245,37 +239,9 @@ export default function Recommendations() {
             ...getDailyShuffle(tiers.consider)
         ];
         
-        // Rows we cannot score honestly — no published GPA cutoff, so nothing to
-        // compare the student's grades against — are not ranked, but they are
-        // also not hidden. The product decision is to show "Not enough data"
-        // rather than drop these universities from the list, which needs
-        // reserved room: only ~24 of ~1,968 rows publish a cutoff, so letting
-        // the scored tiers take the whole slice would silently exclude all
-        // ~1,944 others and make the unknown state unreachable on this page.
-        const scoredSlots = Math.max(RECOMMENDATION_LIMIT - RESERVED_UNSCORED_ROWS, 0);
-        
-        // Cut the candidate pool down to the quota before shuffling. `unscored`
-        // is ~1,944 rows and the quota is 5, so shuffling the whole set would
-        // copy and Fisher-Yates all of them on every recompute just to pick
-        // five. `sort` is stable and the null-last comparator above leaves the
-        // unscored rows in a fixed order at the tail, so `slice` picks the same
-        // five rows every load for a given dataset: the daily seed permutes
-        // their order within the reserved slots, not which rows appear.
-        // Widening the pool is what would add variety, and it would reintroduce
-        // the full-set shuffle this slice exists to avoid. `slice` yields fewer
-        // when fewer exist, and `getDailyShuffle([])` is `[]`.
-        const unscored = sorted.filter(u => u.matchScore === null);
-        const reservedUnscored = getDailyShuffle(unscored.slice(0, RESERVED_UNSCORED_ROWS));
-        
-        // Scored matches keep the leading slots in score order; the reserved
-        // unknown rows follow them, so an unscored row can never displace a
-        // genuinely scored match.
-        return [
-            ...shuffledTiers.slice(0, scoredSlots),
-            ...reservedUnscored
-        ].slice(0, RECOMMENDATION_LIMIT);
+        return [...shuffledTiers, ...sorted.filter(uni => uni.matchScore === null)];
     }, [universities, userProfile, countryWeights]);
-    
+
     const visibleUniversities = React.useMemo(() => {
         const rows = recommendedUniversities.filter(uni => {
             // Programme fees may have a different period/currency. Only use the
@@ -396,7 +362,7 @@ export default function Recommendations() {
                     {userProfile && <div className="recommendation-profile-strip">
                         <div className="recommendation-profile-metric"><GraduationCap aria-hidden="true" /><span>GPA {userProfile.gpa == null ? '—' : userProfile.gpa.toFixed(1)}</span></div>
                         <div className="recommendation-profile-metric"><Globe aria-hidden="true" /><span>IELTS {userProfile.english_proficiency > 0 ? userProfile.english_proficiency : '—'}</span></div>
-                        <div className="recommendation-profile-metric"><Coins aria-hidden="true" /><span>{userProfile.budget_max ? copy.upTo+' '+userProfile.budget_max.toLocaleString(language)+' '+copy.year : '—'}</span></div>
+                        <div className="recommendation-profile-metric"><Coins aria-hidden="true" /><span>{userProfile.budget_max != null ? copy.upTo+' '+userProfile.budget_max.toLocaleString(language)+' '+copy.year : '—'}</span></div>
                         <div className="recommendation-profile-metric"><BookOpen aria-hidden="true" /><span>{catalogValue(userProfile.target_degree, language) || '—'}</span></div>
                         <Button asChild variant="outline" className="recommendation-edit"><Link to={createPageUrl('Profile')}><Pencil size={18} aria-hidden="true" />{copy.edit}</Link></Button>
                     </div>}
@@ -430,7 +396,7 @@ export default function Recommendations() {
                     <>
                         <div className="recommendation-toolbar">
                             <div className="recommendation-segments" role="group" aria-label={copy.title}>
-                                {[['all',copy.all],['budget',copy.budget],['unknown',copy.unknown]].map(([value,label]) => <button key={value} type="button" aria-pressed={resultFilter === value} onClick={() => changeResults({ filter: value })}>{label}</button>)}
+                                {[[userProfile?.budget_max != null ? 'budget' : 'all',userProfile?.budget_max != null ? copy.budget : copy.all],['unknown',copy.unknown]].map(([value,label]) => <button key={value} type="button" aria-pressed={resultFilter === value} onClick={() => changeResults({ filter: value })}>{label}</button>)}
                             </div>
                             <Select value={sortOrder} onValueChange={sort => changeResults({ sort })}>
                                 <SelectTrigger className="recommendation-sort" aria-label={{ en: 'Sort recommendations', ru: 'Сортировка рекомендаций', uz: 'Tavsiyalarni saralash' }[language]}>
@@ -444,12 +410,12 @@ export default function Recommendations() {
                             </Select>
                         </div>
                         <p className="recommendation-result-count" role="status">{visibleUniversities.length} {copy.results}{resultFilter === 'budget' && <span> · {copy.budgetNote}</span>}</p>
-                        {visibleUniversities.length === 0 && <div className="recommendation-empty"><h2>{copy.empty}</h2><Button variant="outline" onClick={() => changeResults({ filter: 'all' })}>{copy.reset}</Button></div>}
+                        {visibleUniversities.length === 0 && <div className="recommendation-empty"><h2>{copy.empty}</h2><Button variant="outline" onClick={() => changeResults({ filter: resultFilter === 'unknown' ? 'all' : 'unknown' })}>{resultFilter === 'unknown' ? copy.reset : copy.unknown}</Button></div>}
                         {compareNotice && <p role="status" className="mb-4 text-sm text-[#855a36]">{compareNotice}</p>}
                         <p id="catalog-compare-status" className="sr-only">{messages.compareLimit}</p>
                         
                         <div className="recommendations-grid">
-                            {visibleUniversities.map(university => {
+                            {visibleUniversities.slice(0, rowLimit).map(university => {
                                 const affected = favoriteAction?.university.id === university.id;
                                 return (
                                     <RecommendationCard
@@ -471,6 +437,11 @@ export default function Recommendations() {
                                 );
                             })}
                         </div>
+                        {rowLimit < visibleUniversities.length && <div className="mt-6 text-center">
+                            <Button variant="outline" onClick={() => setRowLimit(n => n + PAGE_SIZE)}>
+                                {{ en: 'Show more', ru: 'Показать ещё', uz: 'Yana ko‘rsatish' }[language]} · {rowLimit} / {visibleUniversities.length}
+                            </Button>
+                        </div>}
                     </>
                 )}
             </div>

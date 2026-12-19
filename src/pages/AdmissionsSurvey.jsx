@@ -1,3 +1,4 @@
+import TuitionLeads from '@/components/admissions/TuitionLeads';
 import { trackProductEvent } from '@/lib/productEvents';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
@@ -73,7 +74,7 @@ export default function AdmissionsSurvey() {
 
   const update = (name, value) => {
     start();
-    setAnswers(previous => ({ ...previous, [name]: value, ...(name === 'exam' ? { score: '', examDate: '', listening: '', reading: '', writing: '', speaking: '' } : {}) }));
+    setAnswers(previous => ({ ...previous, [name]: value, ...(name === 'budget' && value !== '' && !previous.currency ? { currency: 'USD' } : {}), ...(name === 'exam' ? { score: '', examDate: '', listening: '', reading: '', writing: '', speaking: '' } : {}) }));
     setErrors(previous => ({ ...previous, [name]: undefined, ...(name === 'exam' ? { listening: undefined, reading: undefined, writing: undefined, speaking: undefined } : {}) }));
   };
   const showErrors = nextErrors => {
@@ -143,11 +144,12 @@ export default function AdmissionsSurvey() {
           <div className="admission-actions">
             {step > 0 && <button type="button" className="admission-button admission-secondary" onClick={() => { setStep(previous => /** @type {0|1|2} */ (previous - 1)); setErrors({}); }}>{c.back}</button>}
             <button type="submit" className="admission-button">{step === 2 ? c.show : c.next}<ArrowRight size={18} aria-hidden="true" /></button>
-            <button type="button" className="admission-text-button admission-skip" onClick={skip}>{c.skip}</button>
+            {(step !== 2 || answers.budget === '') && <button type="button" className="admission-text-button admission-skip" onClick={skip}>{c.skip}</button>}
           </div>
         </form> : catalogQuery.isPending || catalog.version === 'db-v1:unavailable'
           ? <button type="button" className="admission-button admission-secondary" onClick={edit}>{c.edit}</button>
           : <PreliminaryResults evaluation={evaluation} answers={answers} onEdit={edit} onApply={apply} errors={errors} c={c} language={language} favorites={favorites} institutions={catalog.institutions} catalogEmpty={catalog.options.length === 0} />}
+        {view === 'results' && !catalogQuery.isPending && <TuitionLeads answers={answers} options={catalog.options} language={language} />}
         {view === 'results' && <PolandPlanningChecklist answers={answers} language={language} />}
         {view === 'results' && <SurveyProfileAction answers={answers} language={language} restored={initial.status === 'restored' && initial.view === 'results'} storage={storage()} />}
       </div>

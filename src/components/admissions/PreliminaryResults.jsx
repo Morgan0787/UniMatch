@@ -85,17 +85,20 @@ export default function PreliminaryResults({ evaluation, answers, onEdit, onAppl
   const ui = RESULT_COPY[language] || RESULT_COPY.en;
   const [compared, setCompared] = useState([]);
   const [comparisonOpen, setComparisonOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(5);
   const compareCopy = {en:'Compare selected',ru:'Сравнить выбранные',uz:'Tanlanganlarni taqqoslash'}[language] || 'Compare selected';
   const toggleCompare = option => setCompared(previous => previous.some(item => item.id === option.institutionId)
     ? previous.filter(item => item.id !== option.institutionId)
     : previous.length < 3 ? [...previous, comparisonUniversity(option, institutions.find(item => item.institutionId === option.institutionId))] : previous);
   const compareProps = option => ({ compared: compared.some(item => item.id === option.institutionId), onCompare: toggleCompare, compareDisabled: compared.length >= 3 });
-  const alternatives = evaluation.alternatives || [];
-  const shown = evaluation.results.length + alternatives.length;
+  const results = evaluation.results.slice(0, visibleCount);
+  const alternatives = (evaluation.alternatives || []).slice(0, Math.max(0, visibleCount - results.length));
+  const shown = results.length + alternatives.length;
+  const total = evaluation.results.length + (evaluation.alternatives || []).length;
   return <>
-    <p className="admission-results-lead">{c.resultsLead}</p>
+    {shown > 0 && <p className="admission-results-lead">{c.resultsLead}</p>}
     <div className="admission-results-heading">
-<div className="admission-selection-summary" aria-label={ui.summary}><strong>{ui.count.replace('{count}', String(shown))}</strong><p>{[c.fields[answers.field] || c.any, (answers.regions || []).map(region => c.regionNames[region] || catalogValue(region, language)).join(', ') || c.any, answers.language && catalogValue(answers.language, language), answers.exam && answers.score && [answers.exam, answers.score].join(' '), answers.budget && [Number(answers.budget).toLocaleString(language), answers.currency].join(' ')].filter(Boolean).join(' · ')}</p></div>
+      <div className="admission-selection-summary" aria-label={ui.summary}><strong>{ui.count.replace('{count}', String(shown))}</strong><p>{[c.fields[answers.field] || c.any, (answers.regions || []).map(region => c.regionNames[region] || catalogValue(region, language)).join(', ') || c.any, answers.language && catalogValue(answers.language, language), answers.exam && answers.score && [answers.exam, answers.score].join(' '), answers.budget && [Number(answers.budget).toLocaleString(language), answers.currency].join(' ')].filter(Boolean).join(' · ')}</p></div>
       {compared.length > 0 && <button type="button" className="admission-button" disabled={compared.length < 2} onClick={() => setComparisonOpen(true)}>{compareCopy} ({compared.length}/3)</button>}
       <button type="button" className="admission-button admission-secondary" onClick={onEdit}>{c.edit}</button>
     </div>
@@ -104,16 +107,17 @@ export default function PreliminaryResults({ evaluation, answers, onEdit, onAppl
     {favorites.loading && !favorites.pendingId && <p role="status" className="admission-hint">{c.saveLoading}</p>}
     {Object.keys(errors).length > 0 && <p role="alert" className="admission-error">{c.errors}</p>}
     {!shown && <section className="admission-empty" aria-labelledby="admission-empty-title">
-      <h2 id="admission-empty-title">{catalogEmpty ? c.catalogEmptyTitle : c.noResults}</h2><p>{catalogEmpty ? c.catalogEmpty : c.noResultsBody}</p>
-      <button type="button" className="admission-button" onClick={onEdit}>{c.editFields}</button>
+      <h2 id="admission-empty-title">{catalogEmpty ? c.catalogEmptyTitle : answers.budget !== '' ? ({en: 'No confirmed annual tuition within your limit', ru: 'Нет подтверждённых вариантов в пределах бюджета', uz: 'Byudjetga mos tasdiqlangan narx topilmadi'}[language]) : c.noResults}</h2><p>{catalogEmpty ? c.catalogEmpty : answers.budget !== '' ? ({en: 'We excluded higher, missing and unconfirmed fees. Try changing your filters.', ru: 'Мы исключили цены выше лимита, неподтверждённые и неизвестные тарифы. Можно изменить условия.', uz: 'Qimmatroq, noma’lum va tasdiqlanmagan narxlar chiqarildi. Filtrlarni o‘zgartirib ko‘ring.'}[language]) : c.noResultsBody}</p>
+      <button type="button" className="admission-button" onClick={onEdit}>{c.edit}</button>
     </section>}
     <div className="admission-candidates">
-      {evaluation.results.map(row => <CandidateCard key={row.option.id} row={row} c={c} language={language} favorites={favorites} {...compareProps(row.option)} />)}
+      {results.map(row => <CandidateCard key={row.option.id} row={row} c={c} language={language} favorites={favorites} {...compareProps(row.option)} />)}
     </div>
     {alternatives.length > 0 && <section className="admission-alternatives" aria-labelledby="admission-alternatives-title">
       <h2 id="admission-alternatives-title">{c.alternativesTitle}</h2><p className="admission-hint">{c.alternativesExplanation}</p>
       <div className="admission-candidates">{alternatives.map(row => <CandidateCard key={row.option.id} row={row} c={c} language={language} favorites={favorites} {...compareProps(row.option)} alternative />)}</div>
     </section>}
+    {shown < total && <button type="button" className="admission-button admission-secondary" onClick={() => setVisibleCount(count => count + 5)}>{{en:'Show more',ru:'Показать ещё',uz:'Yana ko‘rsatish'}[language]} ({shown} / {total})</button>}
     {compared.length > 0 && <button type="button" className="admission-button" disabled={compared.length < 2} onClick={() => setComparisonOpen(true)}>{compareCopy} ({compared.length}/3)</button>}
     <ComparisonModal universities={compared} isOpen={comparisonOpen} onClose={() => setComparisonOpen(false)} onRemove={id => setCompared(previous => previous.filter(item => item.id !== id))} />
     <RefineAnswers answers={answers} onApply={next => { setCompared([]); setComparisonOpen(false); return onApply(next); }} c={c} errors={errors} />

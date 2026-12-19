@@ -2,9 +2,14 @@ import { createElement as h, useEffect, useRef } from 'react';
 import { bindFirstYearCalculator } from './firstYearCosts.js';
 
 const copy = {
-  en: { title: 'First-year cost calculator', intro: 'Enter annual totals in USD. Count each expense once. Leave unknown costs blank, or enter 0 if none. Include deposits and fees only if they are not already included.', labels: ['Tuition', 'Housing', 'Food', 'Transport', 'Insurance', 'One-off expenses'], aid: 'Financial aid for the first year', confirmed: 'Aid is confirmed', total: 'Known costs after confirmed aid', missing: 'Still to estimate', complete: 'All expense categories entered.', catalog: 'Find programmes within my tuition budget' },
-  ru: { title: 'Калькулятор первого года', intro: 'Введите годовые суммы в долларах США. Учитывайте каждый расход один раз. Неизвестные суммы оставьте пустыми, при отсутствии расходов введите 0. Залоги и сборы добавляйте отдельно, только если они ещё не учтены.', labels: ['Обучение', 'Жильё', 'Питание', 'Транспорт', 'Страховка', 'Разовые расходы'], aid: 'Помощь на первый год', confirmed: 'Помощь подтверждена', total: 'Известные расходы с учётом подтверждённой помощи', missing: 'Нужно уточнить', complete: 'Все категории расходов заполнены.', catalog: 'Подобрать программы по бюджету обучения' },
+  en: { title: 'Estimate your first year', intro: 'Choose a university example to see an estimate immediately. Adjust the amounts if you have your own quotes.', city: 'Starting example', manual: 'Custom budget', labels: ['Tuition', 'Housing', 'Food', 'Transport', 'Insurance', 'Additional one-off costs'], living: 'Living costs (combined)', aid: 'First-year financial aid', confirmed: 'Aid is confirmed', total: 'Estimated first-year cost', missing: 'Still to check', complete: 'All categories entered.', catalog: 'Find programmes within my tuition budget', sources: ['Bristol · 2027 tuition, academic-year living estimate £14,000–£15,000 including housing.', 'Manchester · 2027 tuition, 2026/27 living estimate £15,030 including £8,290 housing for 41 weeks and £6,740 other costs.', 'Dublin · 2027/28 non-EU tuition, living estimate €19,937–€29,050 including flights, insurance and immigration.'] },
+  ru: { title: 'Оцените расходы первого года', intro: 'Выберите пример вуза, чтобы сразу увидеть оценку. При наличии своих цен измените суммы.', city: 'Пример расчёта', manual: 'Свой бюджет', labels: ['Обучение', 'Жильё', 'Питание', 'Транспорт', 'Страховка', 'Дополнительные разовые расходы'], living: 'Жизнь за учебный год', aid: 'Помощь на первый год', confirmed: 'Помощь подтверждена', total: 'Оценка на первый год', missing: 'Нужно уточнить', complete: 'Все категории заполнены.', catalog: 'Подобрать программы по бюджету обучения', sources: ['Бристоль · обучение 2027, жизнь в учебный год £14 000–£15 000 с жильём.', 'Манчестер · обучение 2027, жизнь 2026/27 £15 030, включая жильё £8 290 на 41 неделю и прочие расходы £6 740.', 'Дублин · обучение 2027/28 для студентов вне ЕС, жизнь €19 937–€29 050 с перелётами, страховкой и иммиграционными сборами.'] },
 };
+const sources = [
+  ['bristol', 'https://www.uwe.ac.uk/courses/fees'],
+  ['manchester', 'https://www.manchester.ac.uk/study/undergraduate/fees-and-funding/cost-of-living/'],
+  ['dublin', 'https://www.tcd.ie/study/international/welcome/cost-of-living/'],
+];
 
 export function FirstYearCalculator({ language = 'en', standalone = false }) {
   const c = copy[language] || copy.en;
@@ -12,15 +17,36 @@ export function FirstYearCalculator({ language = 'en', standalone = false }) {
   useEffect(() => {
     if (!standalone && form.current) return bindFirstYearCalculator(form.current);
   }, [standalone]);
-  const fields = ['tuition', 'housing', 'food', 'transport', 'insurance', 'oneOff'];
   const input = (name, label) => h('label', { key: name }, label,
-    h('input', { name, type: 'number', min: 0, step: 'any', inputMode: 'decimal', 'data-label': label }));
+    h('input', { name, type: 'number', min: 0, step: 'any', defaultValue: name === 'tuition' ? 17500 : name === 'living' ? 14500 : undefined, inputMode: 'decimal', 'data-label': label }));
   return h('section', { id: 'calculator', className: 'first-year-calculator' },
     h('h2', null, c.title), h('p', null, c.intro),
     h('form', { ref: form, 'data-first-year': '', 'data-missing': c.missing, 'data-complete': c.complete },
-      h('div', { className: 'first-year-fields' }, fields.map((name, i) => input(name, c.labels[i])), input('aid', c.aid)),
-      h('label', { className: 'first-year-check' }, h('input', { type: 'checkbox', name: 'aidConfirmed' }), c.confirmed),
-      h('div', { 'aria-live': 'polite' }, h('p', null, c.total, ' · ', h('strong', { 'data-total': '' }, '$0.00')),
-        h('p', { 'data-missing': '' }, c.missing)),
+      h('label', null, c.city, h('select', { name: 'preset', defaultValue: 'bristol' },
+        ['UWE Bristol', 'University of Manchester', 'Trinity College Dublin', c.manual].map((label, i) =>
+          h('option', { key: label, value: ['bristol', 'manchester', 'dublin', 'manual'][i] }, label)))),
+      h('div', { className: 'first-year-estimate', 'aria-live': 'polite' },
+        h('span', null, c.total), h('strong', { 'data-total': '' }, '£32,000'),
+        h('small', { 'data-breakdown': '' }),
+        h('small', { 'data-missing': '' }, c.missing)),
+      h('p', { 'data-source': 'manchester', hidden: true }, language === 'ru'
+        ? 'В £15 030 уже входят жильё £8 290, продукты £2 500, еда навынос £510, транспорт £700 и прочие расходы £3 030 за 41 неделю.'
+        : 'The 41-week estimate includes £8,290 for housing, £2,500 for groceries, £510 for takeaways, £700 for travel and £3,030 for other expenses.'),
+      h('p', { 'data-source': 'dublin', hidden: true }, language === 'ru'
+        ? 'В расчёт уже входят питание (€3 000–5 000 за год), транспорт (€1 000), жильё и страховка. Добавлять их снова не нужно.'
+        : 'The estimate includes meals (€3,000–5,000 per year), commuting (€1,000), housing and insurance. Count them only once.'),
+      h('p', { 'data-source': 'bristol' }, language === 'ru'
+        ? 'UWE оценивает жильё, счета, еду и транспорт вместе в £14 000–15 000 за учебный год. Для расчёта взята середина диапазона.'
+        : 'UWE estimates £14,000–15,000 per academic year for housing, bills, food and travel combined. This example uses the midpoint.'),
+      h('p', null, language === 'ru' ? 'Валюта расчёта' : 'Calculation currency', ' · ', h('strong', { 'data-currency': '' }, 'GBP')),
+      h('p', null, language === 'ru' ? 'В каталог передаётся только стоимость обучения в USD по курсу от 20.11.2026.' : 'Only tuition goes to the catalogue, in USD at the 20 November 2026 reference rate.'),
+      h('details', { 'data-edit': '' }, h('summary', null, language === 'ru' ? 'Изменить суммы или добавить стипендию' : 'Adjust costs or add a scholarship'),
+      h('div', { className: 'first-year-fields' }, input('tuition', c.labels[0]),
+        h('div', { 'data-living': '' }, input('living', c.living)),
+        h('div', { 'data-manual': '', hidden: true }, ...['housing', 'food', 'transport', 'insurance'].map((key, i) => input(key, c.labels[i + 1]))),
+        input('oneOff', c.labels[5]), input('aid', c.aid)),
+      h('label', { className: 'first-year-check' }, h('input', { type: 'checkbox', name: 'aidConfirmed' }), c.confirmed)),
+
+      ...sources.map(([key, href], i) => h('p', { key, 'data-source': key, hidden: i !== 0 }, c.sources[i], ' ', h('a', { href }, language === 'ru' ? 'Источник' : 'Source'))),
       h('a', { 'data-catalog': '', 'data-base': language === 'ru' ? '/ru/Search' : '/Search', href: language === 'ru' ? '/ru/Search' : '/Search' }, c.catalog)));
 }

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { tuitionLeads } from '../src/lib/affordableProgrammes.js';
+import { toUsd } from '../src/lib/tuitionCurrency.js';
 import { adaptPublicCatalog } from '../src/lib/admissions/publicCatalog.js';
 import { evaluateCandidate } from '../src/lib/admissions/candidate.js';
 import { evaluateRequirement } from '../src/lib/admissions/requirements.js';
@@ -42,7 +44,7 @@ assert.equal(option.facts.languageThreshold.historical.value.minimum, 6.5, 'hist
 assert.equal(option.tuition.currency, 'EUR');
 assert.equal(option.tuition.period, 'year');
 assert.equal(option.tuition.feeYear, '2027');
-assert.equal(option.tuition.comparisonVerified, false);
+assert.equal(option.tuition.comparisonVerified, true, 'confirmed sourced tuition for the target intake can be compared');
 assert.equal(adapted.institutions[0].programmes[0].tuition.value.currency, 'EUR');
 assert.deepEqual(adapted.institutions[0].sources['official_main-2027'], current.catalog.sources['official_main-2027']);
 
@@ -216,4 +218,17 @@ for (const overrides of [{ credential: '' }, { schoolCountry: 'other' }, { crede
   assert.equal(evaluateCandidate(academicOption, { ...academicAnswers, ...overrides }).academicReferences.length, 0);
 }
 assert.equal(academicOption.eligibilityComplete, false);
+const ceiling = { budget: '7500', currency: 'USD' };
+const past = amount => ({
+  discoveryPolicy: 'explore', sources: [{ key: 'fees', url: 'https://example.edu/fees' }],
+  facts: { tuition: { status: 'historical_reference', historical: {
+    referenceSeason: '2026/27', sourceIds: ['fees'], value: { amount, period: 'year', currency: 'USD' },
+  } } },
+});
+const leads = tuitionLeads(ceiling, [past(7500), past(13000)], toUsd);
+assert.equal(leads.at(-1).usd, 7500);
+assert.ok(leads.every(row => row.usd <= 7500 && row.url.startsWith('https://')));
+assert.ok(leads.some(row => row.currency === 'EUR'));
+assert.deepEqual(tuitionLeads({ ...ceiling, regions: ['Canada'] }, [], toUsd), []);
+assert.deepEqual(tuitionLeads({ ...ceiling, budget: '' }, [], toUsd), []);
 console.log('Public admission catalog checks passed.');

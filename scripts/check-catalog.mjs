@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { selectCatalogResults, selectCatalogSearchResults, getCatalogueProgrammeLocation, getCatalogPage } from '../src/lib/catalogResults.js';
+import { selectCatalogResults, selectCatalogSearchResults, getCatalogueProgrammeLocation, getCatalogPage, assessProgrammeBudget } from '../src/lib/catalogResults.js';
 import { loadUniversityCatalog } from '../src/lib/catalogRepository.js';
 import { DEFAULT_FILTERS, readCatalogState, readStoredCatalogFilters, serializeCatalogFilters, writeCatalogState } from '../src/lib/catalogState.js';
 import { toUsd } from '../src/lib/tuitionCurrency.js';
@@ -66,6 +66,7 @@ const budgetUniversity = ({ tuition = publicCatalogFact(annualFee), targetIntake
 };
 const budgetStatus = (row, activeFilters = budgetFilters, query = 'Computer Science', currentYear = 2026) =>
   selectCatalogSearchResults([row], activeFilters, query, currentYear)[0]?.budget;
+const assessment = row => assessProgrammeBudget(row.admissionCatalog.programmes[0], row.admissionCatalog, 4000, 2026);
 assert.deepEqual(budgetStatus(budgetUniversity()), { group: 'within', reason: null }, 'the annual USD maximum is inclusive');
 assert.equal(budgetStatus(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, amount: 4001 }) })), undefined, 'confirmed tuition above the limit is excluded');
 assert.equal(budgetStatus(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, period: '12_months' }) })).group, 'within');
@@ -74,10 +75,10 @@ const euroUniversity = budgetUniversity({ tuition: publicCatalogFact({ ...annual
 const euroLimitUsd = Number(toUsd(4000, 'EUR').toFixed(2));
 assert.equal(budgetStatus(euroUniversity, { ...budgetFilters, budget: euroLimitUsd }).group, 'within');
 assert.equal(budgetStatus(euroUniversity, { ...budgetFilters, budget: Math.round(euroLimitUsd) - 1 }), undefined);
-assert.equal(budgetStatus(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, amount: 4000.4 }) })).group, 'within');
+assert.equal(budgetStatus(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, amount: 4000.4 }) })), undefined);
 assert.equal(budgetStatus(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, currency: 'KRW', amount: 4000 }) })).group, 'within');
-assert.equal(budgetStatus(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, currency: 'UZS' }) })).reason, 'unavailableExchangeRate');
-assert.equal(budgetStatus(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, period: 'semester' }) })).reason, 'nonAnnualTuition');
+assert.equal(assessment(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, currency: 'UZS' }) })).reason, 'unavailableExchangeRate');
+assert.equal(assessment(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, period: 'semester' }) })).reason, 'nonAnnualTuition');
 
 const historicalFee = publicCatalogFact(null, 'historical_reference', { applicability: 'unconfirmed', historical: {
   value: { ...annualFee, feeYear: '2025/26' }, referenceSeason: '2025/26', checkedAt: '2026-10-01', sourceIds: [publicCatalogSource.key],
@@ -90,12 +91,19 @@ for (const tuition of [
   publicCatalogFact({ ...annualFee, feeYear: null }),
   publicCatalogFact(annualFee, 'current_verified', { scope: { ...publicCatalogFact(annualFee).scope, studentCategory: 'domestic' } }),
 ]) {
-  assert.deepEqual(budgetStatus(budgetUniversity({ tuition })), { group: 'unknown', reason: 'unconfirmedTuition' });
+  assert.equal(budgetStatus(budgetUniversity({ tuition })), undefined);
+  assert.deepEqual(assessment(budgetUniversity({ tuition })), { group: 'unknown', reason: 'unconfirmedTuition' });
 }
-assert.equal(budgetStatus(budgetUniversity({ targetIntakeYear: 2028 })).group, 'unknown', 'tuition from an older intake cannot qualify');
-assert.equal(budgetStatus(budgetUniversity(), budgetFilters, 'Computer Science', 2028).group, 'unknown', 'an outdated catalogue intake cannot qualify');
-assert.equal(budgetStatus({ ...budgetUniversity(), admissionCatalog: undefined, tuition_min: 1 }, { ...filters, budget: 4000 }, '').group, 'unknown', 'legacy price cannot determine programme budget group');
+assert.equal(budgetStatus(budgetUniversity({ targetIntakeYear: 2028 })), undefined, 'tuition from an older intake cannot qualify');
+assert.equal(budgetStatus(budgetUniversity(), budgetFilters, 'Computer Science', 2028), undefined, 'an outdated catalogue intake cannot qualify');
+assert.equal(budgetStatus({ ...budgetUniversity(), admissionCatalog: undefined, tuition_min: 1 }, { ...filters, budget: 4000 }, ''), undefined, 'legacy price cannot determine programme budget group');
 
+const legacy = { name: 'Reference', verified: true, tuition_min: 2000, tuition_max: 5000 };
+const capped = row => budgetStatus(row, { ...filters, budget: 7500 }, '');
+assert.equal(capped(legacy).group, 'reference');
+for (const tuition_max of [null, 13000, 0]) assert.equal(capped({ ...legacy, tuition_max }), undefined);
+assert.equal(capped({ ...legacy, verified: false }), undefined);
+assert.equal(capped(budgetUniversity({ tuition: publicCatalogFact({ ...annualFee, amount: 13000 }) })), undefined);
 const multiProgramme = publicAdmissionCatalogRow({ country: 'United States', surveyRegion: 'USA' });
 const firstProgramme = multiProgramme.catalog.programmes[0];
 firstProgramme.tuition.value.amount = 1000;

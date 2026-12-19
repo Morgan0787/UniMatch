@@ -86,9 +86,10 @@ const unmetRows = [
   makeRow('unmet-budget', { option: { region: 'Europe' }, budgetStatus: 'unmet', topEvidence: true }),
   makeRow('requires-clarification', { option: { region: 'Europe' }, requiresClarification: true, topEvidence: true }),
 ];
+for (const row of unmetRows) if (row.budgetStatus !== 'unmet') row.budgetStatus = 'met';
 const unmetSelection = selectPreliminaryResults(unmetRows, topAnswers);
 assert.equal(unmetSelection.results.length, 0);
-assert.equal(unmetSelection.alternatives.length, 5);
+assert.equal(unmetSelection.alternatives.length, 4, 'over-budget alternatives are excluded');
 assert.equal(unmetSelection.topCount, 0);
 assert.ok(unmetSelection.alternatives.every(({ isTop }) => !isTop));
 

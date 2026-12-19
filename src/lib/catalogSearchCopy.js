@@ -1,7 +1,7 @@
 const COPY = {
   en: {
     budgetLimit: 'Annual tuition limit',
-    budgetHint: 'Tuition only, in USD per year. Programmes with unconfirmed tuition stay in the results.',
+    budgetHint: 'Annual tuition in USD. University price ranges are estimates. The entire range must fit.',
     clearBudget: 'Clear tuition limit',
     budgetReasons: {
       noProgramme: 'Programme tuition is unknown.',
@@ -13,7 +13,7 @@ const COPY = {
   },
   ru: {
     budgetLimit: 'Лимит платы за обучение в год',
-    budgetHint: 'Только плата за обучение в USD за год. Программы без подтверждённой цены остаются в выдаче.',
+    budgetHint: 'Обучение за год в USD. Для вузов с ориентировочной ценой учитываем верхнюю границу диапазона.',
     clearBudget: 'Сбросить лимит платы за обучение',
     budgetReasons: {
       noProgramme: 'Плата за обучение по программе неизвестна.',
@@ -25,7 +25,7 @@ const COPY = {
   },
   uz: {
     budgetLimit: 'Yillik o‘qish haqi chegarasi',
-    budgetHint: 'Faqat yillik o‘qish haqini USDda kiriting. O‘qish haqi tasdiqlanmagan dasturlar natijalarda qoladi.',
+    budgetHint: 'Yillik o‘qish haqi USDda. Taxminiy narxning yuqori chegarasi ham byudjetga mos bo‘lishi kerak.',
     clearBudget: 'O‘qish haqi chegarasini olib tashlash',
     budgetReasons: {
       noProgramme: 'Dastur uchun o‘qish haqi noma’lum.',

@@ -2,14 +2,15 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string] $Excerpt,
+    [ValidateSet('deepseek','mimo')][string] $FreeModel = 'deepseek',
     [switch] $DryRun
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $config = Get-Content -LiteralPath (Join-Path $root 'opencode.json') -Raw | ConvertFrom-Json
-$model = 'opencode/deepseek-v4.1-flash-free'
+$model = @{ deepseek = 'opencode/deepseek-v4.1-flash-free'; mimo = 'opencode/mimo-v2.6-flash-free' }[$FreeModel]
 $agent = $config.agent.'um-costs'
-if ($agent.model -ne $model -or $Excerpt.Length -gt 6000) { throw 'Check free model and excerpt size (6000 characters max).' }
+if ($agent.model -ne 'opencode/deepseek-v4.1-flash-free' -or $Excerpt.Length -gt 6000) { throw 'Check free model and excerpt size (6000 characters max).' }
 # Run in a separate process so the parent shell never inherits the configuration.
 $isolated = @{
     model = $model

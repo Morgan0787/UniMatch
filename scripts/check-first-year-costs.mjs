@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { calculateFirstYear, presets } from '../src/lib/firstYearCosts.js';
 import { toUsd } from '../src/lib/tuitionCurrency.js';
 assert.equal(presets.bristol.tuition + presets.bristol.living, 32000);
+assert.deepEqual(presets.bucharest, { currency: 'EUR', tuition: 2600, living: 6882 });
 assert.equal(presets.manchester.tuition + presets.manchester.living, 54730);
 assert.equal(presets.dublin.tuition + presets.dublin.living, 54943.5);
 assert.ok(toUsd(presets.bristol.tuition, 'GBP') > 0);

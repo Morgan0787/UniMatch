@@ -23,12 +23,22 @@ export function FirstYearCalculator({ language = 'en', standalone = false }) {
     h('h2', null, c.title), h('p', null, c.intro),
     h('form', { ref: form, 'data-first-year': '', 'data-missing': c.missing, 'data-complete': c.complete },
       h('label', null, c.city, h('select', { name: 'preset', defaultValue: 'bristol' },
-        ['UWE Bristol', 'University of Manchester', 'Trinity College Dublin', c.manual].map((label, i) =>
-          h('option', { key: label, value: ['bristol', 'manchester', 'dublin', 'manual'][i] }, label)))),
+        ['UWE Bristol', 'POLITEHNICA Bucharest', 'University of Manchester', 'Trinity College Dublin', c.manual].map((label, i) =>
+          h('option', { key: label, value: ['bristol', 'bucharest', 'manchester', 'dublin', 'manual'][i] }, label)))),
       h('div', { className: 'first-year-estimate', 'aria-live': 'polite' },
         h('span', null, c.total), h('strong', { 'data-total': '' }, '£32,000'),
         h('small', { 'data-breakdown': '' }),
         h('small', { 'data-missing': '' }, c.missing)),
+      h('div', { 'data-source': 'bucharest', hidden: true },
+        h('p', null, language === 'ru'
+          ? 'Бухарест, 2026/27. Первый курс бакалавриата FILS для студентов из-за пределов ЕС, оплачивающих учёбу самостоятельно. Включены 9 месяцев жизни с октября по июнь. Лето и перелёт посчитайте отдельно.'
+          : 'Bucharest, 2026/27. First-year FILS bachelor’s student from outside the EU paying their own fees. Includes 9 months from October to June. Budget separately for summer and flights.'),
+        h('p', null, language === 'ru'
+          ? 'В месяц ≈ €765. Место в общей комнате при заселении — 560 леев (≈ €105), питание — €300, проезд — €30, книги и связь — €30, досуг и прочее — €300. Оценка по курсу от 20.11.2026.'
+          : 'About €765 per month. A shared room if allocated costs 560 lei (≈ €105) per person, food €300, travel €30, books and phone €30, leisure and other costs €300. Exchange rate dated 20 November 2026.'),
+        h('a', { href: 'https://fils.upb.ro/ro/2026/09/08/taxe-pentru-anul-universitar-2026-2027/' }, language === 'ru' ? 'Обучение' : 'Tuition'), ' · ',
+        h('a', { href: 'https://fsa.upb.ro/wp-content/uploads/2026/09/anexa-1-anunt-cazare-2026-tarife-straini.pdf' }, language === 'ru' ? 'Общежитие (CPV)' : 'Housing (CPV)'), ' · ',
+        h('a', { href: 'https://apply.upb.ro/assets/guide/2026/practical-guide-en.pdf#page=9' }, language === 'ru' ? 'Расходы' : 'Living costs')),
       h('p', { 'data-source': 'manchester', hidden: true }, language === 'ru'
         ? 'В £15 030 уже входят жильё £8 290, продукты £2 500, еда навынос £510, транспорт £700 и прочие расходы £3 030 за 41 неделю.'
         : 'The 41-week estimate includes £8,290 for housing, £2,500 for groceries, £510 for takeaways, £700 for travel and £3,030 for other expenses.'),

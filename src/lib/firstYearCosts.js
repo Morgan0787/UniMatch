@@ -1,7 +1,11 @@
 import { toUsd } from './tuitionCurrency.js';
+import rates from './tuitionExchangeRates.json' with { type: 'json' };
 
 export const costFields = ['tuition', 'housing', 'food', 'transport', 'insurance', 'oneOff'];
 export const presets = {
+  // POLITEHNICA CPV, Oct–Jun. Replace the guide's housing line with the dated fee.
+  bucharest: { currency: 'EUR', tuition: 2600,
+    living: Math.round(9 * (560 / rates.perEuro.RON + 300 + 30 + 20 + 10 + 200 + 100)) },
   bristol: { currency: 'GBP', tuition: 17500, living: 14500 },
   manchester: { currency: 'GBP', tuition: 39700, living: 15030 },
   dublin: { currency: 'EUR', tuition: 30450, living: 24493.5 },

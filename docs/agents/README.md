@@ -26,6 +26,8 @@ Use direct OpenCode Free only. Run the isolated PowerShell 7.2+ command below to
 
 ### Public cost pilot
 
+The isolated script defaults to DeepSeek Free. For a separate MiMo Free test specify `-FreeModel mimo`. Use `-DryRun` to confirm the model without a request. A timeout alone does not prove a quota error. Never assume separate quotas or switch models automatically.
+
 1. Run `./scripts/um-costs.ps1 -Excerpt "PUBLIC TEXT"` or use `/um-costs` in a fresh plugin-free OpenCode session with a city, exact official HTTPS URL and a short public excerpt. The agent has no tools. For example use Wrocław, https://international.uni.wroc.pl/en/welcome-point/living-wroclaw and the low-budget column including its semester pass. Never include credentials, personal data, internal files or unpublished plans.
 2. Save the JSON array to `.tmp/cost-output.json`. Run `node scripts/check-city-costs.mjs .tmp/cost-output.json` to compare a subset with [dated drafts](../qa/city-costs-2026-12-19.json). Without a path the script checks the baseline. Review scope and dates manually. Correct differences against the original page, including stale baseline data. No automatic import.
 3. Record accepted fields, elapsed time, retries and manual corrections. Stop on quota errors, including automatic CLI retries. Do not change accounts or enable billing. Use `opencode debug config --pure` locally to diagnose overrides. Never paste its raw output into tickets or prompts.

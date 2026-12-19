@@ -1,6 +1,6 @@
 # UniMatch workflow: direct OpenCode Free
 
-Use only opencode/deepseek-v4.1-flash-free directly with --pure. No routed roles, paid models, automatic provider changes or quota retries. Stop on a free limit and preserve the pending task. Prefer scripts to repeated LLM transformations.
+Use direct opencode/deepseek-v4.1-flash-free with --pure by default. The isolated cost script also supports explicit -FreeModel mimo for opencode/mimo-v2.6-flash-free. No routed roles, paid models, automatic provider changes or quota retries. Stop on a free limit and preserve the pending task. Prefer scripts to repeated LLM transformations.
 
 For /um-costs use only the supplied public excerpt. Return draft JSON without skills, tools, delegation or checkpoints. The lead verifies source scope and owns integration.
 

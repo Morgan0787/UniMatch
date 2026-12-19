@@ -1,0 +1,147 @@
+[
+  {
+    "city": "Wrocław",
+    "source_url": "https://international.uni.wroc.pl/en/welcome-point/living-wroclaw",
+    "currency": "PLN",
+    "housing": [
+      1100,
+      1400
+    ],
+    "food": [
+      600,
+      750
+    ],
+    "transport": null,
+    "scope": "University low-budget example. Transport is a semester pass.",
+    "year": null
+  },
+  {
+    "city": "Poznań",
+    "source_url": "https://amu.edu.pl/en/education/amu-dormitories/meteor",
+    "currency": "PLN",
+    "housing": [
+      910,
+      910
+    ],
+    "food": null,
+    "transport": null,
+    "scope": "AMU Meteor shared double, per person.",
+    "year": null
+  },
+  {
+    "city": "Gdańsk",
+    "source_url": "https://en.ug.edu.pl/study/study-guide/accommodations",
+    "currency": "PLN",
+    "housing": [
+      605,
+      745
+    ],
+    "food": null,
+    "transport": null,
+    "scope": "UG residences across the Tri-City area.",
+    "year": null
+  },
+  {
+    "city": "Łódź",
+    "source_url": "https://www.uni.lodz.pl/en/accommodation",
+    "currency": "PLN",
+    "housing": [
+      740,
+      740
+    ],
+    "food": null,
+    "transport": null,
+    "scope": "UL dorm II, double room, per person.",
+    "year": "2026/27"
+  },
+  {
+    "city": "Kraków",
+    "source_url": "https://welcome.uj.edu.pl/more/guide",
+    "currency": "PLN",
+    "housing": [
+      640,
+      640
+    ],
+    "food": [
+      600,
+      1000
+    ],
+    "transport": null,
+    "scope": "UJ shared dorm. Refundable deposit excluded.",
+    "year": null
+  },
+  {
+    "city": "Warsaw",
+    "source_url": "https://wnpism.uw.edu.pl/wp-content/uploads/2026/04/broszura_informacyjna_2026_en_compressed-1.pdf#page=13",
+    "currency": "PLN",
+    "housing": [
+      480,
+      1100
+    ],
+    "food": null,
+    "transport": [
+      55,
+      55
+    ],
+    "scope": "UW guide, dorm estimate and student pass. Verify rent period and dorm eligibility.",
+    "year": null
+  },
+  {
+    "city": "Iași",
+    "source_url": "https://www.uaic.ro/en/international/erasmus-programme/erasmus-incoming-students/cost-living/",
+    "currency": "RON",
+    "housing": [
+      580,
+      580
+    ],
+    "food": null,
+    "transport": null,
+    "scope": "UAIC C5 dorm, per person, Erasmus incoming students.",
+    "year": null
+  },
+  {
+    "city": "Cluj-Napoca",
+    "source_url": "https://cci.ubbcluj.ro/admission-international-students/practical-information/",
+    "currency": "EUR",
+    "housing": [
+      200,
+      350
+    ],
+    "food": null,
+    "transport": null,
+    "scope": "Entire two-room flat excluding utilities. Do not use as a student share.",
+    "year": null
+  },
+  {
+    "city": "Timișoara",
+    "source_url": "https://admission.uvt.ro/how-much-does-it-cost-to-live-in-timisoara/",
+    "currency": "EUR",
+    "housing": [
+      50,
+      100
+    ],
+    "food": null,
+    "transport": null,
+    "scope": "Older UVT dorm estimate. Recheck current fee schedule.",
+    "year": null
+  },
+  {
+    "city": "Bucharest",
+    "source_url": "https://www.apply.upb.ro/assets/guide/2026/practical-guide-en.pdf#page=9",
+    "currency": "EUR",
+    "housing": [
+      100,
+      150
+    ],
+    "food": [
+      300,
+      300
+    ],
+    "transport": [
+      30,
+      30
+    ],
+    "scope": "POLITEHNICA campus twin, utilities included. Food and transit are estimates.",
+    "year": null
+  }
+]

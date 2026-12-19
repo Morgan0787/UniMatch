@@ -20,7 +20,15 @@ The two-helper limit, Sol medium, and escalation budget are project choices for 
 
 ## OpenCode setup
 
-Selecting `opencode` restores the Planner/Coder/Reviewer workflow with the existing `kiro/claude-sonnet-4.5` / OmniRoute planner choice and `.opencode/session/` checkpoints. Your external provider setup remains as it was. Shared product/data context is still read from `docs/agents/context/README.md`. `.opencode/context/WORKFLOW.md` is preserved byte-for-byte as the original workflow reference.
+For parallel public data work keep the Codex profile active. The switch is only needed to change the lead. OpenCode reads [its workflow](profiles/opencode/WORKFLOW.md) and [project defaults](../../opencode.json) directly. Start a fresh project session with `opencode --pure` after configuration changes. Existing chats can retain a previous model. Check the model before sending data.
+
+Use direct OpenCode Free only. Run the isolated PowerShell 7.2+ command below to skip external plugins and inherited model routes. In the project, Build and Plan use DeepSeek Flash Free by default. The five global routed roles are disabled here. OpenCode also lists paid models under the same provider, so keep the explicit free ID. The desktop app may still load global plugins. Do not use sync commands or the legacy .opencode/context/WORKFLOW.md.
+
+### Public cost pilot
+
+1. Run `./scripts/um-costs.ps1 -Excerpt "PUBLIC TEXT"` or use `/um-costs` in a fresh plugin-free OpenCode session with a city, exact official HTTPS URL and a short public excerpt. The agent has no tools. For example use Wrocław, https://international.uni.wroc.pl/en/welcome-point/living-wroclaw and the low-budget column including its semester pass. Never include credentials, personal data, internal files or unpublished plans.
+2. Save the JSON array to `.tmp/cost-output.json`. Run `node scripts/check-city-costs.mjs .tmp/cost-output.json` to compare a subset with [dated drafts](../qa/city-costs-2026-12-19.json). Without a path the script checks the baseline. Review scope and dates manually. Correct differences against the original page, including stale baseline data. No automatic import.
+3. Record accepted fields, elapsed time, retries and manual corrections. Stop on quota errors, including automatic CLI retries. Do not change accounts or enable billing. Use `opencode debug config --pure` locally to diagnose overrides. Never paste its raw output into tickets or prompts.
 
 ## Maintenance and recovery
 

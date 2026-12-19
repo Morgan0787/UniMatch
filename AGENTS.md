@@ -6,6 +6,6 @@ When progress changes, update the roadmap before finishing. End substantive UniM
 
 Use `docs/agents/context/README.md` to choose context by task; read only the documents needed for the affected area. For imports, matching, university displays, auth access rules, or schema changes, apply `docs/agents/context/DECISIONS.md`.
 
-For source, test, script, or documentation edits, read `CODING_STANDARDS.md`. For implementation planning, delegation, or resuming multi-batch work, follow `docs/agents/WORKFLOW.md`; this project authorizes the subagent work specified there.
+For source, test, script, or documentation edits, read `CODING_STANDARDS.md`. Codex follows `docs/agents/WORKFLOW.md` for planning, delegation, and resuming multi-batch work. This project authorizes the subagent work specified there. OpenCode always follows `docs/agents/profiles/opencode/WORKFLOW.md`, including alongside Codex. For repeated public cost extraction, see `docs/agents/README.md`. Stop on free quota exhaustion without paid fallback.
 
 Before completing a change, apply `docs/agents/context/MAINTENANCE.md` to decide which documentation needs updating. For switching tools or agent settings, read `docs/agents/README.md`.

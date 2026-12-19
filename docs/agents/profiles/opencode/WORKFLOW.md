@@ -1,8 +1,12 @@
-# UniMatch workflow: OpenCode + OmniRoute
+# UniMatch workflow: direct OpenCode Free
+
+Use only opencode/deepseek-v4.1-flash-free directly with --pure. No routed roles, paid models, automatic provider changes or quota retries. Stop on a free limit and preserve the pending task. Prefer scripts to repeated LLM transformations.
+
+For /um-costs use only the supplied public excerpt. Return draft JSON without skills, tools, delegation or checkpoints. The lead verifies source scope and owns integration.
 
 ## Planner
 
-Use the `planner` agent with `kiro/claude-sonnet-4.5` first through the OmniRoute `planner` combo. Load only relevant Skills, normally no more than two at once. Use `docs/agents/context/README.md` to select task-relevant context before source files. Produce a compact plan divided into dependency-ordered batches of 1–3 files, with acceptance criteria, risks, and the cheapest first smoke check. Do not edit files or rescan the repository.
+The headings describe phases in one session. For small changes work directly. For larger changes use Plan to select context from docs/agents/context/README.md and plan small batches with a focused check.
 
 ## Coder
 
@@ -14,7 +18,7 @@ Review the diff first, then verify in stages: build/typecheck, focused behavior,
 
 ## Repair loop
 
-After every batch, maintain `.opencode/session/<task-slug>.md` with completed files, remaining files, verified contracts, commands/results, failed attempts, and next action. Pass only failed criteria, affected files, failed command, and next action back to the Coder. After two failures on the same batch, recover directly instead of retrying the same subagent. Keep ordinary tasks to at most two repair cycles; do not re-plan unchanged work or rescan the entire repository.
+After every batch, maintain `.opencode/session/<task-slug>.md` with completed files, remaining files, verified contracts, commands/results, failed attempts, and next action. Keep only the failed criteria, affected files, failing command and next action for repairs. After two failures on the same batch, stop and report the blocker. Keep ordinary tasks to at most two repair cycles; do not re-plan unchanged work or rescan the entire repository.
 
 ## Skills
 
@@ -22,4 +26,4 @@ Skills are available through OpenCode's native `skill` tool. Agents should load 
 
 ## Documentation completion
 
-The lead applies `docs/agents/context/MAINTENANCE.md` before finishing, assigns documentation changes to the Coder when needed, and has the Reviewer check them against the implementation. Preserve historical imports and distinguish implemented, verified, and planned work. Record documentation updates or no impact in the task checkpoint.
+The lead applies `docs/agents/context/MAINTENANCE.md` before finishing, updates affected documents and checks them against implementation. Preserve historical imports and distinguish implemented, verified, and planned work. Record documentation updates or no impact in the task checkpoint.

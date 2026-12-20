@@ -8,6 +8,11 @@ const fact = (value, extra = {}) => ({ status: 'current_verified', value, applic
 const tuition = describePublicFact(fact({ amount: 12500, currency: 'USD', period: 'semester', feeYear: '2026–27' }), 'en', 'tuition');
 assert.equal(tuition.value, '$12,500 / semester (2026–27)');
 assert.deepEqual(tuition.sourceIds, ['official']);
+for (const [language, prefix] of [['en', 'Estimate'], ['ru', 'Оценка'], ['uz', 'Taxmin']]) {
+  const estimate = fact({ amount: 4000, currency: 'EUR', period: 'year', feeYear: '2027/28' },
+    { status: 'estimate', applicability: 'unconfirmed' });
+  assert.ok(describePublicFact(estimate, language, 'tuition').notice.startsWith(prefix));
+}
 assert.equal(describePublicFact(fact({ amount: 17500, currency: 'USD', period: 'year', label: 'tuition; degree; inferred_from_annual_course_fee_context' }), 'en', 'tuition').value, '$17,500 / year');
 const eur = { amount: 12345.6789, currency: 'EUR', period: 'credit_hour', feeYear: '2026' };
 const eurQuote = describePublicFact(fact(eur), 'en', 'tuition');

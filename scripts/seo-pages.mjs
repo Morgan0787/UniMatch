@@ -1,4 +1,4 @@
-import { polishAdmissions, polishCourse, polishPlanning, polishProfile } from './poland-admissions.mjs';
+import { polishAdmissions, polishCourse, polishIntro, polishPlanning, polishProfile } from './poland-admissions.mjs';
 import { SITE_URL } from '../src/lib/seo.js';
 import { catalogPath, homeHero, LANGUAGE_NAMES } from '../src/lib/discoveryContent.js';
 import { normalizeIntakeText } from '../src/lib/admissions/factPresentation.js';
@@ -321,7 +321,7 @@ function uweCourseFacts(item) {
   };
 }
 
-function profile(institution, countryLink, needsDisambiguation, { studyLinks = [], peerLinks = [], guideLinks = [] } = {}) {
+function profile(institution, countryLink, needsDisambiguation, { studyLinks = [], peerLinks = [], guideLinks = [], housingHref } = {}) {
   const hasUweCourse = institution.programmes.some(uweCourse);
   if (hasUweCourse) {
     institution = { ...institution, programmes: institution.programmes.map(item => uweCourse(item) ? uweCourseFacts(item) : item) };
@@ -338,7 +338,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   const singleTuition = tuitions.length === 1
     ? institution.programmes.find(item => item.tuition?.value)?.tuition : null;
   const hasTuitionReferences = institution.programmes.some(item => item.tuition && item.tuition.status !== 'current_verified');
-  const intro = programmeCount === 1 && singleTuition?.firstSemesterOnly
+  const intro = polishIntro(institution) ?? (programmeCount === 1 && singleTuition?.firstSemesterOnly
     ? `The listed fee for ${programme.name} covers the first semester only. Check the cost of the second semester before planning your first year.`
     : [
     `${institution.name} (${where}) lists ${programmeCount === 1 ? 'one programme' : `${programmeCount} programmes`} in the UniMatch catalog.`,
@@ -347,7 +347,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     singleTuition
       ? `${singleTuition.status === 'current_verified' ? 'Published tuition' : 'Tuition reference'}: ${singleTuition.value}${singleTuition.notice ? ` (${singleTuition.notice})` : ''}.`
       : tuitions.length > 1 ? 'Compare fees by programme below.' : null,
-  ].filter(Boolean).join(' ');
+  ].filter(Boolean).join(' '));
   const factColumns = [
     ...(institution.programmes.some(item => item.intake?.text)
       ? [{ header: 'Intake', cell: item => item.intake ? displayIntake(item.intake) : null }] : []),
@@ -493,7 +493,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     }] : []),
   ];
 
-  sections.splice(1, 0, ...polishProfile(institution), {
+  sections.splice(1, 0, ...polishProfile(institution, housingHref), {
     heading: 'Common questions',
     paragraphs: faqEntries.map(({ question, answer }) => `${question} ${answer}`),
   });
@@ -709,6 +709,8 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
         studyLinks: studyHubsByInstitution.get(item.id) || [],
         peerLinks: peers,
         guideLinks: enArticleLinks,
+        housingHref: destination?.sections.some(section => section.id === 'student-housing')
+          ? destination.path + '#student-housing' : undefined,
       },
     ));
   }

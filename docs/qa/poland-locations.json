@@ -6,6 +6,78 @@
   "language": "English",
   "locations": [
     {
+      "institutionId": "oc90-037",
+      "programmeId": "oc90-037-data-engineering-bachelor-review",
+      "name": "Data Engineering",
+      "field": "computer_science",
+      "cityId": "pl-gdansk",
+      "city": "Gdańsk",
+      "evidenceLevel": "institution",
+      "cityStatus": "candidate",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "Семь семестров. Таблица приёма для non-EU на 2026/27 имеет приоритет перед суммой без года в карточке программы.",
+      "sources": [
+        "https://pg.edu.pl/en/node/8147",
+        "https://pg.edu.pl/en/admission/bachelor-studies-international-students/tuition-fee",
+        "https://pg.edu.pl/en/admission/bachelor-studies-international-students/dates-and-deadlines"
+      ]
+    },
+    {
+      "institutionId": "oc90-031",
+      "programmeId": "oc90-031-business-and-management-bachelor-review",
+      "name": "Business and Management",
+      "field": "business",
+      "cityId": "pl-warsaw",
+      "city": "Warszawa",
+      "evidenceLevel": "institution",
+      "cityStatus": "candidate",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "Для 2026/27 годовой платёж за один раз дешевле рассрочки. Цена набора 2027/28 пока оценочная.",
+      "sources": [
+        "https://wz.uw.edu.pl/en/candidate/study-in-english/business-and-management/",
+        "https://wz.uw.edu.pl/wp-content/uploads/2026/04/Payment-declaration_2026_2027.pdf",
+        "https://rekrutacja.uw.edu.pl/harmonogram-rekrutacji/"
+      ]
+    },
+    {
+      "institutionId": "oc90-034",
+      "programmeId": "oc90-034-mathematics-and-computer-science-advanced-track-bachelor-review",
+      "name": "Mathematics and Computer Science Advanced Track",
+      "field": "computer_science",
+      "cityId": "pl-krakow",
+      "city": "Kraków",
+      "evidenceLevel": "institution",
+      "cityStatus": "candidate",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "Первый год на английском. Со второго часть предметов на польском. Не предлагать как полностью англоязычную программу.",
+      "sources": [
+        "https://matinf.uj.edu.pl/en-GB/kandydaci/mcs-advanced-track",
+        "https://sylabus.uj.edu.pl/en/9/1/2/19/231",
+        "https://welcome.uj.edu.pl/more/guide"
+      ]
+    },
+    {
+      "institutionId": "oc90-045",
+      "programmeId": "oc90-045-business-informatics-bachelor-review",
+      "name": "Business Informatics",
+      "field": "it",
+      "cityId": "pl-wroclaw",
+      "city": "Wrocław",
+      "evidenceLevel": "institution",
+      "cityStatus": "candidate",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "Очный бакалавриат. Датированный тариф относится к обучению на условиях для польских граждан. Для иностранцев отдельная страница.",
+      "sources": [
+        "https://rekrutacja.uew.pl/en/kierunki-studiow/business-informatics/",
+        "https://rekrutacja.uew.pl/wp-content/uploads/sites/2/2026/05/Oplaty-za-studia_2026_2027_PL.pdf",
+        "https://rekrutacja.uew.pl/en/tuition-fees-for-foreigners/"
+      ]
+    },
+    {
       "institutionId": "oc90-044",
       "programmeId": "oc90-044-computer-science-bachelor-review",
       "name": "Computer Science",
@@ -103,6 +175,82 @@
     }
   ],
   "housing": [
+    {
+      "id": "pg-ds2-twin-2026",
+      "institutionId": "oc90-037",
+      "cityId": "pl-gdansk",
+      "residences": [
+        "DS2"
+      ],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": 570,
+      "note": "Общий санузел. Залог 700 PLN отдельно. Плата с даты направления, расчёт за пять полных календарных месяцев.",
+      "sources": [
+        "https://cdn.files.pg.edu.pl/main/Osiedle%20Studenckie/EN/FEES%202026%202027.pdf",
+        "https://pg.edu.pl/en/student-housing-estate/dormitories/dormitory-no-2"
+      ]
+    },
+    {
+      "id": "uw-zwirek-twin-2026",
+      "institutionId": "oc90-031",
+      "cityId": "pl-warsaw",
+      "residences": [
+        "DS2 Żwirek"
+      ],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": 520,
+      "note": "Требуется действующий статус студента UW. Бронирование 530 PLN отдельно от ставки за месяц.",
+      "sources": [
+        "https://bpm.uw.edu.pl/en/ds2en/",
+        "https://bpm.uw.edu.pl/en/dormitory/"
+      ]
+    },
+    {
+      "id": "uj-zaczek-twin-2026",
+      "institutionId": "oc90-034",
+      "cityId": "pl-krakow",
+      "residences": [
+        "Żaczek"
+      ],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": 670,
+      "note": "Общая ставка UJ для места в комнате с несколькими жильцами. В Żaczek есть двухместные комнаты. Не переносить на Bursa Racławicka и медицинские общежития.",
+      "sources": [
+        "https://bratniak.krakow.pl/wp-content/uploads/2026/09/Tekst_jednolity_Zarz.-46.pdf",
+        "https://info.samorzad.uj.edu.pl/en/dormitories/"
+      ]
+    },
+    {
+      "id": "uew-slezak-twin-2026",
+      "institutionId": "oc90-045",
+      "cityId": "pl-wroclaw",
+      "residences": [
+        "Ślężak"
+      ],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": 780,
+      "note": "Стандартная маленькая двухместная комната. Ставка Rektora 131/2026 за одно место, не применять к большой или улучшенной комнате.",
+      "sources": [
+        "https://uew.pl/wp-content/uploads/2026/09/Cennnik-2026_Akademiki-UEW.pdf",
+        "https://uew.pl/kandydaci/akademiki-uew/"
+      ]
+    },
     {
       "id": "put-ds2-twin-2026",
       "institutionId": "oc90-036",

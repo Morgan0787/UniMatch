@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { adaptPublicCatalog } from '../src/lib/admissions/publicCatalog.js';
 import { calculateFirstYear } from '../src/lib/firstYearCosts.js';
-import { polishCourse, polishPlanning, polishProfile, reviewPolishFee, winterRent } from './poland-admissions.mjs';
+import { polishCourse, polishIntro, polishPlanning, polishProfile, reviewPolishFee, winterRent } from './poland-admissions.mjs';
 import { projectSeoInstitutions } from './seo-catalog.mjs';
 import { previewHousing, resolveStudyLocation } from './lib/resolveStudyLocation.mjs';
 
@@ -18,8 +18,10 @@ assert.equal(winterRent(aghRate).total, 3330);
 assert.equal(winterRent({ ...aghRate, rates: aghRate.rates.slice(1) }), null);
 assert.equal(winterRent({ ...aghRate, rates: [...aghRate.rates, aghRate.rates[0]] }), null);
 assert.equal(winterRent(housing.find(rate => rate.id === 'tul-iii-ix-twin-2026')).total, 3000);
-assert.equal(locations.length, 6);
-assert.equal(new Set(locations.map(row => row.programmeId)).size, 6);
+assert.equal(locations.length, 10);
+assert.equal(new Set(locations.map(row => row.programmeId)).size, locations.length);
+assert.equal(new Set(housing.map(row => row.cityId)).size, 6);
+assert.equal(new Set(housing.map(row => row.institutionId)).size, 10);
 const merkury = housing.find(rate => rate.id === 'kue-merkury-twin-2026');
 assert.deepEqual(winterRent(merkury), { calculation: '4 × 680 PLN + 1 × 680–748 PLN', total: 3400, ceiling: 3468 });
 for (const maxAmount of [679, NaN, '748', null]) {
@@ -43,11 +45,33 @@ if (catalog) {
   assert.match(section.paragraphs[1], /3,000 PLN.*500 PLN/);
   assert.deepEqual(polishProfile({ ...put, programmes: [{ ...ai, teachingLanguage: 'Polish' }] }), []);
   const rooms = polishPlanning(universities).find(s => s.heading.includes('student room'));
-  assert.equal(rooms.table.rows.length, 6);
+  assert.equal(rooms.id, 'student-housing');
+  assert.equal(rooms.table.rows.length, 10);
+  const amounts = rooms.table.rows.map(row => row.total);
+  assert.deepEqual(amounts, [...amounts].sort((a, b) => a - b));
+  assert.equal(universities.filter(polishCourse).length, 5);
+  for (const [id, amount, intro, detail] of [
+    ['oc90-031', '2,600 PLN', /payment schedule/, /€4,400.*€4,800/],
+    ['oc90-034', '3,350 PLN', /some classes are in Polish/, /3,000 PLN.*6,000 PLN/],
+    ['oc90-037', '2,850 PLN', /Data Engineering/, /10,000 PLN.*9,000 PLN/],
+    ['oc90-045', '3,900 PLN', /Business Informatics/, /3,410 PLN/],
+  ]) {
+    const institution = universities.find(item => item.slug === id);
+    assert.equal(polishCourse(institution), null);
+    assert.match(polishIntro(institution), intro);
+    const [profile] = polishProfile(institution);
+    assert.match(profile.paragraphs[0], detail);
+    assert.ok(profile.paragraphs[1].includes(amount));
+    assert.ok(profile.links.every(l => l.href.startsWith('https://')));
+    const row = rooms.table.rows.find(r => r.cells[1].href === '/universities/' + id);
+    assert.equal(row.cells[3], amount);
+    assert.deepEqual(polishProfile({ ...institution, programmes: [{ ...institution.programmes[0], field: 'other' }] }), []);
+  }
+  assert.equal(polishPlanning([put]).length, 0);
   const kue = universities.find(item => item.slug === 'oc90-044');
   assert.equal(polishCourse(kue).entry.fee.amount, 6200);
   assert.ok(rooms.table.rows.some(row => row.cells[0] === 'Kraków · Merkury'
-    && row.cells[1] === kue.name && row.cells[3] === '3,400–3,468 PLN'));
+    && row.cells[1].label === kue.name && row.cells[3] === '3,400–3,468 PLN'));
   assert.ok(rooms.table.rows.some(row => row.cells[0] === 'Poznań · DS2' && row.cells[3] === '3,000 PLN'));
 }
 function institutionFor(row) {
@@ -107,4 +131,4 @@ for (const change of [{ institutionId: 'other-in-wroclaw' }, { cityId: 'pl-warsa
 assert.equal(preview({}, { ...draft, locations: [...locations, w] }), null);
 assert.equal(previewHousing(draft, pwr, 'other-programme', input), null);
 console.log('Poland locations OK (' + (catalog ? 'catalog snapshot' : 'local fixtures') +
-  '): 2 direct, 4 candidates, 5 months in Wrocław = 3700 PLN, reference only.');
+  '): 2 direct, 8 candidates, 5 months in Wrocław = 3700 PLN, reference only.');

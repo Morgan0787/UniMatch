@@ -197,9 +197,8 @@ export function describePublicFact(fact, language = 'en', kind = 'text', { inclu
     const scope = includeScope ? scopeText(fact.scope, language) : '';
     return { value: c.unknown, notice: [c.unknownNotice, scope].filter(Boolean).join(' '), sourceIds };
   }
-  const notice = fact.status === 'published_unconfirmed' || fact.applicability === 'unconfirmed'
-    ? c.published
-    : fact.status === 'estimate' ? c.estimate : '';
+  const notice = fact.status === 'estimate' ? c.estimate
+    : fact.status === 'published_unconfirmed' || fact.applicability === 'unconfirmed' ? c.published : '';
   const scope = includeScope ? scopeText(fact.scope, language) : '';
   return { value: displayValue(fact.value), notice: [notice, scope].filter(Boolean).join(' '), sourceIds };
 }

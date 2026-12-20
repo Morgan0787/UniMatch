@@ -9,14 +9,47 @@ const lodz = 'https://apply.p.lodz.pl/en/enrollment/enroll/';
 const link = (label, href) => ({ label, href });
 const pln = value => value.toLocaleString('en-US') + ' PLN';
 const pwrTuition = 8900;
-function fee(amount, currency, url) {
+function fee(amount, currency, url, period = 'semester') {
   const original = currency === 'PLN' ? pln(amount) : '€' + amount.toLocaleString('en-US');
   const usd = toUsd(amount, currency);
   return { ...link(usd == null ? original : original + ' (≈' + formatUsd(usd) + ')', url),
-    amount, currency, feeYear: '2026/27', period: 'semester' };
+    amount, currency, feeYear: '2026/27', period };
 }
 
+const source = (id, index) => pilot.locations.find(row => row.institutionId === id)?.sources[index];
 const evidence = {
+  'oc90-037': {
+    title: 'Gdańsk University of Technology',
+    fee: fee(10000, 'PLN', source('oc90-037', 1)),
+    intro: 'Data Engineering is a seven-semester BSc taught in English. Admissions considers mathematics and either physics or informatics. The programme has one intake each year, in October.',
+    question: 'Why do two Gdańsk Tech pages show different fees?',
+    explain: price => 'The 2026/27 fee table lists ' + pln(price) + ' per semester for non-EU applicants. The degree page lists 9,000 PLN without a year. Use the dated rate for planning and check the amount and payment deadline in your offer letter. EU applicants follow different fee rules.',
+    actions: ['Degree and selection subjects', '2026/27 fees by citizenship', 'Check the October admission calendar'],
+  },
+  'oc90-031': {
+    title: 'University of Warsaw',
+    fee: fee(4000, 'EUR', source('oc90-031', 1), 'year'),
+    intro: 'Business and Management is taught in English. At the University of Warsaw your payment schedule can change the total cost of a year.',
+    question: 'How much extra do instalments cost?',
+    explain: price => 'For 2026/27 one payment cost €' + price.toLocaleString('en-US') + '. Two payments of €2,200 came to €4,400. Four payments of €1,200 came to €4,800. Paying in full saved up to €800. The 2027/28 estimate assumes a single payment.',
+    actions: ['Business and Management admissions', 'Compare payment schedules', 'Check the application calendar'],
+  },
+  'oc90-034': {
+    title: 'Jagiellonian University',
+    fee: fee(3000, 'PLN', source('oc90-034', 0)),
+    intro: 'The Mathematics and Computer Science Advanced Track starts in English. From year two, some classes are in Polish. Students without Polish citizenship take a compulsory Polish course in year one.',
+    question: 'What should I prepare for the Advanced Track?',
+    explain: price => 'Prepare for an interview in English and check whether you qualify for an exemption. For a fee-paying international student, the faculty lists ' + pln(price) + ' per semester, or ' + pln(price * 2) + ' for two semesters at that rate. Check scholarship terms before counting on a waiver.',
+    actions: ['Teaching languages, interview and fees', 'Browse the course syllabus', 'International student guide'],
+  },
+  'oc90-045': {
+    title: 'Wrocław University of Economics and Business',
+    fee: fee(3410, 'PLN', source('oc90-045', 1)),
+    intro: 'Business Informatics is a full-time bachelor’s degree taught in English. It combines computing with management. Check which fee schedule applies to you before you budget.',
+    question: 'Which tuition rate applies to Business Informatics?',
+    explain: price => 'The Polish 2026/27 schedule lists ' + pln(price) + ' per semester for this full-time degree. International applicants should confirm their fee category on the university’s separate tuition page. Check the full-time English bachelor’s row.',
+    actions: ['Business Informatics curriculum', '2026/27 fee schedule in Polish', 'Tuition for international applicants'],
+  },
   'oc90-044': {
     title: 'Krakow University of Economics',
     fee: fee(6200, 'PLN', 'https://study.uek.krakow.pl/recruitment/fees_ba_programme/'),
@@ -64,7 +97,7 @@ function reviewedCourse(institution) {
   const record = pilot.locations.find(row => row.institutionId === institution.slug);
   if (!record || institution.country !== pilot.country || !evidence[institution.slug]) return null;
   const programme = institution.programmes.find(p => p.id === record.programmeId
-    && p.name === record.name && p.field === 'computer_science' && p.degree === pilot.degree
+    && p.name === record.name && p.field === (record.field ?? 'computer_science') && p.degree === pilot.degree
     && p.country === pilot.country && (!p.teachingLanguage || p.teachingLanguage === pilot.language));
   if (!programme) return null;
   return { institution, programme, record, entry: evidence[institution.slug] };
@@ -73,7 +106,7 @@ function reviewedCourse(institution) {
 // The CS comparison requires a recurring fee and reviewed English and timing evidence.
 export function polishCourse(institution) {
   const course = reviewedCourse(institution);
-  return course?.entry.english && course.entry.timing ? course : null;
+  return course?.programme.field === 'computer_science' && course.entry.english && course.entry.timing ? course : null;
 }
 
 export function reviewPolishFee(institution, programme) {
@@ -89,10 +122,24 @@ export function reviewPolishFee(institution, programme) {
   return 'same_price_check_applicability';
 }
 
-export function polishProfile(institution) {
+export function polishProfile(institution, housingHref) {
   const course = reviewedCourse(institution);
   if (!course) return [];
   const { programme, entry, record } = course;
+  if (entry.question) {
+    const room = pilot.housing.find(rate => rate.institutionId === institution.slug && rate.cityId === record.cityId);
+    const rent = room && winterRent(room);
+    const example = room && examples[room.id];
+    const paragraphs = [entry.explain(entry.fee.amount)];
+    const links = entry.actions.flatMap((label, index) => record.sources[index] ? [link(label, record.sources[index])] : []);
+    if (rent && example?.[0] === institution.slug && rent.total === rent.ceiling) {
+      const hall = room.residences[0];
+      paragraphs.push('If allocated a bed in a twin room at ' + hall + ', five full months from October 2026 through February 2027 cost ' + pln(rent.total) + ' in rent. ' + example[2]);
+      links.push(link(hall + ' housing rates', room.sources[0]));
+      if (housingHref) links.push(link('Compare student rooms in Poland', housingHref));
+    }
+    return [{ heading: entry.question, paragraphs, links }];
+  }
   if (entry.laterSemesterPLN) {
     const first = entry.fee.amount.toLocaleString('en-US') + ' EUR';
     const later = pln(entry.laterSemesterPLN);
@@ -142,29 +189,38 @@ export function winterRent(rate) {
   return { calculation: factors.join(' + '), total, ceiling };
 }
 
-function housingExamples(courses) {
-  const examples = {
+export function polishIntro(institution) {
+  return institution.programmes.length === 1 ? reviewedCourse(institution)?.entry.intro : undefined;
+}
+
+const examples = {
+    'pg-ds2-twin-2026': ['oc90-037', 'Gdańsk · DS2', 'Shared toilet. The 700 PLN deposit is separate. Rent starts on the date of the housing referral.', 'Check DS2 facilities'],
+    'uw-zwirek-twin-2026': ['oc90-031', 'Warsaw · DS2 Żwirek', 'Active UW student status is required. Check the 530 PLN reservation payment before arrival.', 'Check UW housing rules'],
+    'uj-zaczek-twin-2026': ['oc90-034', 'Kraków · Żaczek', 'The shared-room rate also applies to twin rooms. A particular room type is not guaranteed.', 'Check room types'],
+    'uew-slezak-twin-2026': ['oc90-045', 'Wrocław · Ślężak', 'Small standard twin room. Larger rooms and upgraded rooms cost more.', 'How to apply for a room'],
     'put-ds2-twin-2026': ['oc90-036', 'Poznań · DS2', 'Shared bathroom and kitchenette in the corridor. The 500 PLN reservation payment counts towards rent after check-in.', 'Apply through eAkademik'],
     'wut-riviera-twin-2026': ['oc90-032', 'Warsaw · Riviera', 'Standard twin room. Newly admitted international students can apply through ESKS. A separate reservation fee applies.', 'Check first-year applications'],
     'tul-iii-ix-twin-2026': ['oc90-038', 'Łódź · Halls III–IX', 'The October advance counts towards the October rent.', 'October advance rules'],
     'pwr-t4-t6-twin-2026': ['oc90-035', 'Wrocław · T-4 or T-6', 'These halls use a fixed rate. Other halls may charge separately for utilities.'],
     'agh-ds9-twin-2026': ['oc90-033', 'Kraków · DS9 Comfort+', 'The rate increases in January. Check-in and room transfer fees are extra.'],
     'kue-merkury-twin-2026': ['oc90-044', 'Kraków · Merkury', 'February rent may rise by up to 10%. Set aside another 700 PLN for a refundable deposit. Give at least 30 days’ notice before moving out.'],
-  };
+};
+function housingExamples(courses) {
   const rows = pilot.housing.flatMap(rate => {
     const example = examples[rate.id];
     const course = courses.find(c => c.institution.slug === rate.institutionId);
     const rent = winterRent(rate);
     if (!course || !rent || !example || example[0] !== rate.institutionId || course.record.cityId !== rate.cityId) return [];
-    return [{ cells: [example[1], course.entry.title,
+    return [{ total: rent.total, cells: [example[1], link(course.entry.title, '/universities/' + course.institution.slug),
       link(rent.calculation, rate.sources[0]), rent.total === rent.ceiling
         ? pln(rent.total) : rent.total.toLocaleString('en-US') + '–' + pln(rent.ceiling)], note: example[2],
       ...(example[3] && rate.sources[1] ? { profile: link(example[3], rate.sources[1]) } : {}) }];
-  });
+  }).sort((a, b) => a.total - b.total);
   if (rows.length < 2) return [];
   return [{
+    id: 'student-housing',
     heading: 'How much is a student room in Poland?',
-    paragraphs: ['Compare one bed in a shared twin room from October 2026 through February 2027. These examples assume you attend the university listed and have secured a place. They exclude deposits and one-time charges.'],
+    paragraphs: ['Compare one bed in a twin room for five full months, October 2026 through February 2027. The lowest rent is shown first. Choose a university to check its programme and fees. These prices assume you study there and have a place. Deposits and one-time charges are extra.'],
     table: { layout: 'cards', emphasis: 3, columns: ['Hall', 'University', 'Months × monthly rate', 'Five months of rent'], rows },
     note: 'University housing tariffs checked 20 December 2026. These examples do not establish the teaching location or an offer of accommodation.',
   }];

@@ -1,5 +1,11 @@
 # UniMatch — Project Context
 
+## 2026-12-20 · Polish cost references
+
+Supabase migration `add_study_cost_references_and_poland_2026` added `public.study_cost_references`. The live inventory contained 2,063 university rows, 104 published programme catalogues and 13 published Polish institutions. Ten reviewed programmes each matched one parent by institution, programme, name, degree, language and field. All ten published records matched the input JSON after import, including the two changing rent schedules. The university count remained 2,063. No existing university, account or feedback records were written. The two confirmed study cities and eight candidate locations remain distinct.
+
+The previous local-only arrangement for these Polish references is superseded. [Source files, read paths and revision checks](docs/study-costs.md). The first review date is 2027-01-19. References describe 2026/27 only.
+
 This file preserves detailed import provenance and project history. Read relevant sections when a task needs import/schema background; use `docs/agents/context/README.md` to choose current context instead of attaching this entire file to every chat.
 
 ## How to read and maintain this history (2026-10-13)

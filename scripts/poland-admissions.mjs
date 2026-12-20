@@ -1,5 +1,7 @@
+import { winterRent } from '../src/lib/studyHousing.js';
+export { winterRent };
 // Editorial evidence only. These historical fees must never become eligibility rules.
-import pilot from '../docs/qa/poland-locations.json' with { type: 'json' };
+import { seed } from './lib/study-costs.mjs';
 import rates from '../src/lib/tuitionExchangeRates.json' with { type: 'json' };
 const wut = 'https://www.students.pw.edu.pl/index.php/';
 const agh = 'https://www.international.agh.edu.pl/en/studies/';
@@ -7,34 +9,33 @@ const pwr = 'https://rekrutacja.pwr.edu.pl/en/for-foreigners/fee-paying-basis-of
 const lodz = 'https://apply.p.lodz.pl/en/enrollment/enroll/';
 const link = (label, href) => ({ label, href });
 const pln = value => value.toLocaleString('en-US') + ' PLN';
-const pwrTuition = 8900;
-function fee(amount, currency, url, period = 'semester') {
+function fee({ amount, currency, href, feeYear, period }) {
   const original = currency === 'PLN' ? pln(amount) : '€' + amount.toLocaleString('en-US');
-  return { ...link(original, url),
-    amount, currency, feeYear: '2026/27', period };
+  return { ...link(original, href), amount, currency, feeYear, period };
 }
 
-const source = (id, index) => pilot.locations.find(row => row.institutionId === id)?.sources[index];
 const evidence = {
   'oc90-037': {
     title: 'Gdańsk University of Technology',
-    fee: fee(10000, 'PLN', source('oc90-037', 1)),
     intro: 'Data Engineering is a seven-semester BSc taught in English. Admissions considers mathematics and either physics or informatics. The programme has one intake each year, in October.',
     question: 'Why do two Gdańsk Tech pages show different fees?',
-    explain: price => 'The 2026/27 fee table lists ' + pln(price) + ' per semester for non-EU applicants. The degree page lists 9,000 PLN without a year. Use the dated rate for planning and check the amount and payment deadline in your offer letter. EU applicants follow different fee rules.',
+    explain: (price, terms) => 'The 2026/27 fee table lists ' + pln(price) + ' per semester for non-EU applicants. The degree page lists ' + pln(terms.undatedAlternativePLN) + ' without a year. Use the dated rate for planning and check the amount and payment deadline in your offer letter. EU applicants follow different fee rules.',
     actions: ['Degree and selection subjects', '2026/27 fees by citizenship', 'Check the October admission calendar'],
   },
   'oc90-031': {
     title: 'University of Warsaw',
-    fee: fee(4000, 'EUR', source('oc90-031', 1), 'year'),
     intro: 'Business and Management is taught in English. At the University of Warsaw your payment schedule can change the total cost of a year.',
     question: 'How much extra do instalments cost?',
-    explain: price => 'For 2026/27 one payment cost €' + price.toLocaleString('en-US') + '. Two payments of €2,200 came to €4,400. Four payments of €1,200 came to €4,800. Paying in full saved up to €800. The 2027/28 estimate assumes a single payment.',
+    explain: (price, { twoInstalmentsEUR: two, fourInstalmentsEUR: four }) => {
+      const eur = value => '€' + value.toLocaleString('en-US');
+      return 'For 2026/27 one payment cost ' + eur(price) + '. Two payments of ' + eur(two) + ' came to ' + eur(two * 2)
+        + '. Four payments of ' + eur(four) + ' came to ' + eur(four * 4) + '. Paying in full saved up to '
+        + eur(Math.max(two * 2, four * 4) - price) + '. The 2027/28 estimate assumes a single payment.';
+    },
     actions: ['Business and Management admissions', 'Compare payment schedules', 'Check the application calendar'],
   },
   'oc90-034': {
     title: 'Jagiellonian University',
-    fee: fee(3000, 'PLN', source('oc90-034', 0)),
     intro: 'The Mathematics and Computer Science Advanced Track starts in English. From year two, some classes are in Polish. Students without Polish citizenship take a compulsory Polish course in year one.',
     question: 'What should I prepare for the Advanced Track?',
     explain: price => 'Prepare for an interview in English and check whether you qualify for an exemption. For a fee-paying international student, the faculty lists ' + pln(price) + ' per semester, or ' + pln(price * 2) + ' for two semesters at that rate. Check scholarship terms before counting on a waiver.',
@@ -42,7 +43,6 @@ const evidence = {
   },
   'oc90-045': {
     title: 'Wrocław University of Economics and Business',
-    fee: fee(3410, 'PLN', source('oc90-045', 1)),
     intro: 'Business Informatics is a full-time bachelor’s degree taught in English. It combines computing with management. Check which fee schedule applies to you before you budget.',
     question: 'Which tuition rate applies to Business Informatics?',
     explain: price => 'The Polish 2026/27 schedule lists ' + pln(price) + ' per semester for this full-time degree. International applicants should confirm their fee category on the university’s separate tuition page. Check the full-time English bachelor’s row.',
@@ -50,40 +50,33 @@ const evidence = {
   },
   'oc90-044': {
     title: 'Krakow University of Economics',
-    fee: fee(6200, 'PLN', 'https://study.uek.krakow.pl/recruitment/fees_ba_programme/'),
     english: link('IELTS 5.5 (2026 admissions)', 'https://study.uek.krakow.pl/wp-content/uploads/2026/03/list-of-certificates_english-2026.pdf'),
     timing: link('Check the full-time bachelor’s schedule for 2027.', 'https://study.uek.krakow.pl/recruitment/study_recruitment_schedules_ba_programme/'),
     note: 'This full-time degree combines computing with business. The first semester is payable in full. Instalments are available for later semesters. The part-time fee is different.',
   },
   'oc90-036': {
     title: 'Poznań University of Technology',
-    fee: fee(2460, 'EUR', pilot.locations.find(row => row.institutionId === 'oc90-036').sources[1]),
-    laterSemesterPLN: 8800,
   },
   'oc90-032': {
     title: 'Warsaw University of Technology',
-    fee: fee(5520, 'EUR', 'https://new.students.pw.edu.pl/Studies-Offer/B.Sc.-offer'),
     english: link('IELTS Academic 6.0', wut + 'Resources/Application-Glossary/English-Proficiency'),
     timing: link('Apply from early May to mid-July 2027 (provisional)', wut + 'How-to-Apply/Admission-to-B.Sc'),
     note: 'Choose Computer Science at Electronics and Information Technology (8 semesters). Computer Science and Information Systems has a different fee. Allow time for the online interview.',
   },
   'oc90-033': {
     title: 'AGH University of Krakow',
-    fee: fee(3000, 'EUR', agh + 'education-offer-bachelor-studies'),
     english: link('IELTS 5.5', agh + 'recruitment/required-documents-bachelor'),
     timing: link('Applications open in June 2027. Look for the calendar in May.', agh + 'recruitment/deadlines-bachelor-studies'),
     note: 'Computer Science runs for 7 semesters. The separate Embedded Systems programme has a different price.',
   },
   'oc90-035': {
     title: 'Wrocław University of Science and Technology',
-    fee: fee(pwrTuition, 'PLN', pwr),
     english: link('IELTS 5.5', pwr),
     timing: link('Check exam details in late April or early May 2027.', pwr),
     note: 'Applied Computer Science. In 2026/27 international applicants took an online mathematics and logic exam. The 2027 exam date is still pending.',
   },
   'oc90-038': {
     title: 'Lodz University of Technology',
-    fee: fee(9000, 'PLN', lodz + 'fees-and-scholarships'),
     english: link('IELTS 6.0 plus an English entrance exam', lodz + 'language-requirements'),
     timing: link('Check the calendar for 2027 dates.', lodz + 'deadlines'),
     note: 'The fee category covers non-Polish citizens outside Article 324(2). Check exemptions with admissions. The advanced English exam requires at least 60% even with a language certificate.',
@@ -92,13 +85,15 @@ const evidence = {
 
 // Restrict each source to its reviewed programme. A faculty can offer several CS degrees.
 function reviewedCourse(institution) {
-  const record = pilot.locations.find(row => row.institutionId === institution.slug);
-  if (!record || institution.country !== pilot.country || !evidence[institution.slug]) return null;
+  const costs = institution.studyCost;
+  const record = costs?.location;
+  if (!record || record.institutionId !== institution.slug || institution.country !== 'Poland' || !evidence[institution.slug]) return null;
   const programme = institution.programmes.find(p => p.id === record.programmeId
-    && p.name === record.name && p.field === (record.field ?? 'computer_science') && p.degree === pilot.degree
-    && p.country === pilot.country && (!p.teachingLanguage || p.teachingLanguage === pilot.language));
+    && p.name === record.name && p.field === (record.field ?? 'computer_science') && p.degree === 'Bachelor'
+    && p.country === 'Poland' && (!p.teachingLanguage || p.teachingLanguage === 'English'));
   if (!programme) return null;
-  return { institution, programme, record, entry: evidence[institution.slug] };
+  const entry = { ...evidence[institution.slug], fee: fee(costs.tuition), terms: costs.tuition.terms };
+  return { institution, programme, record, entry, room: costs.housing };
 }
 
 // The CS comparison requires a recurring fee and reviewed English and timing evidence.
@@ -108,10 +103,9 @@ export function polishCourse(institution) {
 }
 
 export function reviewPolishFee(institution, programme) {
-  const row = pilot.locations.find(item => item.institutionId === institution.institutionId
-    && item.programmeId === programme.id);
-  if (!row) return null;
-  const reference = evidence[row.institutionId].fee;
+  const reference = seed.find(item => item.institution_id === institution.institutionId
+    && item.programme_id === programme.id)?.tuition;
+  if (!reference) return null;
   const fact = programme.facts.tuition;
   const price = fact?.historical?.value ?? fact?.value;
   if (!price || price.feeYear !== reference.feeYear) return 'different_or_missing_season';
@@ -123,12 +117,11 @@ export function reviewPolishFee(institution, programme) {
 export function polishProfile(institution, housingHref) {
   const course = reviewedCourse(institution);
   if (!course) return [];
-  const { programme, entry, record } = course;
+  const { programme, entry, record, room } = course;
   if (entry.question) {
-    const room = pilot.housing.find(rate => rate.institutionId === institution.slug && rate.cityId === record.cityId);
     const rent = room && winterRent(room);
     const example = room && examples[room.id];
-    const paragraphs = [entry.explain(entry.fee.amount)];
+    const paragraphs = [entry.explain(entry.fee.amount, entry.terms)];
     const links = entry.actions.flatMap((label, index) => record.sources[index] ? [link(label, record.sources[index])] : []);
     if (rent && example?.[0] === institution.slug && rent.total === rent.ceiling) {
       const hall = room.residences[0];
@@ -138,11 +131,9 @@ export function polishProfile(institution, housingHref) {
     }
     return [{ heading: entry.question, paragraphs, links }];
   }
-  if (entry.laterSemesterPLN) {
+  if (entry.terms.laterSemesterPLN) {
     const first = entry.fee.amount.toLocaleString('en-US') + ' EUR';
-    const later = pln(entry.laterSemesterPLN);
-    const room = pilot.housing.find(rate => rate.id === 'put-ds2-twin-2026'
-      && rate.institutionId === institution.slug && rate.cityId === record.cityId);
+    const later = pln(entry.terms.laterSemesterPLN);
     const rent = room && winterRent(room);
     return [{
       heading: 'What does the first year of Artificial Intelligence cost?',
@@ -162,31 +153,6 @@ export function polishProfile(institution, housingHref) {
   }];
 }
 
-export function winterRent(rate) {
-  if (rate.season !== '2026/27' || rate.unit !== 'bed_month' || rate.currency !== 'PLN'
-    || rate.studentCategory !== 'own_student' || rate.occupants !== 2 || !rate.sources?.length) return null;
-  const months = ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02'];
-  const monthly = months.map(month => {
-    if (!rate.rates) {
-      const lastDay = new Date(Date.parse(month + '-01T00:00:00Z'));
-      lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0);
-      if (rate.effectiveFrom && rate.effectiveFrom > month + '-01') return null;
-      if (rate.effectiveThrough && rate.effectiveThrough < lastDay.toISOString().slice(0, 10)) return null;
-      return rate;
-    }
-    const matches = rate.rates.filter(r => r.from <= month && month <= r.through);
-    return matches.length === 1 ? matches[0] : null;
-  });
-  if (monthly.some(row => !Number.isFinite(row?.amount) || row.amount <= 0
-    || (row.maxAmount !== undefined && (!Number.isFinite(row.maxAmount) || row.maxAmount < row.amount)))) return null;
-  const labels = monthly.map(row => row.maxAmount > row.amount
-    ? row.amount.toLocaleString('en-US') + '–' + pln(row.maxAmount) : pln(row.amount));
-  const factors = [...new Set(labels)].map(label => labels.filter(a => a === label).length + ' × ' + label);
-  const total = monthly.reduce((sum, row) => sum + row.amount, 0);
-  const ceiling = monthly.reduce((sum, row) => sum + (row.maxAmount ?? row.amount), 0);
-  return { calculation: factors.join(' + '), total, ceiling };
-}
-
 export function polishIntro(institution) {
   return institution.programmes.length === 1 ? reviewedCourse(institution)?.entry.intro : undefined;
 }
@@ -204,11 +170,11 @@ const examples = {
     'kue-merkury-twin-2026': ['oc90-044', 'Kraków · Merkury', 'February rent may rise by up to 10%. Set aside another 700 PLN for a refundable deposit. Give at least 30 days’ notice before moving out.'],
 };
 function housingExamples(courses) {
-  const rows = pilot.housing.flatMap(rate => {
+  const rows = courses.flatMap(course => {
+    const rate = course.room;
     const example = examples[rate.id];
-    const course = courses.find(c => c.institution.slug === rate.institutionId);
     const rent = winterRent(rate);
-    if (!course || !rent || !example || example[0] !== rate.institutionId || course.record.cityId !== rate.cityId) return [];
+    if (!rent || !example || example[0] !== rate.institutionId || course.record.cityId !== rate.cityId) return [];
     return [{ total: rent.total, quotes: { 3: { currency: rate.currency, amount: rent.total, max: rent.ceiling } },
       cells: [example[1], link(course.entry.title, '/universities/' + course.institution.slug),
       link(rent.calculation, rate.sources[0]), rent.total === rent.ceiling
@@ -243,11 +209,13 @@ export function polishPlanning(institutions) {
   });
   sections.push(...housingExamples(reviewed));
   const pwr = locations.find(({ institution }) => institution.slug === 'oc90-035');
-  const rate = pilot.housing.find(row => row.id === 'pwr-t4-t6-twin-2026');
+  const rate = pwr?.room;
+  const pwrTuition = pwr?.entry.fee.amount;
   if (pwr && rate && rate.institutionId === pwr.institution.slug && rate.cityId === pwr.record.cityId
     && rate.season === '2026/27' && rate.unit === 'bed_month' && rate.currency === 'PLN'
     && rate.studentCategory === 'own_student' && rate.occupants === 2 && rate.amount > 0) {
-    const rent = rate.amount * 5;
+    const rent = winterRent(rate)?.total;
+    if (rent == null) throw Error('missing_wroclaw_rent');
     sections.push({
       id: 'wroclaw-budget',
       semester: { tuition: pwrTuition, monthlyRent: rate.amount, months: 5 },

@@ -1,4 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
+import { dueForReview, loadStudyCosts, seed } from './lib/study-costs.mjs';
+import { winterRent } from '../src/lib/studyHousing.js';
 import { loadPublicCatalog } from '../src/lib/admissions/catalog.js';
 import { describePublicFact, normalizeIntakeText } from '../src/lib/admissions/factPresentation.js';
 import { loadUniversityCatalog } from '../src/lib/catalogRepository.js';
@@ -244,7 +246,7 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
 }
 
 /** Convert an adapted public catalog into the grounded SEO feed. */
-export function projectSeoInstitutions(adapted) {
+export function projectSeoInstitutions(adapted, references = seed) {
   if (!isObject(adapted) || !Array.isArray(adapted.institutions)) return [];
   const output = [];
 
@@ -259,9 +261,13 @@ export function projectSeoInstitutions(adapted) {
       .sort((a, b) => a.name.localeCompare(b.name) || a.degree.localeCompare(b.degree));
     if (programmes.length === 0) continue;
 
+    const studyCost = references.find(ref => ref.institution_id === institution.institutionId
+      && (!ref.university_id || ref.university_id === institution.id)
+      && programmes.some(p => p.id === ref.programme_id && p.name === ref.location.name));
     output.push({
       id: institution.id,
       slug: institution.institutionId,
+      ...(studyCost ? { studyCost } : {}),
       name: safeText(institution.name),
       country: canonicalCountry(safeText(institution.country)),
       city: safeText(institution.city),
@@ -316,8 +322,16 @@ export async function loadSeoInstitutions(env = process.env) {
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    const adapted = await loadPublicCatalog(client, { signal: controller.signal, table });
-    return projectSeoInstitutions(adapted);
+    const [adapted, references] = await Promise.all([
+      loadPublicCatalog(client, { signal: controller.signal, table }),
+      loadStudyCosts(client, controller.signal),
+    ]);
+    const projected = projectSeoInstitutions(adapted, references);
+    if (projected.filter(row => row.studyCost).length !== references.length
+      || references.some(ref => !winterRent(ref.housing))) throw Error('study_cost_reference_mismatch');
+    const due = dueForReview(references);
+    if (due.length) console.warn('Study costs due for source review:', due.join(', '));
+    return projected;
   } catch {
     throw new Error('catalog_load_failed');
   } finally {

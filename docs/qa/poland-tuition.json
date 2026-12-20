@@ -1,0 +1,109 @@
+[
+  {
+    "programmeId": "oc90-037-data-engineering-bachelor-review",
+    "amount": 10000,
+    "currency": "PLN",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Non-EU Data Engineering rate",
+    "href": "https://pg.edu.pl/en/admission/bachelor-studies-international-students/tuition-fee",
+    "terms": {
+      "undatedAlternativePLN": 9000
+    }
+  },
+  {
+    "programmeId": "oc90-031-business-and-management-bachelor-review",
+    "amount": 4000,
+    "currency": "EUR",
+    "period": "year",
+    "feeYear": "2026/27",
+    "category": "Single annual payment for Business and Management",
+    "href": "https://wz.uw.edu.pl/wp-content/uploads/2026/04/Payment-declaration_2026_2027.pdf",
+    "terms": {
+      "twoInstalmentsEUR": 2200,
+      "fourInstalmentsEUR": 1200
+    }
+  },
+  {
+    "programmeId": "oc90-034-mathematics-and-computer-science-advanced-track-bachelor-review",
+    "amount": 3000,
+    "currency": "PLN",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Foreign applicants on the fee-paying route. Exemptions may apply.",
+    "href": "https://matinf.uj.edu.pl/en-GB/kandydaci/mcs-advanced-track",
+    "terms": {}
+  },
+  {
+    "programmeId": "oc90-045-business-informatics-bachelor-review",
+    "amount": 3410,
+    "currency": "PLN",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Polish-equivalent category for full-time English bachelor studies",
+    "href": "https://rekrutacja.uew.pl/wp-content/uploads/sites/2/2026/05/Oplaty-za-studia_2026_2027_PL.pdf",
+    "terms": {}
+  },
+  {
+    "programmeId": "oc90-044-computer-science-bachelor-review",
+    "amount": 6200,
+    "currency": "PLN",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Full-time Bachelor tariff",
+    "href": "https://study.uek.krakow.pl/recruitment/fees_ba_programme/",
+    "terms": {}
+  },
+  {
+    "programmeId": "oc90-036-artificial-intelligence-bachelor-review",
+    "amount": 2460,
+    "currency": "EUR",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Non-exempt international applicants, first semester only",
+    "href": "https://put.poznan.pl/en/admission-for-international/first-cycle/fees",
+    "terms": {
+      "laterSemesterPLN": 8800
+    }
+  },
+  {
+    "programmeId": "oc90-035-applied-computer-science-bachelor-review",
+    "amount": 8900,
+    "currency": "PLN",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Fee-paying international students outside the EU",
+    "href": "https://rekrutacja.pwr.edu.pl/en/for-foreigners/fee-paying-basis-of-studies-and-scholarship-holders/admission/bachelor-studies/",
+    "terms": {}
+  },
+  {
+    "programmeId": "oc90-032-computer-science-bachelor-review",
+    "amount": 5520,
+    "currency": "EUR",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Non-EU fee category",
+    "href": "https://new.students.pw.edu.pl/Studies-Offer/B.Sc.-offer",
+    "terms": {}
+  },
+  {
+    "programmeId": "oc90-033-computer-science-bachelor-review",
+    "amount": 3000,
+    "currency": "EUR",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Fee-paying international students",
+    "href": "https://www.international.agh.edu.pl/en/studies/education-offer-bachelor-studies",
+    "terms": {}
+  },
+  {
+    "programmeId": "oc90-038-computer-science-bachelor-review",
+    "amount": 9000,
+    "currency": "PLN",
+    "period": "semester",
+    "feeYear": "2026/27",
+    "category": "Non-Polish citizens not covered by Article 324(2)",
+    "href": "https://apply.p.lodz.pl/en/enrollment/enroll/fees-and-scholarships",
+    "terms": {}
+  }
+]

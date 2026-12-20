@@ -12,6 +12,8 @@ Most university-search sites are directories: browse, filter, hope. UniMatch inv
 
 The Poland guide includes an editable semester example for Wrocław. Tuition and housing are historical references. Only a separately entered annual tuition limit in USD is sent to the Polish bachelor’s search. Without JavaScript the original calculation remains visible.
 
+Network builds also read published Polish examples from Supabase. See [study costs](docs/study-costs.md) for schema setup, access checks, fixture tests and reviewed updates. Run `node scripts/check-study-costs.mjs` offline.
+
 Students can select a display currency in search, the admissions survey, priced university profiles and cost guides. The browser stores the selection locally. Conversion uses the dated ECB snapshot in `src/lib/tuitionExchangeRates.json`. The survey input currency, calculator inputs and USD search limit stay unchanged. Run `node scripts/check-first-year-costs.mjs` to check conversions and budget links.
 
 Public site: [getunimatch.app](https://getunimatch.app/).

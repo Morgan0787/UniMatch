@@ -26,6 +26,7 @@ jobs:
       - run: npm run check:matching
       - run: npm run check:admissions
       - run: node scripts/check-catalog.mjs
+      - run: node scripts/check-study-costs.mjs
       - run: npm run build
         env:
           SEO_FETCH_PUBLIC_CATALOG: '0'

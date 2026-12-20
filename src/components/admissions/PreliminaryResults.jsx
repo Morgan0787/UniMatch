@@ -6,6 +6,7 @@ import { RefineAnswers } from './SurveyFields';
 import ComparisonModal from '@/components/comparison/ComparisonModal';
 import { comparisonUniversity } from '@/lib/comparisonPresentation';
 import InstitutionMedia, { InstitutionLinks } from './InstitutionMedia';
+import HousingReference from './HousingReference';
 import { describePublicFact } from '@/lib/admissions/factPresentation.js';
 import PublishedProgrammeFacts from './PublishedProgrammeFacts';
 import TuitionValue from './TuitionValue';
@@ -58,6 +59,7 @@ function CandidateCard({ row, c, language, favorites, compared, onCompare, compa
       <div><dt>{ui.tuition}</dt><dd>{tuitionFact ? <TuitionValue fact={tuitionFact} language={language} /> : c.unknownShort}</dd></div>
       <div><dt>{c.intake}</dt><dd>{option.intakeText || c.unknownShort}</dd></div>
     </dl>
+    {option.country === 'Poland' && <HousingReference institutionId={option.institutionId} programmeId={option.id} language={language} />}
     <div className="admission-card-actions">
       <InstitutionLinks option={option} c={c} />
       <button type="button" className="admission-button admission-secondary" aria-pressed={compared} aria-disabled={compareDisabled && !compared} aria-describedby={compareDisabled ? 'admission-compare-status' : undefined} onClick={() => onCompare(option)}>{compared ? ({en:'Remove from comparison',ru:'Убрать из сравнения',uz:'Taqqoslashdan olib tashlash'}[language]) : compareDisabled ? ui.limit : ({en:'Compare',ru:'Сравнить',uz:'Taqqoslash'}[language])}</button>

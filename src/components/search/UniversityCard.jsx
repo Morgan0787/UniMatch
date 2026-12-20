@@ -14,6 +14,7 @@ import UniversityCover from '@/components/ui/UniversityCover';
 import { useLanguage } from '@/lib/i18n';
 import { calculateChance } from '@/lib/matching';
 import SearchProgrammePreview from './SearchProgrammePreview';
+import HousingReference from '@/components/admissions/HousingReference';
 import { legacyTuitionPresentation } from '@/lib/legacyTuitionPresentation';
 import { comparisonProgrammes } from '@/lib/comparisonPresentation';
 import UniversityPhoto from './UniversityPhoto';
@@ -93,7 +94,10 @@ export default function UniversityCard({ university, programme = comparisonProgr
                     {/* Quick stats */}
                     <div className="catalog-card-facts flex-1 flex flex-col space-y-1.5">
                         {hasAdmissionCatalog ? (
-                            programme ? <SearchProgrammePreview programme={programme} budgetReason={budgetReason} language={language} />
+                            programme ? <>
+                                <SearchProgrammePreview programme={programme} budgetReason={budgetReason} language={language} />
+                                {university.country === 'Poland' && <HousingReference institutionId={university.admissionCatalog.identity?.institutionId} programmeId={programme.id} language={language} />}
+                            </>
                                 : budgetReason && <p className="catalog-budget-reason text-sm">{budgetReason}</p>
                         ) : <>
                         <div className="grid grid-cols-2 gap-2">

@@ -14,6 +14,8 @@
 
 ## Schema gotchas
 
+- Keep `study_cost_references` separate from `admission_requirements.unimatch_catalog_v1`. Bind both institution and programme. A room price cannot confirm teaching location or availability. Replace reviewed records by revision, keeping the predecessor unpublished. Never reuse a fee for a different applicant category, billing period or season.
+
 - The column is quoted camelCase `topikLevel`, text values such as `TOPIK 4`; it is not `topik_level`.
 - `user_feedback` sorts by `created_date`, not `created_at`.
 - `tuition_currency_note` is not a real column and must not be imported.

@@ -50,13 +50,13 @@ function withSeo(html, path, page) {
     .replace('<html lang="en">', `<html lang="${getSeo(path, 'en', page).language}">`);
 }
 
-function withContent(html, page, { standalone = false, interactive = false, previewRows = [] } = {}) {
+function withContent(html, page, { standalone = false, interactive = false, previewRows = [], publicPaths = [] } = {}) {
   const root = '<div id="root"></div>';
   if (!html.includes(root)) throw new Error('Missing app root in SEO template');
   const content = renderToStaticMarkup(
     standalone
-      ? createElement(DiscoveryContent, { page, standalone: true })
-      : createElement(PublicEntryContent, { page, previewRows }),
+      ? createElement(DiscoveryContent, { page, standalone: true, publicPaths })
+      : createElement(PublicEntryContent, { page, previewRows, publicPaths }),
   );
   // Keep the initial document navigable while a public app route is starting.
   const markup = standalone ? `<div id="root">${content}</div>`
@@ -191,7 +191,7 @@ export default function seoPlugin() {
       });
 
       const homeHtml = preloadChunk(html, 'Home');
-      entry.source = withContent(homeHtml, buildAppFallback('/', discovery.catalogLinks));
+      entry.source = withContent(homeHtml, buildAppFallback('/', discovery.catalogLinks), { publicPaths });
       for (const path of basePaths.filter(path => path !== '/')) {
         const language = catalogLanguage(path);
         const isSearch = Boolean(language || path === '/Search');
@@ -204,7 +204,7 @@ export default function seoPlugin() {
         const page = localeGuides.length
           ? { ...basePage, actions: [...(basePage.actions || []), ...localeGuides] }
           : basePage;
-        output = withContent(output, page, { previewRows: isSearch ? previewRows : [] });
+        output = withContent(output, page, { previewRows: isSearch ? previewRows : [], publicPaths });
         if (catalogPreview && isSearch) {
           // Avoid flashing unrelated static cards before React applies URL filters.
           output = output.replace('</head>', `<script>if(new URLSearchParams(location.search).has('filters'))document.documentElement.classList.add('catalog-filtered')</script>
@@ -217,7 +217,7 @@ export default function seoPlugin() {
       }
       for (const page of discovery.pages) {
         const interactive = Boolean(page.universityId);
-        const output = withContent(withSeo(html, page.path, page), page, { standalone: true, interactive });
+        const output = withContent(withSeo(html, page.path, page), page, { standalone: true, interactive, publicPaths });
         const isCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
         const scripts = isCalculator || page.sections.some(section => section.semester) ? calculatorScript : '';
         emit(`${page.path.slice(1)}.html`, interactive ? output : output.replace('</body>', `${telemetryScript}\n${scripts}\n  </body>`));
@@ -226,7 +226,7 @@ export default function seoPlugin() {
       emit('404.html', withContent(withSeo(html, '/not-found'), {
         heading: 'Page not found', intro: 'This page may have moved or is no longer available.',
         sections: [], actions: [{ href: '/Search', label: 'Explore universities' }],
-      }, { standalone: true }));
+      }, { standalone: true, publicPaths }));
       emit('sitemap.xml', sitemap(publicPaths));
     },
   };

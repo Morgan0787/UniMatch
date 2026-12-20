@@ -36,7 +36,10 @@ In a second terminal:
 ```powershell
 $env:SEO_CHECK_ORIGIN = 'http://127.0.0.1:4173'
 npm run check:seo -- --protected
+npm run check:navigation
 ```
+
+The navigation check reads the generated HTML in `dist`. It follows internal anchors from the homepage and all three catalog routes, checks direct links to published directories, Poland and the calculator, and reports unreachable sitemap pages and broken discovery links or fragments. The maximum click count describes the static HTML. Verify the mounted header, mobile menus, keyboard focus and catalog history separately in a browser.
 
 Without `SEO_FETCH_PUBLIC_CATALOG=1`, a local build emits the base app pages and independently sourced guides. Vercel Preview and Production builds read the anonymous feed by default. The build fails if its configuration is missing, its read fails or its response is incomplete. A Preview build can opt out with `SEO_FETCH_PUBLIC_CATALOG=0`. The admissions feed reads ordered pages of 200 published rows. Missing or changing exact counts, incomplete pages, duplicate IDs and request errors fail the load. Concurrent changes with the same count still require a stable database snapshot for strict consistency. The loader accepts a publishable or legacy `anon` key. The deployed JavaScript continues to use the application's existing public Supabase configuration.
 

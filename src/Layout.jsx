@@ -19,21 +19,24 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLanguage } from '@/lib/i18n';
 import { catalogPath } from '@/lib/discoveryContent';
+import { siteNavigation } from '@/lib/siteNavigation';
 import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
+import { ExploreNavigation } from '@/components/ExploreNavigation';
 import '@/styles/product-theme.css';
 import '@/styles/ambient-light.css';
 import '@/styles/discovery-polish.css';
+import '@/styles/navigation.css';
 import { toast } from 'sonner';
 
 function LayoutContent({ children, currentPageName }) {
     const { t, language } = useLanguage();
     const navigationCopy = {en: ['Main navigation', 'Close menu', 'Open menu'], ru: ['Основная навигация', 'Закрыть меню', 'Открыть меню'], uz: ['Asosiy navigatsiya', 'Menyuni yopish', 'Menyuni ochish']}[language];
     const { user, logout, navigateToLogin } = useAuth();
-    const guestCta = {en:'Find my university',ru:'Подобрать университет',uz:'Universitet tanlash'}[language];
+    const { search, match: guestCta } = siteNavigation(language);
     
     const navItems = [
         { name: t('nav.home'), path: 'Home', href: '/', icon: Home },
-        { name: t('nav.findUniversities'), path: 'Search', href: catalogPath(language), icon: Search },
+        { name: search, path: 'Search', href: catalogPath(language), icon: Search },
         { name: t('nav.recommendations'), path: 'Recommendations', href: '/Recommendations', icon: Sparkles },
         { name: t('nav.myProfile'), path: 'Profile', href: '/Profile', icon: User },
     ];
@@ -97,7 +100,7 @@ function LayoutContent({ children, currentPageName }) {
             }`}>
                 <div className="product-nav-inner mx-auto px-4 sm:px-6">
                     <div className="flex items-center justify-between h-16 gap-2">
-                        <Link to="/" className="product-nav-brand flex items-center gap-2 min-h-11">
+                        <Link to="/" aria-label={`UniMatch · ${t('nav.home')}`} className="product-nav-brand flex items-center gap-2 min-h-11">
                             <div className="w-9 h-9 bg-[#292823] rounded-xl shadow-sm flex items-center justify-center shrink-0">
                                 <GraduationCap className="w-5 h-5 text-white" />
                             </div>
@@ -105,7 +108,8 @@ function LayoutContent({ children, currentPageName }) {
                         </Link>
 
                         <div className="product-nav-links hidden lg:flex items-center gap-1">
-                            {navItems.map(item => (
+                            <ExploreNavigation language={language} variant="dropdown" />
+                            {navItems.filter(item => item.path !== 'Home').map(item => (
                                 <Link
                                     key={item.name}
                                     to={item.href}
@@ -221,6 +225,7 @@ function LayoutContent({ children, currentPageName }) {
                                 </Link>
                             ))}
                             
+                            <ExploreNavigation language={language} variant="mobile" onNavigate={() => setMobileMenuOpen(false)} />
                             <div className="product-mobile-menu-account">
                                 <div className="product-mobile-menu-language">
                                     <LanguageSwitcher inline />
@@ -279,11 +284,9 @@ function LayoutContent({ children, currentPageName }) {
                                 <div className="product-footer-links">
                                     <Link to={catalogPath(language)} className="product-footer-link">
                                         <Compass size={15} aria-hidden="true" />
-                                        <span>{t('footer.findUniversities')}</span>
+                                        <span>{search}</span>
                                     </Link>
-                                    <a href="/universities" className="product-footer-link">
-                                        <span>{t('footer.allUniversities')}</span>
-                                    </a>
+                                    <ExploreNavigation language={language} variant="footer" />
                                     <Link to={createPageUrl('AdmissionsSurvey')} className="product-footer-link">
                                         <Sparkles size={15} aria-hidden="true" />
                                         <span>{guestCta}</span>

@@ -32,3 +32,4 @@ jobs:
         env:
           SEO_FETCH_PUBLIC_CATALOG: '0'
       - run: npm run check:seo
+      - run: npm run check:navigation

@@ -1,4 +1,5 @@
 import { FirstYearCalculator } from './FirstYearCalculator.js';
+import { siteNavigation } from './siteNavigation.js';
 import { createElement as h } from 'react';
 import { CurrencyPicker, useDisplayCurrency } from '../components/CurrencyPicker.js';
 import { equivalent } from './displayQuote.js';
@@ -135,8 +136,16 @@ function linkList(links, cards = false) {
       !cards && detail ? h('span', null, ` — ${detail}`) : null)));
 }
 
-/** @param {{page: DiscoveryPage, children?: import('react').ReactNode, standalone?: boolean}} props */
-export function DiscoveryContent({ page, children = null, standalone = true }) {
+function sectionNav(navigation, currentPath) {
+  if (!navigation.links.length) return null;
+  return h('nav', { className: 'section-nav', 'aria-label': navigation.explore },
+    navigation.links.map(({ href, label }) => h('a', {
+      key: href, href, 'aria-current': currentPath === href ? 'page' : undefined,
+    }, label)));
+}
+
+/** @param {{page: DiscoveryPage, children?: import('react').ReactNode, standalone?: boolean, publicPaths?: string[]}} props */
+export function DiscoveryContent({ page, children = null, standalone = true, publicPaths = [] }) {
   const showCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
   const showCurrency = showCalculator || page.sections.some(s => s.semester || s.table?.rows.some(row => row.quotes));
   const directory = page.path === '/universities';
@@ -145,12 +154,13 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
   const breadcrumbs = guide ? page.breadcrumbs?.filter(({ href }) => href !== '/') : page.breadcrumbs;
   const canvas = standalone ? 'discovery-canvas' : 'discovery-canvas discovery-embedded';
   const actions = !directory && page.actions?.length ? linkList(page.actions) : null;
-  const copy = catalogCopy[page.language] || catalogCopy.en;
+  const navigation = siteNavigation(page.language, publicPaths);
   return h('main', { className: guide ? `${canvas} discovery-guides` : canvas },
     h('div', { className: 'discovery-card' },
       standalone && h('header', { className: 'discovery-header' },
         h('a', { href: '/', className: 'discovery-brand' }, 'UniMatch'),
-        h('a', { href: page.catalogHref ?? catalogPath(page.language), className: 'discovery-link text-sm font-medium' }, copy.searchHeroTitle)),
+        h('a', { href: page.catalogHref ?? catalogPath(page.language), className: 'discovery-link text-sm font-medium' }, navigation.search)),
+      standalone && sectionNav(navigation, page.path),
       breadcrumbs?.length ? h('nav', { 'aria-label': 'Breadcrumb', className: 'discovery-breadcrumb mb-5 text-sm' },
         h('ol', { className: 'flex flex-wrap gap-x-2 gap-y-1' }, breadcrumbs.map(({ href, label }, i) =>
           h('li', { key: `${href}-${i}`, className: 'inline-flex items-center' }, h('a', { href, className: 'inline-flex items-center min-h-[36px] py-1' }, label))))) : null,
@@ -280,9 +290,10 @@ function EntryPreviewPhoto(photo, language) {
 }
 
 /** Pre-mount HTML shell for /, /Search, /ru/Search, /uz/Search and /AdmissionsSurvey matching the live Warm Pearl Glass UI.
- * @param {{page: DiscoveryPage, previewRows?: {name: string, country?: string, city?: string, href: string, photo?: ReturnType<typeof import('./admissions/presentation.js').getUniversityPhoto>}[]}} props */
-export function PublicEntryContent({ page, previewRows = [] }) {
+ * @param {{page: DiscoveryPage, publicPaths?: string[], previewRows?: {name: string, country?: string, city?: string, href: string, photo?: ReturnType<typeof import('./admissions/presentation.js').getUniversityPhoto>}[]}} props */
+export function PublicEntryContent({ page, previewRows = [], publicPaths = [] }) {
   const language = page.language || 'en';
+  const navigation = siteNavigation(language, publicPaths);
   const c = catalogCopy[language] || catalogCopy.en;
   const discoveryLinks = collectPublicEntryLinks(page);
   const hasDestinations = discoveryLinks.some(link => link.href === '/countries');
@@ -307,7 +318,7 @@ export function PublicEntryContent({ page, previewRows = [] }) {
             h('p', { className: 'entry-home-side-copy' }, 'Compare verified bachelor’s programmes, tuition scope and entry requirements across Europe, the UK, the US and Asia.'),
             h('nav', { 'aria-label': 'Explore' },
               h('ul', { className: 'entry-home-pills' },
-                discoveryLinks.filter(link => link.href !== '/AdmissionsSurvey').slice(0, 6).map(link =>
+                [{ href: catalogPath(language), label: navigation.search }, ...navigation.links].map(link =>
                   h('li', { key: link.href },
                     h('a', { href: link.href, className: 'entry-pill-link' }, link.label)
                   )
@@ -325,6 +336,7 @@ export function PublicEntryContent({ page, previewRows = [] }) {
     return h('div', { className: 'entry-shell entry-shell--app' },
       h(EntryNav, { active: '/AdmissionsSurvey', language: 'en', showDestinations: hasDestinations }),
       h('main', { className: 'entry-app-main' },
+        sectionNav(navigation, page.path),
         h('div', { className: 'entry-topline' },
           h('span', null, 'Bachelor’s studies after school')),
         h('div', { className: 'entry-survey-frame' },
@@ -357,7 +369,8 @@ export function PublicEntryContent({ page, previewRows = [] }) {
     h('main', { className: 'entry-app-main entry-app-main--search' },
       h('div', { className: 'entry-search-header' },
         h('h1', { className: 'entry-app-h1' }, c.searchHeroTitle),
-        h('p', { className: 'entry-app-intro' }, c.searchHeroIntro)),
+        h('p', { className: 'entry-app-intro' }, c.searchHeroIntro),
+        sectionNav(navigation, page.path)),
       h('div', { className: 'entry-search-bar' },
         h('p', { className: 'entry-search-placeholder' }, page.intro)),
       previewRows.length > 0 && h('section', { 'aria-label': page.heading, className: 'entry-preview-grid' },

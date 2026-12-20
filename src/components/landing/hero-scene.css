@@ -195,3 +195,8 @@
 @media (max-height: 650px) and (min-width: 761px) {
   .unimatch-landing .pearl-story .scene-instructions { top: 70px; }
 }
+/* The shortcuts occupy a second header row until the desktop layout fits. */
+@media (max-width: 1199px) {
+  .unimatch-landing .pearl-story .scene-instructions,
+  .unimatch-landing .hero-loading-screen { top: 126px; }
+}

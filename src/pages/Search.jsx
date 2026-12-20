@@ -1,5 +1,6 @@
 import { trackProductEvent } from '@/lib/productEvents';
 import { CurrencyPicker, useDisplayCurrency } from '@/components/CurrencyPicker';
+import { ExploreNavigation } from '@/components/ExploreNavigation';
 import { createPortal } from 'react-dom';
 import React, { useState, useEffect, useMemo, useCallback, useDeferredValue } from 'react';
 import { apiClient } from '@/lib/apiClient';
@@ -212,7 +213,10 @@ export default function Search() {
             <header className="max-w-7xl mx-auto px-4 sm:px-6 catalog-heading">
                 <h1>{editorial.title}</h1>
                 <p>{editorial.intro}</p>
-                <CurrencyPicker language={language} />
+                <div className="catalog-tools">
+                    <CurrencyPicker language={language} />
+                    <ExploreNavigation language={language} variant="shortcuts" />
+                </div>
             </header>
             {showFirstVisitHint && (
                 <div className="search-profile-hint max-w-7xl mx-auto px-4 sm:px-6 mb-3">

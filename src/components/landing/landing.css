@@ -259,6 +259,35 @@
   border-radius: 50%;
   background: none;
 }
+.unimatch-landing .landing-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 28px);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.unimatch-landing .landing-shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.unimatch-landing .landing-shortcuts a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 1380px) {
+  .unimatch-landing .landing-shortcuts .landing-to-study { display: none; }
+}
+@media (max-width: 1199px) {
+  .unimatch-landing .site-header:has(.landing-shortcuts) { flex-wrap: wrap; row-gap: 0; }
+  .unimatch-landing .landing-shortcuts { order: 3; width: 100%; justify-content: center; font-size: 13px; gap: 16px; }
+}
+@media (max-width: 540px) {
+  .unimatch-landing .landing-shortcuts { justify-content: space-between; gap: 6px; font-size: 12px; }
+  .unimatch-landing .landing-shortcuts .landing-to-countries { display: none; }
+}
 .unimatch-landing .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -1327,8 +1356,8 @@
 }
 .unimatch-landing .menu-content {
   display: grid;
-  grid-template-columns: 1.7fr 1fr 1fr;
-  gap: 9%;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 5%;
   padding-block: clamp(80px, 16vh, 200px) 90px;
 }
 .unimatch-landing .menu-intro h2 {
@@ -1359,9 +1388,10 @@
 .unimatch-landing .menu-navigation > button,
 .unimatch-landing .menu-explore > a {
   display: block;
-  color: #717778;
+  color: #52595b;
   font-family: Orlean, Inter, sans-serif;
-  font-size: clamp(23px, 2.4vw, 36px);
+  font-size: clamp(20px, 1.9vw, 32px);
+  overflow-wrap: anywhere;
   line-height: 1.13;
   letter-spacing: -0.035em;
   margin-bottom: 15px;

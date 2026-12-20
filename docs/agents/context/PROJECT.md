@@ -6,6 +6,8 @@ The recovery candidate combines Release 18 (1ec35b3) with SEO/domain configurati
 
 ## Product
 
+[Site navigation](../../../src/lib/siteNavigation.js) uses the public paths emitted by the SEO build. Keep discovery links as ordinary anchors so static guides and directory pages load their own HTML. The React shell, landing page and static templates share the same labels and destinations. See [navigation checks](../../seo.md).
+
 Search identifies the campus of the displayed programme and applies its annual tuition limit in the main list. Recommendations keep filter and sort in the URL, restore the card on return, and update favorites after confirming the profile write. [Usage](../../../README.md#how-it-works).
 
 Recommendations Liquid Glass (8 November 2026): uses the accepted glass reference with responsive one-to-four-column cards, profile metric strip, budget/unknown filters, sorting and a mobile comparison dock. Reuses Search programme/photo presentation; ranking, daily selection and protected access remain unchanged. [Implementation and verification](../../qa/recommendations-glass-2026-11-08.md).

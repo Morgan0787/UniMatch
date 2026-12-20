@@ -8,8 +8,9 @@ import { usePageMotion } from "./usePageMotion";
 import { useDiscovery, DiscoveryDialogs } from "./Discovery";
 import { Action, Lines } from "./ui";
 import { useLanguage } from "@/lib/i18n";
-import { catalogPath, homeHero, localizedDiscoveryLinks } from "@/lib/discoveryContent";
-import discoveryLinks from 'virtual:seo-discovery-links';
+import { catalogPath, homeHero } from "@/lib/discoveryContent";
+import { siteNavigation } from '@/lib/siteNavigation';
+import { publicPaths } from 'virtual:seo-discovery-links';
 import "./landing.css";
 import "./story.css";
 import { uzEditorial } from './uz';
@@ -88,6 +89,7 @@ const editorial = {
 export default function App() {
     const { language, setLanguage } = useLanguage();
     const labels = getLandingLabels(language);
+    const navigation = siteNavigation(language, publicPaths);
     const [menu, setMenu] = useState(false), [videoAvailable, setVideoAvailable] = useState(false), [videoPaused, setVideoPaused] = useState(false);
     const root = useRef(null), hero = useRef(null), video = useRef(null);
     const d = useDiscovery(language), { c, l, saved, filtered, filter, setFilter, onlySaved, setOnlySaved, toggleSave, } = d, p = language === 'uz' ? uzEditorial : editorial[language === "ru" ? "ru" : "en"], ru = language === "ru";
@@ -442,7 +444,8 @@ export default function App() {
               <a href="#discover">{labels.universities}</a>
               <a href="#approach">{labels.approach}</a>
               <a href="#experience">{labels.experience}</a>
-              {localizedDiscoveryLinks(language, discoveryLinks).map(link => (
+              <a href={catalogPath(language)}>{navigation.search}</a>
+              {navigation.links.map(link => (
                 <a key={link.href} href={link.href}>{link.label}</a>
               ))}
             </nav>

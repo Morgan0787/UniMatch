@@ -17,6 +17,13 @@ function fee(amount, currency, url) {
 }
 
 const evidence = {
+  'oc90-044': {
+    title: 'Krakow University of Economics',
+    fee: fee(6200, 'PLN', 'https://study.uek.krakow.pl/recruitment/fees_ba_programme/'),
+    english: link('IELTS 5.5 (2026 admissions)', 'https://study.uek.krakow.pl/wp-content/uploads/2026/03/list-of-certificates_english-2026.pdf'),
+    timing: link('Check the full-time bachelor’s schedule for 2027.', 'https://study.uek.krakow.pl/recruitment/study_recruitment_schedules_ba_programme/'),
+    note: 'This full-time degree combines computing with business. The first semester is payable in full. Instalments are available for later semesters. The part-time fee is different.',
+  },
   'oc90-036': {
     title: 'Poznań University of Technology',
     fee: fee(2460, 'EUR', pilot.locations.find(row => row.institutionId === 'oc90-036').sources[1]),
@@ -105,7 +112,8 @@ export function polishProfile(institution) {
   return [{
     heading: programme.name + ' in English',
     paragraphs: [entry.note],
-    links: [link('Check the English-taught degree', record.sources[0]), entry.timing],
+    links: [link('Check the English-taught degree', record.sources[0]), entry.timing,
+      ...(institution.slug === 'oc90-044' ? [link('Check tuition and fees', entry.fee.href), entry.english] : [])],
   }];
 }
 
@@ -113,20 +121,25 @@ export function winterRent(rate) {
   if (rate.season !== '2026/27' || rate.unit !== 'bed_month' || rate.currency !== 'PLN'
     || rate.studentCategory !== 'own_student' || rate.occupants !== 2 || !rate.sources?.length) return null;
   const months = ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02'];
-  const amounts = months.map(month => {
+  const monthly = months.map(month => {
     if (!rate.rates) {
       const lastDay = new Date(Date.parse(month + '-01T00:00:00Z'));
       lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0);
       if (rate.effectiveFrom && rate.effectiveFrom > month + '-01') return null;
       if (rate.effectiveThrough && rate.effectiveThrough < lastDay.toISOString().slice(0, 10)) return null;
-      return rate.amount;
+      return rate;
     }
     const matches = rate.rates.filter(r => r.from <= month && month <= r.through);
-    return matches.length === 1 ? matches[0].amount : null;
+    return matches.length === 1 ? matches[0] : null;
   });
-  if (amounts.some(value => !Number.isFinite(value) || value <= 0)) return null;
-  const factors = [...new Set(amounts)].map(value => amounts.filter(a => a === value).length + ' × ' + pln(value));
-  return { calculation: factors.join(' + '), total: amounts.reduce((a, b) => a + b, 0) };
+  if (monthly.some(row => !Number.isFinite(row?.amount) || row.amount <= 0
+    || (row.maxAmount !== undefined && (!Number.isFinite(row.maxAmount) || row.maxAmount < row.amount)))) return null;
+  const labels = monthly.map(row => row.maxAmount > row.amount
+    ? row.amount.toLocaleString('en-US') + '–' + pln(row.maxAmount) : pln(row.amount));
+  const factors = [...new Set(labels)].map(label => labels.filter(a => a === label).length + ' × ' + label);
+  const total = monthly.reduce((sum, row) => sum + row.amount, 0);
+  const ceiling = monthly.reduce((sum, row) => sum + (row.maxAmount ?? row.amount), 0);
+  return { calculation: factors.join(' + '), total, ceiling };
 }
 
 function housingExamples(courses) {
@@ -136,6 +149,7 @@ function housingExamples(courses) {
     'tul-iii-ix-twin-2026': ['oc90-038', 'Łódź · Halls III–IX', 'The October advance counts towards the October rent.', 'October advance rules'],
     'pwr-t4-t6-twin-2026': ['oc90-035', 'Wrocław · T-4 or T-6', 'These halls use a fixed rate. Other halls may charge separately for utilities.'],
     'agh-ds9-twin-2026': ['oc90-033', 'Kraków · DS9 Comfort+', 'The rate increases in January. Check-in and room transfer fees are extra.'],
+    'kue-merkury-twin-2026': ['oc90-044', 'Kraków · Merkury', 'February rent may rise by up to 10%. Set aside another 700 PLN for a refundable deposit. Give at least 30 days’ notice before moving out.'],
   };
   const rows = pilot.housing.flatMap(rate => {
     const example = examples[rate.id];
@@ -143,7 +157,8 @@ function housingExamples(courses) {
     const rent = winterRent(rate);
     if (!course || !rent || !example || example[0] !== rate.institutionId || course.record.cityId !== rate.cityId) return [];
     return [{ cells: [example[1], course.entry.title,
-      link(rent.calculation, rate.sources[0]), pln(rent.total)], note: example[2],
+      link(rent.calculation, rate.sources[0]), rent.total === rent.ceiling
+        ? pln(rent.total) : rent.total.toLocaleString('en-US') + '–' + pln(rent.ceiling)], note: example[2],
       ...(example[3] && rate.sources[1] ? { profile: link(example[3], rate.sources[1]) } : {}) }];
   });
   if (rows.length < 2) return [];
@@ -213,7 +228,7 @@ export function polishAdmissions(selected) {
     heading: 'Planning for October 2027',
     paragraphs: ['Each price covers one semester in 2026/27 for a fee-paying international student. Your fee category can vary by university. Confirm exemptions, the 2027/28 rate and accepted English tests before budgeting.'],
     table: { layout: 'cards', columns: ['University', 'Degree taught in English', '2026/27 per semester', 'English test', 'Next step'], emphasis: 2, rows },
-    note: 'Admissions pages checked 19 December 2026. USD estimates use ECB rates from ' + rates.date + '. An expected publication date is not an application deadline.',
+    note: 'Admissions pages checked 19–20 December 2026. USD estimates use ECB rates from ' + rates.date + '. An expected publication date is not an application deadline.',
   }, {
     heading: 'Applying with a school certificate from Uzbekistan',
     paragraphs: ['For a standard Uzbek secondary school certificate, start by requesting an individual recognition statement from NAWA. If you hold an IB diploma or already have a recognition decision, check the exemptions first. Your school qualification determines this step, even if you live elsewhere.'],

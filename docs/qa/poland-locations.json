@@ -6,6 +6,22 @@
   "language": "English",
   "locations": [
     {
+      "institutionId": "oc90-044",
+      "programmeId": "oc90-044-computer-science-bachelor-review",
+      "name": "Computer Science",
+      "cityId": "pl-krakow",
+      "city": "Kraków",
+      "evidenceLevel": "institution",
+      "cityStatus": "candidate",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "KUE, очный бакалавриат на английском. Не смешивать с AGH и заочным тарифом. Расписание занятий 2027/28 не подтверждено.",
+      "sources": [
+        "https://study.uek.krakow.pl/forma-studiow/computer-science-i-stopien/",
+        "https://study.uek.krakow.pl/wp-content/uploads/2026/03/ZR-Cudzoziemcy_ENG.pdf"
+      ]
+    },
+    {
       "institutionId": "oc90-036",
       "programmeId": "oc90-036-artificial-intelligence-bachelor-review",
       "name": "Artificial Intelligence",
@@ -148,6 +164,23 @@
       "rates": [{"from": "2026-10", "through": "2026-12", "amount": 650}, {"from": "2027-01", "through": "2027-02", "amount": 690}],
       "note": "AGH Comfort+ DS9. Вторая ставка действует с января, февраль завершает расчётный пример. Разовые сборы за заселение и смену общежития отдельно.",
       "sources": ["https://www.miasteczko.agh.edu.pl/en/resident-zone/pricing.html"]
+    },
+    {
+      "id": "kue-merkury-twin-2026",
+      "institutionId": "oc90-044",
+      "cityId": "pl-krakow",
+      "residences": ["Merkury"],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "rates": [
+        { "from": "2026-10", "through": "2027-01", "amount": 680 },
+        { "from": "2027-02", "through": "2027-02", "amount": 680, "maxAmount": 748 }
+      ],
+      "note": "UEK, R.0211.46.2026, § 1 и § 2. С 1 февраля возможна индексация до 10%. Верхняя граница не является объявленным тарифом. Возвратный залог 700 PLN отдельно.",
+      "sources": ["https://merkury.uek.krakow.pl/wp-content/media/2026/07/oplaty26-27.pdf"]
     },
     {
       "id": "pwr-t4-t6-twin-2026",

@@ -1,4 +1,4 @@
-import { polishAdmissions } from './poland-admissions.mjs';
+import { polishAdmissions, polishCourse, polishPlanning, polishProfile } from './poland-admissions.mjs';
 import { SITE_URL } from '../src/lib/seo.js';
 import { catalogPath, homeHero, LANGUAGE_NAMES } from '../src/lib/discoveryContent.js';
 import { normalizeIntakeText } from '../src/lib/admissions/factPresentation.js';
@@ -344,7 +344,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     intakes.length ? `Published intake: ${intakes.join(', ')}.` : null,
     singleTuition
       ? `${singleTuition.status === 'current_verified' ? 'Published tuition' : 'Tuition reference'}: ${singleTuition.value}${singleTuition.notice ? ` (${singleTuition.notice})` : ''}.`
-      : tuitions.length > 1 ? 'Tuition differs by programme and is listed in the table below.' : null,
+      : tuitions.length > 1 ? 'Compare fees by programme below.' : null,
   ].filter(Boolean).join(' ');
   const factColumns = [
     ...(institution.programmes.some(item => item.intake?.text)
@@ -359,7 +359,9 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
       ? [{ header: 'Academic requirement', cell: item => item.academicRequirement?.value }] : []),
   ];
   const programmeTable = {
-    ...(hasUweCourse && { layout: 'cards' }),
+    layout: 'cards',
+    ...(factColumns.some(column => column.header === 'Tuition')
+      ? { emphasis: 2 + factColumns.findIndex(column => column.header === 'Tuition') } : {}),
     columns: ['Programme', 'Degree', ...factColumns.map(column => column.header)],
     rows: institution.programmes.map(item => {
       if (uweCourse(item)) {
@@ -424,7 +426,9 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   ]).values()];
 
   const sections = [
-    { heading: 'Programmes in the UniMatch catalog', table: programmeTable, ...(sharedNote ? { note: sharedNote } : {}) },
+    { heading: 'Programmes in the UniMatch catalog', table: programmeTable,
+      ...(hasTuitionReferences ? { paragraphs: ['Check the year and billing period on each fee. Earlier prices are for planning only.'] } : {}),
+      ...(sharedNote ? { note: sharedNote } : {}) },
     { heading: 'Official sources', links: cleanSources.map(source => ({
       href: source.url,
       label: source.title,
@@ -462,10 +466,10 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     tuitions.length ? {
       question: `How much does it cost to study at ${name}?`,
       answer: hasTuitionReferences
-        ? 'The table lists the available fees and references with their fee year, student category and any limitations. Verify the current fee on the official source.'
+        ? 'Check the fee year, student category and billing period on each programme card. Verify the price for your intake with the university.'
         : tuitions.length === 1
         ? `The catalog lists tuition of ${tuitions[0]}. Confirm the fee year, study period and student category on the official source.`
-        : `Tuition differs by programme; the table above lists the published value and fee year for every programme. Confirm the study period and student category on the official source.`,
+        : 'Compare tuition on the programme cards. Confirm the study period and student category with the university.',
     } : {
       question: `How much does it cost to study at ${name}?`,
       answer: `The catalog does not carry a published tuition value for this institution; verify fees on the official university source.`,
@@ -486,7 +490,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     }] : []),
   ];
 
-  sections.splice(1, 0, {
+  sections.splice(1, 0, ...polishProfile(institution), {
     heading: 'Common questions',
     paragraphs: faqEntries.map(({ question, answer }) => `${question} ${answer}`),
   });
@@ -618,57 +622,37 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
     const countryLink = { href: countryPath(key), label: `Study in ${country.name}` };
     const subjectLinks = [];
     if (key === 'poland') {
-      // Deliberately curated; classification alone can include AI or engineering tracks.
-      const examples = new Set(['oc90-032', 'oc90-035', 'oc90-038', 'oc90-033']);
-      const selectedProgrammes = rows.filter(item => examples.has(item.slug)).flatMap(institution => {
-        const programme = institution.programmes.find(p => p.field === 'computer_science' && p.degree === 'Bachelor'
-          && matchesCountry(p.country, 'Poland') && /computer science/i.test(p.name));
-        return programme ? [{ institution, programme }] : [];
-      });
+      const selectedProgrammes = rows.map(polishCourse).filter(Boolean);
       if (selectedProgrammes.length >= 2) {
         const path = '/study/computer-science-in-poland';
         const filters = { country: 'Poland', field: 'computer_science', degree: 'Bachelor' };
         const catalogHref = catalog.href + '?' + new URLSearchParams({ filters: JSON.stringify(filters) });
-        const lodzEnglishProgramme = selectedProgrammes.find(({ institution, programme }) =>
-          institution.slug === 'oc90-038' && programme.name === 'Computer Science (in English)' && !programme.teachingLanguage);
-        const lodzSource = {
-          href: 'https://apply.p.lodz.pl/en/kierunek/first-cycle-computer-science',
-          label: 'Lodz University of Technology — first-cycle Computer Science',
-          detail: 'Teaching language listed on the official programme page. Checked 7 December 2026.',
-        };
-        const links = selectedProgrammes.map(({ institution, programme }) => ({ ...institutionLink(institution), detail: programme.name }));
-        const programmeDifferences = selectedProgrammes.map(({ institution, programme }) => [
-          `${programme.name} — ${institution.name}`,
-          programme.campus ? `Campus: ${programme.campus}` : null,
-          programme.teachingLanguage ? `Verified teaching language: ${programme.teachingLanguage}`
-            : programme === lodzEnglishProgramme?.programme ? 'Teaching language: English (official programme listing)'
-            : 'Teaching language: not confirmed in this record',
-          programme.intake ? `Published intake: ${displayIntake(programme.intake)}` : 'Intake: not confirmed in this record',
-          programme.tuition
-            ? `${programme.tuition.status === 'current_verified' ? 'Current verified tuition' : 'Tuition reference'}: ${programme.tuition.value}${programme.tuition.notice ? ` — ${programme.tuition.notice}` : ''}`
-            : 'Tuition: not published in this record; confirm with the university',
-        ].filter(Boolean).join(' · '));
+        const comparisonLink = { href: path, label: 'Compare computer science degrees in Poland taught in English' };
+        for (const { institution } of selectedProgrammes) {
+          const hubs = studyHubsByInstitution.get(institution.id) || [];
+          studyHubsByInstitution.set(institution.id, [comparisonLink, ...hubs]);
+        }
         const programmeSources = selectedProgrammes.flatMap(({ institution, programme }) =>
           namedPublicSources(programme.sources, 'en').map(source => ({
             href: source.url,
             label: source.title,
             detail: `${institution.name} · ${programme.name} · Checked ${source.checkedAt}`,
           })));
-        if (lodzEnglishProgramme && !programmeSources.some(source => source.href === lodzSource.href)) {
-          programmeSources.unshift(lodzSource);
-        }
+        // Each degree links directly to its reviewed English programme listing.
         const broadComputerScience = study.find(hub => hub.path === '/study/computer-science');
-        study.push(page(path, 'Study computer science in Poland',
-          'Compare selected bachelor’s programmes in computer science at Polish universities. Start with the programme name and campus, then follow the sources on each university profile.',
+        study.push(page(path, 'Study computer science in English in Poland',
+          'Compare English-taught bachelor’s degrees by semester fee, IELTS score and entrance exam. Use the 2026/27 fees as a starting point for October 2027 planning.',
           [home, countryIndex, countryLink], [
             ...polishAdmissions(selectedProgrammes),
-            { heading: 'Computer science programmes', links },
-            { heading: 'Published programme details', items: programmeDifferences },
+            { heading: 'How do I choose a degree?', paragraphs: [
+              'Start with the exact degree title and faculty. A general Computer Science degree and a specialised track may have different fees at the same university.',
+              'If your budget covers a full year, ask for the fee for each semester and any mandatory charges. Check whether your English certificate also satisfies the entrance exam rules.',
+            ] },
             ...(programmeSources.length ? [{ heading: 'Official programme sources', links: programmeSources }] : []),
-            { heading: 'How to compare the programmes', paragraphs: ['Compare the published programme details and follow each official source for current course content, language and application requirements. Confirm the intake and applicant category that apply to you.'], links: [country.source] },
+            { heading: 'Plan your application', links: [country.source, { href: countryLink.href, label: 'Check application dates and living costs in Poland' }] },
             ...(broadComputerScience ? [{ heading: 'Explore computer science programmes abroad', links: [{ href: broadComputerScience.path, label: broadComputerScience.heading }] }] : []),
           ], { catalogHref, actions: [{ ...catalog, href: catalogHref }] }));
-        subjectLinks.push({ href: path, label: 'Computer science in Poland' });
+        subjectLinks.push(comparisonLink);
       }
     }
     const matchingHubsForCountry = study.filter(hub =>
@@ -685,9 +669,11 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
       .map(other => ({ href: other.countryLink.href, label: other.countryLink.label, detail: `${other.rows.length} universities` }));
     const planningLinks = [meta.country.source, ...(meta.country.extraSources || [])];
     destinations.push(page(meta.countryLink.href, meta.countryLink.label, meta.country.intro, [home, countryIndex], [
+      ...(meta.key === 'poland' ? polishPlanning(meta.rows) : []),
+      ...(meta.key === 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
       { heading: `University profiles in ${meta.country.name}`, links: meta.rows.map(institutionLink) },
       { heading: 'Planning your application', paragraphs: [meta.country.advice], links: planningLinks },
-      ...(meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
+      ...(meta.key !== 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
       ...(siblingDestinations.length ? [{ heading: 'Other study destinations', links: siblingDestinations }] : []),
     ]));
   }
@@ -744,6 +730,15 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
   const emittedPaths = new Set(pages.map(entry => entry.path));
   const polandGuidePath = '/countries/poland';
   if (emittedPaths.has(polandGuidePath)) {
+    const costGuide = articles.find(article => article.path === '/guides/study-abroad-costs');
+    const poland = destinations.find(dest => dest.path === polandGuidePath);
+    if (costGuide && poland.sections.some(section => section.id === 'wroclaw-budget')) {
+      costGuide.sections.splice(1, 0, {
+        heading: 'How much should I budget for one semester?',
+        paragraphs: ['Use the fee for the term you will attend. Multiply the monthly rent by the months in your housing contract, then add travel and any compulsory fees. If you are going on exchange, ask whether you still pay tuition at home before adding the host university’s fee.'],
+        links: [{ href: polandGuidePath + '#wroclaw-budget', label: 'See a semester budget for tuition and housing in Wrocław' }],
+      });
+    }
     for (const article of articles.filter(entry => entry.language === 'en'
       && entry.sections.some(section => [section.heading, ...(section.paragraphs || [])].join(' ').includes('Poland')))) {
       article.sections.push({

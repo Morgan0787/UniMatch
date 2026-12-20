@@ -1,0 +1,141 @@
+{
+  "checkedAt": "2026-12-20",
+  "country": "Poland",
+  "targetIntakeYear": 2027,
+  "degree": "Bachelor",
+  "language": "English",
+  "locations": [
+    {
+      "institutionId": "oc90-035",
+      "programmeId": "oc90-035-applied-computer-science-bachelor-review",
+      "name": "Applied Computer Science",
+      "cityId": "pl-wroclaw",
+      "city": "Wrocław",
+      "evidenceLevel": "programme",
+      "cityStatus": "verified",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "В карточке первой ступени указаны факультет информатики и телекоммуникаций, язык angielski и Miasto Wrocław. Корпус занятий не указан.",
+      "sources": [
+        "https://rekrutacja.pwr.edu.pl/wyszukiwarka-kierunkow-studiow/informatyka-stosowana-w-j-angielskim/",
+        "https://wit.pwr.edu.pl/en/candidates/study-in-english/1st-cycle-studies/applied-computer-science"
+      ]
+    },
+    {
+      "institutionId": "oc90-032",
+      "programmeId": "oc90-032-computer-science-bachelor-review",
+      "name": "Computer Science",
+      "cityId": "pl-warsaw",
+      "city": "Warszawa",
+      "evidenceLevel": "programme",
+      "cityStatus": "verified",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "В разделе Miejscowość указана Warszawa. Факультет электроники и информационных технологий, английский язык. Не смешивать с Computer Science and Information Systems.",
+      "sources": [
+        "https://www.pw.edu.pl/studia/studia-i-stopnia/informatyka-computer-science"
+      ]
+    },
+    {
+      "institutionId": "oc90-033",
+      "programmeId": "oc90-033-computer-science-bachelor-review",
+      "name": "Computer Science",
+      "cityId": "pl-krakow",
+      "city": "Kraków",
+      "evidenceLevel": "institution",
+      "cityStatus": "candidate",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "Список бакалавриата отделяет Computer Science от Embedded Systems. AGH описывает учебные объекты в одном районе Кракова. Нужна привязка к конкретной программе или расписанию.",
+      "sources": [
+        "https://www.international.agh.edu.pl/en/studies/education-offer-bachelor-studies",
+        "https://www.agh.edu.pl/en/university"
+      ]
+    },
+    {
+      "institutionId": "oc90-038",
+      "programmeId": "oc90-038-computer-science-bachelor-review",
+      "name": "Computer Science (in English)",
+      "cityId": "pl-lodz",
+      "city": "Łódź",
+      "evidenceLevel": "faculty",
+      "cityStatus": "candidate",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "Программа IFE. На Campus A расположен IFE, в A16 находится студенческий офис. Программа также использует другие лаборатории. Запросить место занятий по расписанию, не считать офис местом обучения.",
+      "sources": [
+        "https://apply.p.lodz.pl/en/kierunek/first-cycle-computer-science",
+        "https://p.lodz.pl/en/about-tul/contact-and-virtual-tour-tul-campus",
+        "https://apply.p.lodz.pl/en/deans-offices"
+      ]
+    }
+  ],
+  "housing": [
+    {
+      "id": "wut-riviera-twin-2026",
+      "institutionId": "oc90-032",
+      "cityId": "pl-warsaw",
+      "residences": ["Riviera"],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": 640,
+      "effectiveFrom": "2026-10-01",
+      "effectiveThrough": "2027-06-30",
+      "note": "WUT, решение 83/2026, § 1 строка 6, обычное место в двухместной комнате Riviera. Только при предоставлении места. Резервирование оплачивается отдельно.",
+      "sources": ["https://akademiki.pw.edu.pl/index.php/akademiki_en/content/download/1889/12272/file/2.2%20%5Bod%20wakacji%5D%20Cennik%20za%20zakwaterowanie%20w%20Domach%20Studenckich%20PW%20na%20rok%20akademicki%202026-2027%20i%20wakacje%202026.pdf#page=2", "https://esks.pw.edu.pl/en/processes/", "https://www.students.pw.edu.pl/Resources/Students-Life/Accommodation"]
+    },
+    {
+      "id": "tul-iii-ix-twin-2026",
+      "institutionId": "oc90-038",
+      "cityId": "pl-lodz",
+      "residences": ["III", "IV", "V", "VI", "VII", "VIII", "IX"],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": 600,
+      "effectiveFrom": "2026-10-01",
+      "note": "Место в двухместной комнате для студента PŁ. Аванс за октябрь засчитывается в плату. Не прибавлять его повторно.",
+      "sources": ["https://p.lodz.pl/sites/default/files/2026-07/CENNIK%20OP%C5%81AT%20III%20do%20IX%20DS%201%2010%202026.doc", "https://p.lodz.pl/studenci/wsparcie/zakwaterowanie"]
+    },
+    {
+      "id": "agh-ds9-twin-2026",
+      "institutionId": "oc90-033",
+      "cityId": "pl-krakow",
+      "residences": ["DS9"],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": null,
+      "rates": [{"from": "2026-10", "through": "2026-12", "amount": 650}, {"from": "2027-01", "through": "2027-02", "amount": 690}],
+      "note": "AGH Comfort+ DS9. Вторая ставка действует с января, февраль завершает расчётный пример. Разовые сборы за заселение и смену общежития отдельно.",
+      "sources": ["https://www.miasteczko.agh.edu.pl/en/resident-zone/pricing.html"]
+    },
+    {
+      "id": "pwr-t4-t6-twin-2026",
+      "institutionId": "oc90-035",
+      "cityId": "pl-wroclaw",
+      "residences": [
+        "T-4",
+        "T-6"
+      ],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": 740,
+      "note": "Справочный сценарий для студента PWr с местом в двухместной комнате. Наличие места не гарантировано. Варианты по межвузовским соглашениям требуют отдельной проверки.",
+      "sources": [
+        "https://drugidom.pwr.edu.pl/mieszkancy/zasady/cennik",
+        "https://drugidom.pwr.edu.pl/uploads/zasady_funkcjonowania_ds.pdf#page=10"
+      ]
+    }
+  ]
+}

@@ -161,14 +161,24 @@ for (const file of builtPages) {
         `${file}: leaked internal source labels or intake typos must not appear in public text`);
     }
     for (const [, href] of body.matchAll(/<a\b[^>]*\bhref="(\/[^"?]*)"/gi)) {
-      assert.ok(sitemapLocations.includes(SITE_URL + href), `${file}: internal discovery link not emitted: ${href}`);
+      const [target, fragment] = href.split('#');
+      assert.ok(sitemapLocations.includes(SITE_URL + target), `${file}: internal discovery link not emitted: ${href}`);
+      if (fragment) {
+        const destination = await readFile(path.join(dist, target === '/' ? 'index.html' : target + '.html'), 'utf8');
+        assert.ok(destination.includes('id="' + fragment + '"'), file + ': missing fragment ' + href);
+      }
     }
   }
 
   if (route === '/guides/study-abroad-costs' || route === '/ru/guides/skolko-stoit-uchitsya-za-rubezhom') {
     assert.ok(html.includes('data-first-year') && html.includes('href="#calculator"') && html.includes('firstYearCosts-'), route);
   }
+  if (route === '/countries/poland' && bodyMarkup.includes('id="wroclaw-budget"')) {
+    assert.ok(html.includes('data-semester') && html.includes('firstYearCosts-') && html.includes('12,600 PLN'));
+  }
   if (route === '/study/computer-science-in-poland') {
+    assert.ok(bodyMarkup.includes('Degree taught in English') && bodyMarkup.includes('View university profile'));
+    assert.ok(bodyMarkup.includes('ECB rates from') && bodyMarkup.includes('English test'));
     assert.ok(html.includes('Planning for October 2027') && html.includes('2026/27 per semester'), 'separate past fees from upcoming intake');
     assert.ok(html.includes('Uzbekistan_1.pdf') && html.includes('recognition statement'));
     const targets = [...html.matchAll(/<a\b[^>]*href="(\/Search[^"]*)"/g)].map(match => match[1]);

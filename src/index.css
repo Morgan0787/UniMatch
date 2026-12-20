@@ -205,6 +205,9 @@
   line-height: 1.35;
 }
 .discovery-fact-cards dl { margin: 0; }
+.discovery-fact-cards:has(> li:nth-child(4):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
 .discovery-fact-cards dl > div {
   display: grid;
   gap: .15rem;

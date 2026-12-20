@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { adaptPublicCatalog } from '../src/lib/admissions/publicCatalog.js';
+import { calculateFirstYear } from '../src/lib/firstYearCosts.js';
+import { reviewPolishFee, winterRent } from './poland-admissions.mjs';
+import { previewHousing, resolveStudyLocation } from './lib/resolveStudyLocation.mjs';
+
+const read = path => JSON.parse(readFileSync(path, 'utf8'));
+const draft = read(new URL('../docs/qa/poland-locations.json', import.meta.url));
+const { locations, housing } = draft;
+const warsaw = housing.find(rate => rate.id === 'wut-riviera-twin-2026');
+assert.equal(winterRent(warsaw).total, 3200);
+assert.equal(winterRent({ ...warsaw, effectiveThrough: '2027-02-27' }), null);
+assert.equal(winterRent({ ...warsaw, effectiveFrom: '2026-10-02' }), null);
+const aghRate = housing.find(rate => rate.id === 'agh-ds9-twin-2026');
+assert.equal(winterRent(aghRate).total, 3330);
+assert.equal(winterRent({ ...aghRate, rates: aghRate.rates.slice(1) }), null);
+assert.equal(winterRent({ ...aghRate, rates: [...aghRate.rates, aghRate.rates[0]] }), null);
+assert.equal(winterRent(housing.find(rate => rate.id === 'tul-iii-ix-twin-2026')).total, 3000);
+assert.equal(locations.length, 4);
+assert.equal(new Set(locations.map(row => row.programmeId)).size, 4);
+for (const row of [...locations, ...housing]) {
+  assert.ok(row.sources.length && row.note);
+  for (const url of row.sources) assert.equal(new URL(url).protocol, 'https:');
+}
+const catalog = process.argv[2] ? adaptPublicCatalog(read(process.argv[2])) : null;
+if (catalog) assert.deepEqual(catalog.issues, []);
+function institutionFor(row) {
+  if (catalog) return catalog.institutions.find(i => i.institutionId === row.institutionId);
+  const fact = value => ({ value, status: 'current_verified', applicability: 'confirmed' });
+  return { institutionId: row.institutionId, country: 'Poland', targetIntakeYear: 2027,
+    programmes: [{ id: row.programmeId, facts: { name: fact(row.name),
+      degree: fact({ level: 'Bachelor' }), teachingLanguage: fact('English') } }] };
+}
+for (const row of locations) {
+  const institution = institutionFor(row);
+  assert.ok(institution, row.institutionId);
+  const p = institution.programmes.find(p => p.id === row.programmeId);
+  assert.equal(p?.facts.name.value, row.name);
+  assert.equal(p.facts.teachingLanguage.value, draft.language);
+  assert.equal(p.facts.degree.value.level, draft.degree);
+  assert.equal(institution.targetIntakeYear, draft.targetIntakeYear);
+  assert.equal(institution.country, draft.country);
+  const resolved = resolveStudyLocation(draft, institution, row.programmeId);
+  assert.equal(resolved, ['oc90-035', 'oc90-032'].includes(row.institutionId) ? row : null);
+  assert.equal(row.confirmedIntakeYear, null);
+  assert.equal(row.campusId, null);
+}
+const w = locations.find(row => row.institutionId === 'oc90-035');
+const pwr = institutionFor(w);
+const price = { feeYear: '2026/27', period: 'semester', currency: 'PLN', amount: 8900 };
+const review = changes => reviewPolishFee(pwr, { id: w.programmeId, facts: {
+  tuition: { historical: { value: { ...price, ...changes } } },
+} });
+assert.equal(review({}), 'same_price_check_applicability');
+assert.equal(review({ amount: 8901 }), 'price_conflict');
+assert.equal(review({ currency: 'EUR' }), 'price_conflict');
+assert.equal(review({ period: 'year' }), 'different_billing_period');
+assert.equal(review({ feeYear: '2027/28' }), 'different_or_missing_season');
+const stale = structuredClone(pwr);
+stale.programmes.find(p => p.id === w.programmeId).facts.teachingLanguage.status = 'historical_reference';
+assert.equal(resolveStudyLocation(draft, stale, w.programmeId), null);
+const input = { id: 'pwr-t4-t6-twin-2026', months: 5, residence: 'T-4', occupants: 2,
+  season: '2026/27', studentCategory: 'own_student' };
+const preview = (change = {}, data = draft) => previewHousing(data, pwr, w.programmeId, { ...input, ...change });
+const result = preview();
+assert.equal(result.housing, 3700);
+assert.equal(result.currency, 'PLN');
+assert.equal(result.referenceOnly, true);
+assert.equal(preview({ residence: 'T-6', months: 1 }).housing, 740);
+const subtotal = calculateFirstYear({ housing: result.housing });
+assert.equal(subtotal.net, 3700);
+assert.ok(subtotal.missing.includes('tuition') && subtotal.missing.includes('insurance'));
+for (const change of [{ season: '2027/28' }, { residence: 'T-15' }, { occupants: 1 },
+  { studentCategory: 'other' }, { months: 0 }, { months: 1.5 }, { id: null }]) {
+  assert.equal(preview(change), null);
+}
+for (const change of [{ institutionId: 'other-in-wroclaw' }, { cityId: 'pl-warsaw' },
+  { amount: null }, { sources: [] }, { unit: 'bed_semester' }]) {
+  assert.equal(preview({}, { ...draft, housing: [{ ...housing.find(rate => rate.id === input.id), ...change }] }), null);
+}
+assert.equal(preview({}, { ...draft, locations: [...locations, w] }), null);
+assert.equal(previewHousing(draft, pwr, 'other-programme', input), null);
+console.log('Poland locations OK (' + (catalog ? 'catalog snapshot' : 'local fixtures') +
+  '): 2 direct, 2 candidates, 5 months = 3700 PLN, reference only.');

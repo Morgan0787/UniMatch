@@ -10,6 +10,8 @@ Most university-search sites are directories: browse, filter, hope. UniMatch inv
 
 ## How it works
 
+The Poland guide includes an editable semester example for Wrocław. Tuition and housing are historical references. Only a separately entered annual tuition limit in USD is sent to the Polish bachelor’s search. Without JavaScript the original calculation remains visible.
+
 Public site: [getunimatch.app](https://getunimatch.app/).
 
 Dropdown controls share responsive, keyboard-accessible menus across the survey, programme selection and existing product forms. [UI verification](docs/qa/select-ui-2026-11-07.md).

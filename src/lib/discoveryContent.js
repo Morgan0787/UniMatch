@@ -2,10 +2,34 @@ import { FirstYearCalculator } from './FirstYearCalculator.js';
 import { createElement as h } from 'react';
 import { getWikimediaResponsiveSources } from './admissions/presentation.js';
 
+/** @param {SemesterExample} example */
+function SemesterBudget(example) {
+  /** @param {string} label @param {string} name @param {string | number} [value] @param {object} [limits] */
+  const field = (label, name, value = '', limits = {}) => h('label', null, label,
+    h('input', { name, type: 'number', min: 0, step: '0.01', inputMode: 'decimal', defaultValue: value, ...limits }));
+  return h('div', { className: 'first-year-calculator', 'data-semester': '', hidden: true },
+    h('h3', { className: 'text-xl font-semibold' }, 'Adjust your semester budget'),
+    h('p', null, 'Start with the 2026/27 example. Change the amounts if you have a newer quote.'),
+    h('div', { className: 'first-year-fields' },
+      field('Tuition per term (PLN)', 'tuition', example.tuition),
+      field('Rent per month (PLN)', 'rent', example.monthlyRent),
+      field('Months of rent', 'months', example.months, { step: 1, min: 1, max: 12, inputMode: 'numeric' }),
+      field('Other costs for the term (PLN)', 'extras')),
+    h('p', null, h('output', { 'data-subtotal': '', className: 'text-xl font-semibold' })),
+    h('p', { 'data-scope': '' }),
+    h('button', { type: 'button', className: 'discovery-link mb-4', 'data-restore': '' }, 'Restore example'),
+    h('h3', { className: 'font-semibold' }, 'Find degrees in Poland'),
+    h('p', null, 'Set a separate yearly limit for tuition in US dollars. Your semester costs stay out of this filter.'),
+    h('div', { className: 'first-year-fields' }, field('Annual tuition limit (USD)', 'annual', '', { min: 1, step: 1, inputMode: 'numeric' })),
+    h('p', { 'data-limit-error': '', role: 'status' }),
+    h('a', { 'data-search': '', hidden: true }, 'Search within my tuition limit'));
+}
+
 /** @typedef {{label: string, href: string, detail?: string, language?: string}} DiscoveryLink */
 /** @typedef {string | DiscoveryLink} DiscoveryCell */
 /** @typedef {{columns: string[], compact?: boolean, layout?: 'cards', emphasis?: number, rows: Array<{cells: DiscoveryCell[], note?: string, profile?: DiscoveryLink}>}} DiscoveryTable */
-/** @typedef {{heading: string, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[], action?: DiscoveryLink, topics?: Array<{heading: string, links: DiscoveryLink[]}>}} DiscoverySection */
+/** @typedef {{tuition: number, monthlyRent: number, months: number}} SemesterExample */
+/** @typedef {{heading: string, id?: string, semester?: SemesterExample, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[], action?: DiscoveryLink, topics?: Array<{heading: string, links: DiscoveryLink[]}>}} DiscoverySection */
 /** @typedef {{
  * path: string, language: string, heading: string, intro: string,
  * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[], catalogHref?: string,
@@ -148,7 +172,7 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
 
 /** @param {{sections: DiscoverySection[], cards?: boolean}} props */
 export function DiscoverySections({ sections, cards = false }) {
-  return sections.map(({ heading, paragraphs, items, table, note, footnote, links, action, topics }) => h('section', { key: heading, className: 'mb-7' },
+  return sections.map(({ id, heading, paragraphs, items, table, note, footnote, links, action, topics, semester }) => h('section', { id, key: heading, className: 'mb-7' },
     h('h2', { className: 'text-xl font-semibold mb-3' }, heading),
     paragraphs?.map((paragraph, i) => h('p', { key: i, className: 'leading-relaxed mb-3' }, paragraph)),
     items?.length ? h('ul', { className: 'space-y-3 pl-5 list-disc' }, items.map((item, i) => h('li', { key: i }, item))) : null,
@@ -167,6 +191,7 @@ export function DiscoverySections({ sections, cards = false }) {
     note ? h('p', { className: 'text-xs text-[#47443f] mb-3' }, note) : null,
     footnote ? h('p', { className: 'text-xs leading-relaxed text-[#6b645b] mb-3' }, footnote) : null,
     links?.length ? linkList(links, cards) : null,
+    semester && h(SemesterBudget, semester),
     action ? h('a', { href: action.href, className: 'discovery-cta discovery-section-action' }, action.label) : null,
     topics?.length ? h(DiscoveryTopics, { topics }) : null));
 }

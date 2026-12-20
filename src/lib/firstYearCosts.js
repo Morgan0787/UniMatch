@@ -84,3 +84,44 @@ export function bindFirstYearCalculator(root) {
 }
 
 if (typeof document !== 'undefined') document.querySelectorAll('[data-first-year]').forEach(bindFirstYearCalculator);
+
+export function semesterSearch(annual) {
+  if (!Number.isSafeInteger(annual) || annual <= 0) return null;
+  const filters = { country: 'Poland', degree: 'Bachelor', budget: annual, budgetCurrency: 'USD' };
+  return '/Search?' + new URLSearchParams({ filters: JSON.stringify(filters) });
+}
+
+function bindSemester(root) {
+  const field = name => root.querySelector('[name="' + name + '"]');
+  const amounts = ['tuition', 'rent', 'months', 'extras'];
+  const link = root.querySelector('[data-search]');
+  function update() {
+    const [tuition, rent, months, extras] = amounts.map(field);
+    const valid = [tuition, rent, months].every(input => input.value !== '' && input.validity.valid)
+      && extras.validity.valid;
+    const sum = tuition.valueAsNumber + rent.valueAsNumber * months.valueAsNumber + Number(extras.value);
+    const known = valid && Number.isFinite(sum);
+    root.querySelector('[data-subtotal]').textContent = known
+      ? sum.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' PLN' : '—';
+    root.querySelector('[data-scope]').textContent = !known
+      ? 'Enter non-negative costs and 1 to 12 whole months. Use zero for a fee waiver or free housing.'
+      : extras.value === '' ? 'Tuition and rent only. Add meals, travel, insurance and other fees for the whole term.'
+      : 'Includes tuition, rent and the other expenses you entered for this term.';
+    const annual = field('annual');
+    const href = semesterSearch(annual.valueAsNumber);
+    root.querySelector('[data-limit-error]').textContent = !href && (annual.value || annual.validity.badInput)
+      ? 'Enter a positive whole number of US dollars.' : '';
+    link.hidden = !href;
+    if (href) link.setAttribute('href', href);
+    else link.removeAttribute('href');
+  }
+  root.addEventListener('input', update);
+  root.querySelector('[data-restore]').addEventListener('click', () => {
+    for (const name of amounts) field(name).value = field(name).defaultValue;
+    update();
+  });
+  update();
+  root.hidden = false;
+}
+
+if (typeof document !== 'undefined') document.querySelectorAll('[data-semester]').forEach(bindSemester);

@@ -1,7 +1,7 @@
 import { track } from '@vercel/analytics';
 
 const events = new Set([
-  'article_catalog', 'survey_start', 'survey_complete', 'program_open',
+  'article_catalog', 'article_profile', 'survey_start', 'survey_complete', 'program_open',
   'compare_add', 'compare_open', 'favorite_saved', 'university_outbound', 'repeat_visit',
 ]);
 
@@ -29,16 +29,25 @@ export function recordVisit(session, local) {
   return returning;
 }
 
+// Classify public navigation only. Never forward the URL or the student's filters.
+export function discoveryEvent(page, destination) {
+  if (!['https:', 'http:'].includes(destination.protocol)) return null;
+  if (/^\/universities\/[^/]+\/?$/.test(page.pathname)) {
+    return destination.origin !== page.origin ? 'university_outbound' : null;
+  }
+  if (destination.origin !== page.origin || !/^\/(?:ru\/|uz\/)?(?:guides|study|countries)\//i.test(page.pathname)) return null;
+  if (/^\/(?:ru\/|uz\/)?search\/?$/i.test(destination.pathname)) return 'article_catalog';
+  if (/^\/universities\/[^/]+\/?$/.test(destination.pathname)) return 'article_profile';
+  return null;
+}
+
 export function listenForArticleCatalog() {
   const onClick = event => {
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest('a[href]');
-    const path = window.location.pathname.toLowerCase();
-    if (!link || !(path.includes('/guides/') || path.startsWith('/study/'))) return;
-    const url = new URL(link.href, window.location.href);
-    if (url.origin === window.location.origin && /^\/(?:ru\/|uz\/)?search\/?$/i.test(url.pathname)) {
-      trackProductEvent('article_catalog');
-    }
+    if (!link || !link.closest('.discovery-card') || link.closest('.discovery-details') || event.defaultPrevented) return;
+    const name = discoveryEvent(window.location, new URL(link.href, window.location.href));
+    if (name) trackProductEvent(name);
   };
   document.addEventListener('click', onClick);
   return () => document.removeEventListener('click', onClick);

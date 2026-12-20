@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict';
-import { calculateFirstYear, presets } from '../src/lib/firstYearCosts.js';
+import { calculateFirstYear, presets, semesterSearch } from '../src/lib/firstYearCosts.js';
+import { readCatalogState } from '../src/lib/catalogState.js';
+for (const value of [NaN, 0, -1, 1.5, Infinity]) assert.equal(semesterSearch(value), null);
+const search = new URL(semesterSearch(7500), 'https://getunimatch.app');
+assert.equal(readCatalogState(search.searchParams).filters.budget, 7500);
+assert.deepEqual(JSON.parse(search.searchParams.get('filters')), {
+  country: 'Poland', degree: 'Bachelor', budget: 7500, budgetCurrency: 'USD',
+});
 import { toUsd } from '../src/lib/tuitionCurrency.js';
 assert.equal(presets.bristol.tuition + presets.bristol.living, 32000);
 assert.deepEqual(presets.bucharest, { currency: 'EUR', tuition: 2600, living: 6882 });

@@ -219,7 +219,7 @@ export default function seoPlugin() {
         const interactive = Boolean(page.universityId);
         const output = withContent(withSeo(html, page.path, page), page, { standalone: true, interactive });
         const isCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
-        const scripts = isCalculator ? calculatorScript : '';
+        const scripts = isCalculator || page.sections.some(section => section.semester) ? calculatorScript : '';
         emit(`${page.path.slice(1)}.html`, interactive ? output : output.replace('</body>', `${telemetryScript}\n${scripts}\n  </body>`));
       }
       emit('seo/private.html', withSeo(html, '/Login'));

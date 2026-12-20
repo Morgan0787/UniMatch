@@ -14,3 +14,8 @@
 .first-year-calculator [data-manual] { display: contents; }
 .first-year-calculator [data-catalog] { display: inline-block; color: white; background: #252c2f; border-radius: 24px; padding: 12px 18px; text-decoration: none; }
 .first-year-calculator [data-catalog]:hover { background: #45413b; }
+[data-semester] .first-year-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+[data-semester] label { align-content: end; min-width: 0; }
+[data-semester] output { display: block; padding: 12px; border-radius: 10px; background: #f7e9d5; overflow-wrap: anywhere; }
+[data-semester] [data-search]:not([hidden]) { display: inline-block; border-radius: 24px; padding: 12px 18px; color: white; background: #252c2f; text-decoration: none; }
+[data-semester] [data-restore] { min-height: 44px; }

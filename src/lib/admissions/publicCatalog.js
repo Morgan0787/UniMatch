@@ -322,7 +322,7 @@ function publicMedia(media) {
 }
 
 /**
- * Validate and adapt the bounded public Supabase projection. No network, fallback data,
+ * Validate and adapt the public Supabase projection. No network, fallback data,
  * source lookup, or mutation is performed.
  * @param {unknown} rows
  * @returns {{institutions: any[], options: any[], issues: {id: string, code: string}[], version: string}}
@@ -331,7 +331,7 @@ export function adaptPublicCatalog(rows) {
   const institutions = [];
   const options = [];
   const issues = [];
-  if (!Array.isArray(rows) || rows.length > 200) return { institutions, options, issues: [{ id: '', code: 'request_bound_exceeded' }], version: 'db-v1:' };
+  if (!Array.isArray(rows)) return { institutions, options, issues: [{ id: '', code: 'request_bound_exceeded' }], version: 'db-v1:' };
   const parsed = [];
   for (const row of rows) {
     const result = parseRow(row);

@@ -105,7 +105,7 @@ export const countries = {
   },
   poland: {
     name: 'Poland',
-    intro: 'Build a shortlist of Polish universities by degree, subject and city. For each programme, follow its source link to check the language of instruction, annual tuition and the current application round.',
+    intro: 'Apply directly to each Polish university. Compare degrees by city, check how tuition is billed and make a separate calendar for each application.',
     advice: 'Applications go directly to each institution. Make a separate checklist for each programme: required school documents, any translations or apostille steps, language evidence and the application deadline. The national study portal explains the process, and the university publishes the requirements for its own programme.',
     source: polandSource,
   },
@@ -485,7 +485,7 @@ export const guides = [
     slug: 'study-abroad-costs',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-19',
+    dateModified: '2026-12-20',
     heading: 'How Much Does It Cost to Study Abroad?',
     intro: 'An international Computer Science student starting at UWE Bristol in 2027 can budget £31,500–£32,500 for first-year tuition and living costs, before extras. If you are leaving the UK to study elsewhere, use your destination’s fees, housing and travel costs instead.',
     sections: [

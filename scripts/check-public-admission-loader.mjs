@@ -13,6 +13,43 @@ function client(response) {
   return { calls, from: name => { calls.push(['from', name]); return request; } };
 }
 const row = publicCatalogRow();
+function pagedClient(rows, fault = undefined) {
+  const ranges = [];
+  return {
+    ranges,
+    from() {
+      let start = 0;
+      const request = {
+        select() { return this; }, eq() { return this; }, order() { return this; },
+        range(from, to) { start = from; ranges.push([from, to]); return this; },
+        abortSignal() { return this; },
+        then(resolve, reject) {
+          const response = { data: rows.slice(start, start + 200), count: rows.length, error: null };
+          if (start && fault === 'count') response.count++;
+          if (start && fault === 'duplicate') response.data[0] = rows[0];
+          if (start && fault === 'missing') response.data.pop();
+          if (start && fault === 'error') response.error = { message: 'private database detail' };
+          return Promise.resolve(response).then(resolve, reject);
+        },
+      };
+      return request;
+    },
+  };
+}
+const manyRows = Array.from({ length: 201 }, (_, index) => publicCatalogRow({
+  id: '00000000-0000-4000-8000-' + String(index + 1).padStart(12, '0'),
+  alias: '10000000-0000-4000-8000-' + String(index + 1).padStart(12, '0'),
+  slug: 'sample-university-' + index, programmeId: 'cs-bsc-' + index,
+}));
+for (const size of [199, 200, 201]) {
+  const paged = pagedClient(manyRows.slice(0, size));
+  assert.equal((await loadPublicCatalog(paged)).institutions.length, size);
+  assert.deepEqual(paged.ranges, size > 200 ? [[0, 199], [200, 399]] : [[0, 199]]);
+}
+for (const fault of ['count', 'duplicate', 'missing', 'error']) {
+  await assert.rejects(() => loadPublicCatalog(pagedClient(manyRows, fault)),
+    fault === 'error' ? /catalog_read_failed/ : /catalog_incomplete/);
+}
 const valid = client({ data: [row], error: null, count: 1 });
 const loaded = await loadPublicCatalog(valid);
 assert.equal(loaded.options.length, 1);

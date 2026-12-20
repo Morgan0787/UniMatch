@@ -252,6 +252,22 @@
   line-height: 1.35;
 }
 .discovery-fact-cards dl { margin: 0; }
+.cost-jumps { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 24px; }
+.cost-jumps a, .cost-adjust:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 15px;
+  background: #f5eadb;
+  color: #593711;
+  font-weight: 500;
+  font-size: 14px;
+  border-radius: 22px;
+}
+.cost-jumps a:first-child { color: white; background: #292823; }
+.cost-adjust:not([hidden]) { margin: 10px 12px 0 0; }
+.cost-jumps a:hover, .cost-adjust:hover { text-decoration: underline; text-underline-offset: 4px; }
+.discovery-guides section[id] { scroll-margin-top: 20px; }
 .discovery-fact-cards:has(> li:nth-child(4):last-child) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 }

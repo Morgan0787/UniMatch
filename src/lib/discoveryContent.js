@@ -31,7 +31,7 @@ function SemesterBudget(example) {
 /** @typedef {{label: string, href: string, detail?: string, language?: string}} DiscoveryLink */
 /** @typedef {string | DiscoveryLink} DiscoveryCell */
 /** @typedef {import('./displayQuote.js').Quote} Quote */
-/** @typedef {{columns: string[], compact?: boolean, layout?: 'cards', emphasis?: number, rows: Array<{cells: DiscoveryCell[], quotes?: Record<number,Quote>, note?: string, profile?: DiscoveryLink}>}} DiscoveryTable */
+/** @typedef {{columns: string[], compact?: boolean, layout?: 'cards', emphasis?: number, rows: Array<{cells: DiscoveryCell[], quotes?: Record<number,Quote>, note?: string, preset?: string, calculate?: string, profile?: DiscoveryLink}>}} DiscoveryTable */
 /** @typedef {{tuition: number, monthlyRent: number, months: number}} SemesterExample */
 /** @typedef {{heading: string, id?: string, semester?: SemesterExample, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[], action?: DiscoveryLink, topics?: Array<{heading: string, links: DiscoveryLink[]}>}} DiscoverySection */
 /** @typedef {{
@@ -177,7 +177,11 @@ export function DiscoveryContent({ page, children = null, standalone = true, pub
             href, hrefLang: lang, lang, 'aria-current': lang === page.language ? 'page' : undefined,
             className: 'discovery-link',
           }, LANGUAGE_NAMES[lang] || lang))))),
-      page.path && showCalculator && h('a', { href: '#calculator', className: 'discovery-link inline-block mb-6' }, page.language === 'ru' ? 'Рассчитать расходы на первый год' : 'Calculate your first-year costs'),
+      showCalculator && h('nav', { className: 'cost-jumps', 'aria-label': page.language === 'ru' ? 'Расчёт расходов' : 'Plan your budget' },
+        h('a', { href: '#calculator' }, page.language === 'ru' ? 'Калькулятор на год' : 'First-year calculator'),
+        h('a', { href: '#semester-cost' }, page.language === 'ru' ? 'Один семестр' : 'One semester'),
+        page.sections.some(section => section.id === 'tuition-by-country') &&
+          h('a', { href: '#tuition-by-country' }, page.language === 'ru' ? 'Обучение по странам' : 'Tuition by country')),
       h(DiscoverySections, { sections: showCalculator ? page.sections.slice(0, 1) : page.sections, cards: directory || guideDirectory }),
       showCalculator && h(FirstYearCalculator, { language: page.language, standalone, examples: page.calculatorPresets }),
       showCalculator && h(DiscoverySections, { sections: page.sections.slice(1) }),
@@ -225,7 +229,7 @@ function discoveryCell(cell) {
 
 /** @param {{table: DiscoveryTable}} props */
 function DiscoveryFactCards({ table }) {
-  return h('ul', { className: 'discovery-fact-cards', role: 'list' }, table.rows.map(({ cells, note, profile, quotes }, i) =>
+  return h('ul', { className: 'discovery-fact-cards', role: 'list' }, table.rows.map(({ cells, note, profile, quotes, preset, calculate }, i) =>
     h('li', { key: i },
       h('h3', null, discoveryCell(cells[0])),
       h('dl', null, cells.slice(1).map((cell, offset) => {
@@ -234,6 +238,7 @@ function DiscoveryFactCards({ table }) {
           h('dt', null, table.columns[index]), h('dd', null, discoveryCell(cell), quotes?.[index] && h(Equivalent, { quote: quotes[index] })));
       })),
       note ? h('p', { className: 'discovery-fact-note' }, note) : null,
+      preset && h('a', { href: '#calculator', 'data-budget-example': preset, hidden: true, className: 'cost-adjust' }, calculate),
       profile ? h('a', { href: profile.href, className: 'discovery-link discovery-fact-profile' }, profile.label) : null)));
 }
 

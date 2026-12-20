@@ -10,6 +10,8 @@ Most university-search sites are directories: browse, filter, hope. UniMatch inv
 
 ## How it works
 
+The [study costs guide](https://getunimatch.app/guides/study-abroad-costs) and [Russian version](https://getunimatch.app/ru/guides/skolko-stoit-uchitsya-za-rubezhom) compare four first-year examples. Open a card to change its budget, or jump to semester planning and the country tuition table. Country prices cover selected programmes and exclude living costs.
+
 Use the homepage links or **Explore** to browse countries, fields of study, university profiles, application guides and study costs. Search opens the catalog, while **Find my match** opens the admissions survey. The shortcuts beside the currency selector open published resources directly. The calculator is available in English and Russian.
 
 After building, run `npm run check:navigation` to check internal links, fragment targets and reachability from the homepage and each catalog language. See [SEO checks](docs/seo.md).

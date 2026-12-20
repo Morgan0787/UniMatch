@@ -18,18 +18,18 @@ export function FirstYearCalculator({ language = 'en', standalone = false, examp
     if (!standalone && form.current) return bindFirstYearCalculator(form.current);
   }, [standalone]);
   const input = (name, label) => h('label', { key: name }, label,
-    h('input', { name, type: 'number', min: 0, step: 'any', defaultValue: name === 'tuition' ? examples.bristol.tuition : name === 'living' ? examples.bristol.living : undefined, inputMode: 'decimal', 'data-label': label }));
+    h('input', { name, type: 'number', min: 0, step: 'any', defaultValue: name === 'tuition' ? examples.bucharest.tuition : name === 'living' ? examples.bucharest.living : undefined, inputMode: 'decimal', 'data-label': label }));
   return h('section', { id: 'calculator', className: 'first-year-calculator' },
     h('h2', null, c.title), h('p', null, c.intro),
     h('form', { ref: form, 'data-first-year': '', 'data-presets': JSON.stringify(examples), 'data-missing': c.missing, 'data-complete': c.complete },
-      h('label', null, c.city, h('select', { name: 'preset', defaultValue: 'bristol' },
-        ['UWE Bristol', 'POLITEHNICA Bucharest', 'University of Manchester', 'Trinity College Dublin', c.manual].map((label, i) =>
-          h('option', { key: label, value: ['bristol', 'bucharest', 'manchester', 'dublin', 'manual'][i] }, label)))),
+      h('label', null, c.city, h('select', { name: 'preset', defaultValue: 'bucharest' },
+        ['POLITEHNICA Bucharest', 'Trinity College Dublin', 'UWE Bristol', 'University of Manchester', c.manual].map((label, i) =>
+          h('option', { key: label, value: ['bucharest', 'dublin', 'bristol', 'manchester', 'manual'][i] }, label)))),
       h('div', { className: 'first-year-estimate', 'aria-live': 'polite' },
-        h('span', null, c.total), h('strong', { 'data-total': '' }, '£' + (examples.bristol.tuition + examples.bristol.living).toLocaleString('en-GB')),
+        h('span', null, c.total), h('strong', { 'data-total': '' }, '€' + (examples.bucharest.tuition + examples.bucharest.living).toLocaleString('en-GB')),
         h('small', { 'data-breakdown': '' }),
         h('small', { 'data-missing': '' }, c.missing)),
-      h('div', { 'data-source': 'bucharest', hidden: true },
+      h('div', { 'data-source': 'bucharest' },
         h('p', null, language === 'ru'
           ? 'Бухарест, 2026/27. Первый курс бакалавриата FILS для студентов из-за пределов ЕС, оплачивающих учёбу самостоятельно. Включены 9 месяцев жизни с октября по июнь. Лето и перелёт посчитайте отдельно.'
           : 'Bucharest, 2026/27. First-year FILS bachelor’s student from outside the EU paying their own fees. Includes 9 months from October to June. Budget separately for summer and flights.'),
@@ -45,10 +45,10 @@ export function FirstYearCalculator({ language = 'en', standalone = false, examp
       h('p', { 'data-source': 'dublin', hidden: true }, language === 'ru'
         ? 'В расчёт уже входят питание (€3 000–5 000 за год), транспорт (€1 000), жильё и страховка. Добавлять их снова не нужно.'
         : 'The estimate includes meals (€3,000–5,000 per year), commuting (€1,000), housing and insurance. Count them only once.'),
-      h('p', { 'data-source': 'bristol' }, language === 'ru'
+      h('p', { 'data-source': 'bristol', hidden: true }, language === 'ru'
         ? 'UWE оценивает жильё, счета, еду и транспорт вместе в £14 000–15 000 за учебный год. Для расчёта взята середина диапазона.'
         : 'UWE estimates £14,000–15,000 per academic year for housing, bills, food and travel combined. This example uses the midpoint.'),
-      h('p', null, language === 'ru' ? 'Валюта расчёта' : 'Calculation currency', ' · ', h('strong', { 'data-currency': '' }, 'GBP')),
+      h('p', null, language === 'ru' ? 'Валюта расчёта' : 'Calculation currency', ' · ', h('strong', { 'data-currency': '' }, 'EUR')),
       h('p', null, language === 'ru' ? 'В каталог передаётся только стоимость обучения в USD по курсу от 20.11.2026.' : 'Only tuition goes to the catalogue, in USD at the 20 November 2026 reference rate.'),
       h('details', { 'data-edit': '' }, h('summary', null, language === 'ru' ? 'Изменить суммы или добавить стипендию' : 'Adjust costs or add a scholarship'),
       h('div', { className: 'first-year-fields' }, input('tuition', c.labels[0]),

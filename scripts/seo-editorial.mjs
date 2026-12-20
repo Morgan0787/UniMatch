@@ -1,4 +1,5 @@
 import examples from '../src/lib/firstYearExamples.json' with { type: 'json' };
+import { calculatorPresets } from '../src/lib/firstYearCosts.js';
 // Editorial records are opt-in. A draft is never emitted or linked.
 const CHECKED_DATE = 'Checked 22 November 2026';
 
@@ -183,12 +184,25 @@ function budgetRow(name, currency, tuition, living, max, feePage, livingPage, in
     range(tuition + living, tuition + max),
   ] };
 }
-export function yearBudgetRows(rows) {
-  return rows.filter(row => row.code !== 'bucharest').map(row => budgetRow(
-    row.code === 'dublin' ? { label: row.name, href: row.sources[2] } : row.name,
-    row.currency, row.tuition, row.living.min, row.living.max, row.sources[0], row.sources[1], row.institution_id));
+export function yearBudgetRows(rows, language = 'en') {
+  const ru = language === 'ru';
+  const estimates = calculatorPresets(rows);
+  const notes = {
+    bucharest: ru ? 'Румыния · FILS, 2026/27. Студент из-за пределов ЕС оплачивает учёбу сам. 9 месяцев с местом в общежитии CPV, если его выделят. Лето и перелёт отдельно.' : 'Romania · FILS, 2026/27. Self-funded non-EU student, nine months with a CPV dorm place if allocated. Summer and flights are extra.',
+    dublin: ru ? 'Ирландия · Тариф для студентов из-за пределов ЕС, 2027/28. Включены перелёты, страховка и иммиграционные сборы.' : 'Ireland · Non-EU fees, 2027/28. Flights, insurance and immigration costs are included.',
+    bristol: ru ? 'Великобритания · Computer Science, набор 2027. Международный тариф и проживание в жилье средней цены на учебный год.' : 'UK · Computer Science, 2027 entry. International tuition and an academic year with mid-range housing.',
+    manchester: ru ? 'Великобритания · Computer Science, международный тариф 2027 года. Расходы на жизнь за 41 неделю по оценке 2026/27.' : 'UK · Computer Science, 2027 international tuition. Living costs cover 41 weeks at 2026/27 estimates.',
+  };
+  return ['bucharest', 'dublin', 'bristol', 'manchester'].map(code => {
+    const row = rows.find(item => item.code === code);
+    const name = ['dublin', 'bucharest'].includes(code) ? { label: row.name, href: row.sources[2] } : row.name;
+    const { min = estimates[code].living, max = estimates[code].living } = row.living;
+    return {
+      ...budgetRow(name, row.currency, row.tuition, min, max, row.sources[0], row.sources[1], row.institution_id),
+      note: notes[code], preset: code, calculate: ru ? 'Изменить расчёт' : 'Adjust this budget',
+    };
+  });
 }
-const firstYearBudgetRows = yearBudgetRows(examples);
 
 const ieltsExampleRows = [
   { institutionSlug: 'gb-university-of-west-of-england', cells: [{ label: 'UWE Bristol', href: uweComputerScience }, '6.0', '5.5'] },
@@ -487,13 +501,18 @@ export const guides = [
     datePublished: '2026-11-22',
     dateModified: '2026-12-20',
     heading: 'How Much Does It Cost to Study Abroad?',
-    intro: 'An international Computer Science student starting at UWE Bristol in 2027 can budget £31,500–£32,500 for first-year tuition and living costs, before extras. If you are leaving the UK to study elsewhere, use your destination’s fees, housing and travel costs instead.',
+    intro: 'Compare tuition and living costs for a semester or a full academic year abroad. Use the calculator to adjust housing, travel and scholarships for your plans.',
     sections: [
       {
-        heading: 'First-year budgets at three universities',
-        paragraphs: ['These examples use 2027 entry tuition for international students in the UK and 2027/28 first-year non-EU tuition in Dublin. Living costs are university estimates that include housing.'],
-        table: { columns: ['University', 'Tuition', 'Living costs', 'Estimated total'], rows: firstYearBudgetRows, layout: 'cards' },
-        note: 'Bristol’s estimate covers the academic year and assumes mid-range housing. Manchester’s 2026/27 estimate includes £8,290 for self-catered housing (41 weeks) and £6,740 for other living costs. Dublin’s undergraduate estimate already allows for flights, health insurance and immigration costs.',
+        heading: 'First-year costs in three countries',
+        paragraphs: ['Start with the example closest to your plans. Check which tuition rate applies to your citizenship and residency. Each living estimate already includes housing.'],
+        table: { columns: ['University', 'Tuition', 'Living costs', 'Estimated total'], rows: yearBudgetRows(examples, 'en'), layout: 'cards' },
+      },
+      {
+        id: 'semester-cost',
+        heading: 'How much should I budget for one semester?',
+        paragraphs: ['Check the fee for your specific term. On exchange, confirm whether you pay your home or host university. Multiply monthly rent by the length of your contract, then add food, local transport, insurance and travel.',
+          'For example, a five-month lease at €300 per month costs €1,500 even if classes last four months. This illustration covers rent only.'],
       },
       {
         heading: 'Collect costs for one full year',
@@ -520,15 +539,20 @@ export const guides = [
     slug: 'skolko-stoit-uchitsya-za-rubezhom',
     language: 'ru',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-19',
+    dateModified: '2026-12-20',
     heading: 'Сколько стоит учёба за рубежом?',
-    intro: 'Для иностранного студента на Computer Science в UWE Bristol с началом учёбы в 2027 году обучение и жизнь в первый год обойдутся примерно в £31 500–£32 500 без дополнительных расходов. Если вы едете из Великобритании в другую страну, берите цены принимающего вуза и добавьте расходы на жильё и дорогу.',
+    intro: 'Сравните стоимость обучения и жизни в разных странах за семестр или учебный год. Рассчитайте бюджет с учётом жилья, дороги и стипендии.',
     sections: [
       {
-        heading: 'Бюджет первого года в трёх университетах',
-        paragraphs: ['Для британских вузов взяты цены набора 2027 года для иностранных студентов. Для Дублина взята стоимость первого курса в 2027/28 году для студентов из-за пределов ЕС. Расходы на жизнь приведены по оценкам вузов и включают жильё.'],
-        table: { columns: ['Университет', 'Обучение', 'Расходы на жизнь', 'Примерный итог'], rows: firstYearBudgetRows, layout: 'cards' },
-        note: 'В Бристоле расчёт на учебный год предполагает жильё средней ценовой категории. Оценка Манчестера на 2026/27 год включает £8 290 за жильё без питания на 41 неделю и £6 740 на остальные расходы. Дублинский расчёт для бакалавров уже включает бюджет на перелёты, медицинскую страховку и иммиграционные сборы.',
+        heading: 'Первый год учёбы в трёх странах',
+        paragraphs: ['Выберите пример с похожими условиями. Проверьте, какой тариф действует для вашего гражданства и места жительства. Жильё уже включено в расходы на жизнь.'],
+        table: { columns: ['Университет', 'Обучение', 'Расходы на жизнь', 'Примерный итог'], rows: yearBudgetRows(examples, 'ru'), layout: 'cards' },
+      },
+      {
+        id: 'semester-cost',
+        heading: 'Как рассчитать бюджет на один семестр?',
+        paragraphs: ['Узнайте плату за выбранный семестр. При обмене проверьте, какому вузу вы платите. Умножьте месячную аренду на срок договора и добавьте питание, транспорт, страховку и дорогу.',
+          'Например, при аренде €300 в месяц договор на пять месяцев обойдётся в €1 500, даже если занятия идут четыре месяца. Это условный пример только для жилья.'],
       },
       {
         heading: 'Соберите расходы за полный год',

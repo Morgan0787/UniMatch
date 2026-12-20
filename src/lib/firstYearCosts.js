@@ -88,12 +88,29 @@ export function bindFirstYearCalculator(root) {
     link.setAttribute('href', url.pathname + url.search);
   };
   const submit = event => event.preventDefault();
+  const links = root.closest('main')?.querySelectorAll('[data-budget-example]') || [];
+  const choose = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    select.value = event.currentTarget.dataset.budgetExample;
+    update();
+    select.focus({ preventScroll: true });
+  };
+  links.forEach(link => {
+    link.hidden = false;
+    link.addEventListener('click', choose);
+  });
   root.addEventListener('input', update);
   root.addEventListener('change', update);
   root.addEventListener('submit', submit);
   window.addEventListener('unimatch:currency', update);
   update();
-  return () => { root.removeEventListener('input', update); root.removeEventListener('change', update); root.removeEventListener('submit', submit); window.removeEventListener('unimatch:currency', update); };
+  return () => {
+    links.forEach(link => link.removeEventListener('click', choose));
+    root.removeEventListener('input', update);
+    root.removeEventListener('change', update);
+    root.removeEventListener('submit', submit);
+    window.removeEventListener('unimatch:currency', update);
+  };
 }
 
 if (typeof document !== 'undefined') document.querySelectorAll('[data-first-year]').forEach(bindFirstYearCalculator);

@@ -102,7 +102,10 @@ function guideSections(guide, institutions, countryHubs) {
   const isTuition = key === 'study-abroad-costs';
   if (!isTuition && key !== 'ielts-for-study-abroad') return guide.sections;
   const makeSection = isTuition ? tuitionSection : ieltsSection;
-  const generated = [false, true].map(historical => makeSection(copy, guide.language, institutions, countryHubs, historical)).filter(Boolean);
+  const generated = [false, true].map(historical => {
+    const section = makeSection(copy, guide.language, institutions, countryHubs, historical);
+    return section && isTuition && !historical ? { ...section, id: 'tuition-by-country' } : section;
+  }).filter(Boolean);
   const ru = guide.language === 'ru';
   const action = isTuition
     ? (ru ? 'Сравнить годовую стоимость обучения' : 'Compare annual tuition')
@@ -134,6 +137,13 @@ const countryLabels = {
     Switzerland: 'Швейцария', 'United Kingdom': 'Великобритания', 'United States': 'США',
   },
 };
+function budgetSummary(rows, language) {
+  const totals = Object.fromEntries(rows.map(row => [row.preset, row.cells[3]]));
+  return language === 'ru'
+    ? `Обучение и жизнь на первом курсе в наших примерах обходятся примерно в ${totals.bucharest} в Бухаресте, ${totals.bristol} в Бристоле и ${totals.dublin} в Дублине. В Бухаресте учтены девять месяцев с общежитием, без перелёта и лета.`
+    : `First-year tuition and living costs in our examples are about ${totals.bucharest} in Bucharest, ${totals.bristol} in Bristol and ${totals.dublin} in Dublin. Bucharest covers nine months with a dorm place, excluding flights and summer.`;
+}
+
 function countryCell(row, countryHubs, language) {
   const href = countryHubs.get(row.name);
   const label = countryLabels[language]?.[row.name] || row.name;
@@ -587,8 +597,10 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
     if (alternates?.en) alternates['x-default'] = alternates.en;
     const costs = yearExamples && guide.translationKey === 'study-abroad-costs';
     const article = costs ? { ...guide, sections: guide.sections.map((s, i) =>
-      i ? s : { ...s, table: { ...s.table, rows: yearBudgetRows(yearExamples) } }) } : guide;
-    articles.push(page(path, heading, intro, [home, { ...guideIndex, label: guideIndexLabels[language] }], guideSections(article, institutions, countryHubs), {
+      i ? s : { ...s, table: { ...s.table, rows: yearBudgetRows(yearExamples, language) } }) } : guide;
+    const summary = guide.translationKey === 'study-abroad-costs' ? budgetSummary(article.sections[0].table.rows, language) : intro;
+    articles.push(page(path, heading, summary, [home, { ...guideIndex, label: guideIndexLabels[language] }], guideSections(article, institutions, countryHubs), {
+      ...(summary !== intro ? { description: intro } : {}),
       ...(costs ? { calculatorPresets: calculatorPresets(yearExamples) } : {}),
       language, actions: [{ ...survey, label: surveyLabels[language] }, { href: catalogPath(language), label: guideCatalogLabels[language] }],
       ...(alternates ? { alternates } : {}),
@@ -746,14 +758,13 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
   const emittedPaths = new Set(pages.map(entry => entry.path));
   const polandGuidePath = '/countries/poland';
   if (emittedPaths.has(polandGuidePath)) {
-    const costGuide = articles.find(article => article.path === '/guides/study-abroad-costs');
     const poland = destinations.find(dest => dest.path === polandGuidePath);
-    if (costGuide && poland.sections.some(section => section.id === 'wroclaw-budget')) {
-      costGuide.sections.splice(1, 0, {
-        heading: 'How much should I budget for one semester?',
-        paragraphs: ['Use the fee for the term you will attend. Multiply the monthly rent by the months in your housing contract, then add travel and any compulsory fees. If you are going on exchange, ask whether you still pay tuition at home before adding the host university’s fee.'],
-        links: [{ href: polandGuidePath + '#wroclaw-budget', label: 'See a semester budget for tuition and housing in Wrocław' }],
-      });
+    if (poland.sections.some(section => section.id === 'wroclaw-budget')) {
+      for (const article of articles) {
+        const semester = article.sections.find(section => section.id === 'semester-cost');
+        if (semester) semester.links = [{ href: polandGuidePath + '#wroclaw-budget', label: article.language === 'ru'
+          ? 'Обучение и жильё во Вроцлаве за семестр (на английском)' : 'See a semester budget for tuition and housing in Wrocław' }];
+      }
     }
     for (const article of articles.filter(entry => entry.language === 'en'
       && entry.sections.some(section => [section.heading, ...(section.paragraphs || [])].join(' ').includes('Poland')))) {

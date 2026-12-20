@@ -179,6 +179,12 @@ for (const file of builtPages) {
     const published = html.match(/data-presets="([^"]+)"/)?.[1];
     assert.ok(published, route);
     assert.deepEqual(JSON.parse(published.replaceAll('&quot;', '"')), presets, route);
+    assert.deepEqual([...html.matchAll(/data-budget-example="([^"]+)"/g)].map(match => match[1]),
+      ['bucharest', 'dublin', 'bristol', 'manchester'], route);
+    assert.ok(html.includes('href="#semester-cost"') && html.includes('id="semester-cost"'), route);
+    assert.equal(html.includes('href="#tuition-by-country"'), html.includes('id="tuition-by-country"'), route);
+    assert.doesNotMatch(html.match(/<meta name="description"[^>]+>/)?.[0] || '', /Bristol|Бристол/);
+    assert.ok(html.includes('€9,482') && html.includes('€6,882'), route);
   }
   if (route === '/countries/poland' && bodyMarkup.includes('id="wroclaw-budget"')) {
     assert.ok(html.includes('data-semester') && html.includes('firstYearCosts-') && html.includes('12,600 PLN'));

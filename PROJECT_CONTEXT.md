@@ -1,5 +1,9 @@
 # UniMatch — Project Context
 
+## 2026-12-20 · First-year examples
+
+Migration `publish_versioned_first_year_cost_examples` imported four existing editorial scenarios. Verified four published rows, two exact programme links, RLS and read-only access for both public roles. No exact reviewed catalogue match was established for POLITEHNICA Bucharest or Trinity College Dublin. Both remain unlinked. This supersedes local-only storage for the [first-year calculator](docs/study-costs.md). The source review dates were not reset by this import.
+
 ## 2026-12-20 · Polish cost references
 
 Supabase migration `add_study_cost_references_and_poland_2026` added `public.study_cost_references`. The live inventory contained 2,063 university rows, 104 published programme catalogues and 13 published Polish institutions. Ten reviewed programmes each matched one parent by institution, programme, name, degree, language and field. All ten published records matched the input JSON after import, including the two changing rent schedules. The university count remained 2,063. No existing university, account or feedback records were written. The two confirmed study cities and eight candidate locations remain distinct.

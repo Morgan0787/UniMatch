@@ -6,7 +6,13 @@ The existing programme catalogue supplies admissions, matching and annual tuitio
 
 - The network build reads [reviewed records](../scripts/lib/study-costs.mjs) using the anonymous client and verifies the ten expected programme identities. [Polish guides](../scripts/poland-admissions.mjs) and the Wrocław semester calculator consume that snapshot. A missing or invalid batch fails the network build. Rebuild after publishing a revision. The build reports overdue reviews without changing source dates.
 - Search cards and survey results request the [housing subset](../src/lib/studyHousing.js) once per query cache, with a 30-minute freshness window. An unavailable, ambiguous or invalid price is omitted. Both institution and programme IDs must match. No housing data enters ranking or filters.
-- The [initial locations and housing](qa/poland-locations.json) and [tuition](qa/poland-tuition.json) are import and regression fixtures. Editorial explanations, the exchange-rate snapshot and non-Polish calculator presets remain in the repository.
+- The [initial locations and housing](qa/poland-locations.json) and [tuition](qa/poland-tuition.json) are import and regression fixtures. Editorial explanations and the exchange-rate snapshot remain in the repository.
+
+## First-year scenarios
+
+The separate [first-year table](../scripts/supabase-first-year-examples.sql) stores tuition, currency, living estimates, billing scope, sources and review dates for four examples. Bristol and Manchester link to existing programmes. Bucharest and Dublin remain standalone. The import date records a transfer of existing examples and does not imply a new source review. These rows never create an admissions match.
+
+The [loader and initial SQL generator](../scripts/lib/year-examples.mjs) guard the figures quoted in the English and Russian copy against unreviewed changes. The network build embeds the calculated presets in both guides and renders three comparable annual rows. Bucharest has a nine-month estimate and appears only in the calculator. When publishing a correction, retain the previous revision and review the [editorial fixture](../src/lib/firstYearExamples.json), source links and both language versions together. Run `node scripts/check-first-year-costs.mjs` and the protected SEO checks. The calculator uses only tuition for its catalogue link.
 
 ## Import and checks
 

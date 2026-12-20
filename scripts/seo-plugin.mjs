@@ -7,7 +7,7 @@ import { getSeo, PUBLIC_PATHS, PRIVATE_PATHS, SITE_URL } from '../src/lib/seo.js
 import { getUniversityPhoto } from '../src/lib/admissions/presentation.js';
 import { catalogContent, catalogLanguage, catalogPath, CATALOG_LANGUAGES, DiscoveryContent, PublicEntryContent } from '../src/lib/discoveryContent.js';
 import { buildAppFallback, buildDiscoveryPages } from './seo-pages.mjs';
-import { loadSeoCatalogPreview, loadSeoInstitutions, publicCatalogEnabled } from './seo-catalog.mjs';
+import { loadSeoCatalogPreview, loadDiscoveryData, publicCatalogEnabled } from './seo-catalog.mjs';
 import { assertProtectedSeoPaths } from './seo-route-protection.mjs';
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -143,11 +143,11 @@ export default function seoPlugin() {
           const parsedUrl = env.VITE_SUPABASE_URL ? new URL(env.VITE_SUPABASE_URL) : null;
           supabaseOrigin = parsedUrl?.protocol === 'https:' ? parsedUrl.origin : null;
         } catch { supabaseOrigin = null; }
-        const [institutions, preview] = await Promise.all([
-          loadSeoInstitutions(env),
+        const [{ institutions, yearExamples }, preview] = await Promise.all([
+          loadDiscoveryData(env),
           loadSeoCatalogPreview(env).catch(() => null),
         ]);
-        discovery = buildDiscoveryPages(institutions);
+        discovery = buildDiscoveryPages(institutions, undefined, yearExamples);
         publicPaths = [...basePaths, ...discovery.pages.map(page => page.path)];
         if (publicCatalogEnabled(env)) assertProtectedSeoPaths(publicPaths);
         catalogPreview = preview;

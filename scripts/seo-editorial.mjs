@@ -1,3 +1,4 @@
+import examples from '../src/lib/firstYearExamples.json' with { type: 'json' };
 // Editorial records are opt-in. A draft is never emitted or linked.
 const CHECKED_DATE = 'Checked 22 November 2026';
 
@@ -182,15 +183,12 @@ function budgetRow(name, currency, tuition, living, max, feePage, livingPage, in
     range(tuition + living, tuition + max),
   ] };
 }
-const firstYearBudgetRows = [
-  budgetRow('UWE Bristol', 'GBP', 17500, 14000, 15000, uweComputerScience,
-    'https://www.uwe.ac.uk/courses/fees', 'gb-university-of-west-of-england'),
-  budgetRow('University of Manchester', 'GBP', 39700, 15030, 15030, manchesterComputerScience,
-    'https://www.manchester.ac.uk/study/undergraduate/fees-and-funding/cost-of-living/', 'oc90-001'),
-  budgetRow({ label: 'Trinity College Dublin', href: 'https://www.tcd.ie/courses/undergraduate/courses/computer-science/' },
-    'EUR', 30450, 19937, 29050, 'https://www.tcd.ie/courses/undergraduate/fees/',
-    'https://www.tcd.ie/study/international/welcome/cost-of-living/'),
-];
+export function yearBudgetRows(rows) {
+  return rows.filter(row => row.code !== 'bucharest').map(row => budgetRow(
+    row.code === 'dublin' ? { label: row.name, href: row.sources[2] } : row.name,
+    row.currency, row.tuition, row.living.min, row.living.max, row.sources[0], row.sources[1], row.institution_id));
+}
+const firstYearBudgetRows = yearBudgetRows(examples);
 
 const ieltsExampleRows = [
   { institutionSlug: 'gb-university-of-west-of-england', cells: [{ label: 'UWE Bristol', href: uweComputerScience }, '6.0', '5.5'] },

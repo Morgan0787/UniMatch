@@ -4,7 +4,8 @@ import { catalogPath, homeHero, LANGUAGE_NAMES } from '../src/lib/discoveryConte
 import { normalizeIntakeText } from '../src/lib/admissions/factPresentation.js';
 import { namedPublicSources } from '../src/lib/admissions/sourcePresentation.js';
 import { canonicalCountry } from '../src/lib/universityGeography.js';
-import { countries, guides } from './seo-editorial.mjs';
+import { countries, guides, yearBudgetRows } from './seo-editorial.mjs';
+import { calculatorPresets } from '../src/lib/firstYearCosts.js';
 
 const home = { href: '/', label: 'UniMatch' };
 const catalog = { href: '/Search', label: 'Explore and compare universities' };
@@ -551,7 +552,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   });
 }
 
-export function buildDiscoveryPages(institutions, editorial = guides) {
+export function buildDiscoveryPages(institutions, editorial = guides, yearExamples = null) {
   const profiles = [];
   const destinations = [];
   const study = [];
@@ -584,7 +585,11 @@ export function buildDiscoveryPages(institutions, editorial = guides) {
     const alternates = alternateEntries.length > 1
       ? Object.fromEntries(alternateEntries.map(entry => [entry.language, `${entry.language === 'en' ? '' : `/${entry.language}`}/guides/${entry.slug}`])) : null;
     if (alternates?.en) alternates['x-default'] = alternates.en;
-    articles.push(page(path, heading, intro, [home, { ...guideIndex, label: guideIndexLabels[language] }], guideSections(guide, institutions, countryHubs), {
+    const costs = yearExamples && guide.translationKey === 'study-abroad-costs';
+    const article = costs ? { ...guide, sections: guide.sections.map((s, i) =>
+      i ? s : { ...s, table: { ...s.table, rows: yearBudgetRows(yearExamples) } }) } : guide;
+    articles.push(page(path, heading, intro, [home, { ...guideIndex, label: guideIndexLabels[language] }], guideSections(article, institutions, countryHubs), {
+      ...(costs ? { calculatorPresets: calculatorPresets(yearExamples) } : {}),
       language, actions: [{ ...survey, label: surveyLabels[language] }, { href: catalogPath(language), label: guideCatalogLabels[language] }],
       ...(alternates ? { alternates } : {}),
       schema: [{

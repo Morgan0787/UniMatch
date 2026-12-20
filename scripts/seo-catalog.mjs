@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { dueForReview, loadStudyCosts, seed } from './lib/study-costs.mjs';
 import { winterRent } from '../src/lib/studyHousing.js';
+import { loadYearExamples } from './lib/year-examples.mjs';
 import { loadPublicCatalog } from '../src/lib/admissions/catalog.js';
 import { describePublicFact, normalizeIntakeText } from '../src/lib/admissions/factPresentation.js';
 import { loadUniversityCatalog } from '../src/lib/catalogRepository.js';
@@ -301,7 +302,11 @@ export function publicCatalogEnabled(env) {
 
 /** Load current public catalog data for static SEO generation, or [] when offline. */
 export async function loadSeoInstitutions(env = process.env) {
-  if (!publicCatalogEnabled(env)) return [];
+  return (await loadDiscoveryData(env)).institutions;
+}
+
+export async function loadDiscoveryData(env = process.env) {
+  if (!publicCatalogEnabled(env)) return { institutions: [], yearExamples: null };
 
   const url = env.VITE_SUPABASE_URL;
   const anonKey = env.VITE_SUPABASE_ANON_KEY;
@@ -322,16 +327,17 @@ export async function loadSeoInstitutions(env = process.env) {
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    const [adapted, references] = await Promise.all([
+    const [adapted, references, yearExamples] = await Promise.all([
       loadPublicCatalog(client, { signal: controller.signal, table }),
       loadStudyCosts(client, controller.signal),
+      loadYearExamples(client, controller.signal),
     ]);
     const projected = projectSeoInstitutions(adapted, references);
     if (projected.filter(row => row.studyCost).length !== references.length
       || references.some(ref => !winterRent(ref.housing))) throw Error('study_cost_reference_mismatch');
     const due = dueForReview(references);
     if (due.length) console.warn('Study costs due for source review:', due.join(', '));
-    return projected;
+    return { institutions: projected, yearExamples };
   } catch {
     throw new Error('catalog_load_failed');
   } finally {

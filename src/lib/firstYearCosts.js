@@ -1,5 +1,6 @@
 import { toUsd, getDisplayCurrency, convertCurrency, formatMoney } from './tuitionCurrency.js';
 import rates from './tuitionExchangeRates.json' with { type: 'json' };
+import examples from './firstYearExamples.json' with { type: 'json' };
 
 export const costFields = ['tuition', 'housing', 'food', 'transport', 'insurance', 'oneOff'];
 export function displayEquivalent(amount, currency, language = 'en') {
@@ -8,14 +9,18 @@ export function displayEquivalent(amount, currency, language = 'en') {
   const converted = convertCurrency(amount, currency, target);
   return converted == null ? '' : ' ≈ ' + formatMoney(converted, target, language);
 }
-export const presets = {
-  // POLITEHNICA CPV, Oct–Jun. Replace the guide's housing line with the dated fee.
-  bucharest: { currency: 'EUR', tuition: 2600,
-    living: Math.round(9 * (560 / rates.perEuro.RON + 300 + 30 + 20 + 10 + 200 + 100)) },
-  bristol: { currency: 'GBP', tuition: 17500, living: 14500 },
-  manchester: { currency: 'GBP', tuition: 39700, living: 15030 },
-  dublin: { currency: 'EUR', tuition: 30450, living: 24493.5 },
-};
+export function calculatorPresets(rows) {
+  return Object.fromEntries(rows.map(({ code, currency, tuition, living }) => {
+    const estimate = code === 'bucharest'
+      ? Math.round(living.months * (living.housingRON / rates.perEuro.RON +
+        Object.values(living.monthlyEUR).reduce((sum, n) => sum + n, 0)))
+      : (living.min + living.max) / 2;
+    if (!Number.isFinite(estimate) || estimate < 0 || !Number.isFinite(tuition) || tuition < 0)
+      throw Error('invalid_first_year_estimate');
+    return [code, { currency, tuition, living: estimate }];
+  }));
+}
+export const presets = calculatorPresets(examples);
 
 /** Empty values remain unknown. */
 export function calculateFirstYear(values) {
@@ -27,12 +32,13 @@ export function calculateFirstYear(values) {
 }
 
 export function bindFirstYearCalculator(root) {
+  const published = root.dataset.presets ? JSON.parse(root.dataset.presets) : presets;
   const field = name => root.elements.namedItem(name);
   const select = field('preset');
   let currency = 'GBP';
   let current = '';
   const update = () => {
-    const preset = presets[select.value];
+    const preset = published[select.value];
     if (current !== select.value) {
       current = select.value;
       currency = preset?.currency || 'USD';

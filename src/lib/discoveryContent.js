@@ -36,7 +36,7 @@ function SemesterBudget(example) {
 /** @typedef {{
  * path: string, language: string, heading: string, intro: string,
  * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[], catalogHref?: string,
- * universityId?: string, title?: string, description?: string,
+ * universityId?: string, title?: string, description?: string, calculatorPresets?: typeof import('./firstYearCosts.js').presets,
  * schema?: Record<string, unknown>[], alternates?: Record<string, string>
  * }} DiscoveryPage */
 
@@ -169,7 +169,7 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
           }, LANGUAGE_NAMES[lang] || lang))))),
       page.path && showCalculator && h('a', { href: '#calculator', className: 'discovery-link inline-block mb-6' }, page.language === 'ru' ? 'Рассчитать расходы на первый год' : 'Calculate your first-year costs'),
       h(DiscoverySections, { sections: showCalculator ? page.sections.slice(0, 1) : page.sections, cards: directory || guideDirectory }),
-      showCalculator && h(FirstYearCalculator, { language: page.language, standalone }),
+      showCalculator && h(FirstYearCalculator, { language: page.language, standalone, examples: page.calculatorPresets }),
       showCalculator && h(DiscoverySections, { sections: page.sections.slice(1) }),
       guide && actions ? h('div', { className: 'discovery-guide-actions' }, actions) : actions,
       children));

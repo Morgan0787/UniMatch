@@ -4,26 +4,47 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { importSql, revisionSql } from './study-cost-import.mjs';
 import { seed } from './lib/study-costs.mjs';
+import { initialExamples, loadYearExamples, yearExampleSql } from './lib/year-examples.mjs';
 
 const { PGlite } = createRequire(new URL('../.tmp/um-postgres/package.json', import.meta.url))('@electric-sql/pglite');
 const db = new PGlite();
 const read = path => readFileSync(path, 'utf8');
-const rows = process.argv[2] ? JSON.parse(read(process.argv[2])).filter(r => r.country === 'Poland') :
+const rows = process.argv[2] ? JSON.parse(read(process.argv[2])) :
   seed.map(({ institution_id, programme_id, location }) => ({
     id: crypto.randomUUID(), catalog: { institutionId: institution_id, state: 'published', programmes: [{
       id: programme_id, name: { value: location.name }, field: { value: location.field ?? 'computer_science' },
       degree: { value: { level: 'Bachelor' } }, teachingLanguage: { value: 'English' },
     }] },
   }));
+if (!process.argv[2]) for (const item of initialExamples.filter(row => row.institution_id)) {
+  rows.push({ id: crypto.randomUUID(), country: 'United Kingdom', catalog: {
+    state: 'published', institutionId: item.institution_id, programmes: [{ id: item.programme_id }],
+  } });
+}
 const count = async () => (await db.query('select count(*)::int as n from public.study_cost_references')).rows[0].n;
 try {
   await db.exec(`create role anon; create role authenticated;
     create table public.universities(id uuid primary key, country text, admission_requirements jsonb);
     grant select on public.universities to anon, authenticated;`);
   for (const row of rows) await db.query('insert into public.universities values ($1,$2,$3)',
-    [row.id, 'Poland', JSON.stringify({ unimatch_catalog_v1: row.catalog })]);
+    [row.id, row.country || 'Poland', JSON.stringify({ unimatch_catalog_v1: row.catalog })]);
   const snapshot = async () => (await db.query('select * from public.universities order by id')).rows;
   const before = await snapshot();
+  await db.exec(read(new URL('./supabase-first-year-examples.sql', import.meta.url)));
+  await db.exec(yearExampleSql());
+  await db.exec(yearExampleSql());
+  for (const role of ['anon', 'authenticated']) {
+    await db.exec('set role ' + role);
+    const { rows: costs } = await db.query('select to_jsonb(t) as item from public.first_year_cost_examples t');
+    const data = costs.map(row => row.item);
+    const fake = { from() { return this; }, select() { return this; }, eq() { return this; }, in() { return this; },
+      abortSignal() { return { count: data.length, data }; } };
+    assert.deepEqual(await loadYearExamples(fake), initialExamples);
+    data[0].tuition++;
+    await assert.rejects(loadYearExamples(fake), /review_first_year_copy/);
+    await assert.rejects(db.exec('update public.first_year_cost_examples set published=false'), /permission denied/);
+    await db.exec('reset role');
+  }
   await db.exec(read(new URL('./supabase-study-cost-references.sql', import.meta.url)));
   const changed = structuredClone(seed);
   changed.at(-1).location.name = 'Missing programme';

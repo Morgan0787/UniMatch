@@ -1,0 +1,46 @@
+[
+  {
+    "code": "bristol",
+    "name": "UWE Bristol",
+    "institution_id": "gb-university-of-west-of-england",
+    "programme_id": "gb-uwe-computer-science",
+    "scope": "International Computer Science, 2027 entry. Academic-year living estimate with mid-range housing.",
+    "currency": "GBP",
+    "tuition": 17500,
+    "living": { "min": 14000, "max": 15000 },
+    "sources": ["https://courses.uwe.ac.uk/G400/2027/computer-science", "https://www.uwe.ac.uk/courses/fees"]
+  },
+  {
+    "code": "manchester",
+    "name": "University of Manchester",
+    "institution_id": "oc90-001",
+    "programme_id": "oc90-001-computer-science-bsc-2027",
+    "scope": "International Computer Science, 2027 entry. 2026/27 living estimate for 41 weeks.",
+    "currency": "GBP",
+    "tuition": 39700,
+    "living": { "min": 15030, "max": 15030, "housing": 8290, "groceries": 2500, "takeaways": 510, "travel": 700, "other": 3030 },
+    "sources": ["https://www.manchester.ac.uk/study/undergraduate/courses/2027/00560/bsc-computer-science/all-content/", "https://www.manchester.ac.uk/study/undergraduate/fees-and-funding/cost-of-living/"]
+  },
+  {
+    "code": "dublin",
+    "name": "Trinity College Dublin",
+    "institution_id": null,
+    "programme_id": null,
+    "scope": "First-year non-EU Computer Science, 2027/28. Undergraduate living estimate includes flights, health insurance and immigration.",
+    "currency": "EUR",
+    "tuition": 30450,
+    "living": { "min": 19937, "max": 29050 },
+    "sources": ["https://www.tcd.ie/courses/undergraduate/fees/", "https://www.tcd.ie/study/international/welcome/cost-of-living/", "https://www.tcd.ie/courses/undergraduate/courses/computer-science/"]
+  },
+  {
+    "code": "bucharest",
+    "name": "POLITEHNICA Bucharest",
+    "institution_id": null,
+    "programme_id": null,
+    "scope": "Self-funded non-EU FILS bachelor, 2026/27. CPV housing if allocated. October to June, excluding summer and flights.",
+    "currency": "EUR",
+    "tuition": 2600,
+    "living": { "months": 9, "housingRON": 560, "monthlyEUR": { "food": 300, "travel": 30, "booksAndPhone": 30, "leisureAndOther": 300 } },
+    "sources": ["https://fils.upb.ro/ro/2026/09/08/taxe-pentru-anul-universitar-2026-2027/", "https://apply.upb.ro/assets/guide/2026/practical-guide-en.pdf#page=9", "https://fsa.upb.ro/wp-content/uploads/2026/09/anexa-1-anunt-cazare-2026-tarife-straini.pdf"]
+  }
+]

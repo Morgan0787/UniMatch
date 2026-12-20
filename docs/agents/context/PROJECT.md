@@ -18,7 +18,7 @@ UniMatch helps Central Asian students find universities in Europe, the US, and A
 
 ## Stack and deployment
 
-- Supabase stores versioned Polish housing and tuition references in `study_cost_references`. See [cost sources and publication](../../study-costs.md) for the difference between an editorial example and an admissions condition.
+- Supabase stores versioned Polish housing and tuition references in `study_cost_references` and four first-year scenarios in `first_year_cost_examples`. See [cost sources and publication](../../study-costs.md) for the difference between an editorial example and an admissions condition.
 
 - Organic discovery is live on `getunimatch.app`. Vite emits static university profiles from the validated anonymous publication feed, selected country and subject pages, editorial guides and EN/RU/UZ catalog variants. See [SEO publishing and verification](../../seo.md) for the production release and Search Console status.
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DiscoverySections } from '../src/lib/discoveryContent.js';
+import { presets } from '../src/lib/firstYearCosts.js';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -175,6 +176,9 @@ for (const file of builtPages) {
 
   if (route === '/guides/study-abroad-costs' || route === '/ru/guides/skolko-stoit-uchitsya-za-rubezhom') {
     assert.ok(html.includes('data-first-year') && html.includes('href="#calculator"') && html.includes('firstYearCosts-'), route);
+    const published = html.match(/data-presets="([^"]+)"/)?.[1];
+    assert.ok(published, route);
+    assert.deepEqual(JSON.parse(published.replaceAll('&quot;', '"')), presets, route);
   }
   if (route === '/countries/poland' && bodyMarkup.includes('id="wroclaw-budget"')) {
     assert.ok(html.includes('data-semester') && html.includes('firstYearCosts-') && html.includes('12,600 PLN'));

@@ -1,5 +1,5 @@
 import { createElement as h, useEffect, useRef } from 'react';
-import { bindFirstYearCalculator } from './firstYearCosts.js';
+import { bindFirstYearCalculator, presets } from './firstYearCosts.js';
 
 const copy = {
   en: { title: 'Estimate your first year', intro: 'Choose a university example to see an estimate immediately. Adjust the amounts if you have your own quotes.', city: 'Starting example', manual: 'Custom budget', labels: ['Tuition', 'Housing', 'Food', 'Transport', 'Insurance', 'Additional one-off costs'], living: 'Living costs (combined)', aid: 'First-year financial aid', confirmed: 'Aid is confirmed', total: 'Estimated first-year cost', missing: 'Still to check', complete: 'All categories entered.', catalog: 'Find programmes within my tuition budget', sources: ['Bristol · 2027 tuition, academic-year living estimate £14,000–£15,000 including housing.', 'Manchester · 2027 tuition, 2026/27 living estimate £15,030 including £8,290 housing for 41 weeks and £6,740 other costs.', 'Dublin · 2027/28 non-EU tuition, living estimate €19,937–€29,050 including flights, insurance and immigration.'] },
@@ -11,22 +11,22 @@ const sources = [
   ['dublin', 'https://www.tcd.ie/study/international/welcome/cost-of-living/'],
 ];
 
-export function FirstYearCalculator({ language = 'en', standalone = false }) {
+export function FirstYearCalculator({ language = 'en', standalone = false, examples = presets }) {
   const c = copy[language] || copy.en;
   const form = useRef(null);
   useEffect(() => {
     if (!standalone && form.current) return bindFirstYearCalculator(form.current);
   }, [standalone]);
   const input = (name, label) => h('label', { key: name }, label,
-    h('input', { name, type: 'number', min: 0, step: 'any', defaultValue: name === 'tuition' ? 17500 : name === 'living' ? 14500 : undefined, inputMode: 'decimal', 'data-label': label }));
+    h('input', { name, type: 'number', min: 0, step: 'any', defaultValue: name === 'tuition' ? examples.bristol.tuition : name === 'living' ? examples.bristol.living : undefined, inputMode: 'decimal', 'data-label': label }));
   return h('section', { id: 'calculator', className: 'first-year-calculator' },
     h('h2', null, c.title), h('p', null, c.intro),
-    h('form', { ref: form, 'data-first-year': '', 'data-missing': c.missing, 'data-complete': c.complete },
+    h('form', { ref: form, 'data-first-year': '', 'data-presets': JSON.stringify(examples), 'data-missing': c.missing, 'data-complete': c.complete },
       h('label', null, c.city, h('select', { name: 'preset', defaultValue: 'bristol' },
         ['UWE Bristol', 'POLITEHNICA Bucharest', 'University of Manchester', 'Trinity College Dublin', c.manual].map((label, i) =>
           h('option', { key: label, value: ['bristol', 'bucharest', 'manchester', 'dublin', 'manual'][i] }, label)))),
       h('div', { className: 'first-year-estimate', 'aria-live': 'polite' },
-        h('span', null, c.total), h('strong', { 'data-total': '' }, '£32,000'),
+        h('span', null, c.total), h('strong', { 'data-total': '' }, '£' + (examples.bristol.tuition + examples.bristol.living).toLocaleString('en-GB')),
         h('small', { 'data-breakdown': '' }),
         h('small', { 'data-missing': '' }, c.missing)),
       h('div', { 'data-source': 'bucharest', hidden: true },

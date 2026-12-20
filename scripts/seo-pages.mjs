@@ -139,7 +139,7 @@ function countryCell(row, countryHubs, language) {
   return href ? { label, href } : label;
 }
 
-function metricSection({ heading, intro, columns, count, note, footnote, valueOf, format }, language, institutions, countryHubs) {
+function metricSection({ heading, intro, columns, count, note, footnote, valueOf, format, currency }, language, institutions, countryHubs) {
   const stats = countryStats(institutions, valueOf);
   const rows = stats.filter(row => row.withValue > 0)
     .map(row => ({ ...row, country: countryCell(row, countryHubs, language) }))
@@ -154,6 +154,7 @@ function metricSection({ heading, intro, columns, count, note, footnote, valueOf
       compact: true,
       columns,
       rows: rows.map(row => ({
+        ...(currency ? { quotes: { 2: { currency, amount: row.min, max: row.max } } } : {}),
         cells: [
           row.country,
           count(row),
@@ -180,6 +181,7 @@ function tuitionSection(copy, language, institutions, countryHubs, historical) {
       return tuition.usd;
     },
     format: USD[language].format,
+    currency: 'USD',
   }, language, institutions, countryHubs);
 }
 
@@ -313,6 +315,7 @@ function uweCourseFacts(item) {
     tuition: {
       ...item.tuition,
       value: '£17,500 per year',
+      quote: { amount: 17500, currency: 'GBP' },
       notice: '2027/28 international fee',
       status: 'current_verified',
       generalAudience: false,
@@ -367,14 +370,16 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
       ? { emphasis: 2 + factColumns.findIndex(column => column.header === 'Tuition') } : {}),
     columns: ['Programme', 'Degree', ...factColumns.map(column => column.header)],
     rows: institution.programmes.map(item => {
+      const tuitionIndex = factColumns.findIndex(column => column.header === 'Tuition');
+      const quotes = item.tuition?.quote && tuitionIndex >= 0 ? { [2 + tuitionIndex]: item.tuition.quote } : undefined;
       if (uweCourse(item)) {
-        const usd = Number.isFinite(item.tuition.usd) ? ` (~${USD.en.format(item.tuition.usd)} USD)` : '';
         const facts = {
-          Tuition: { label: `${item.tuition.value}${usd} · ${item.tuition.notice}`, href: uweComputerScience2027 + '#fees' },
+          Tuition: { label: `${item.tuition.value} · ${item.tuition.notice}`, href: uweComputerScience2027 + '#fees' },
           'Language requirement': { label: item.languageRequirement.value, href: uweComputerScience2027 + '#entry' },
           'Academic requirement': { label: 'Typical UK offer: 112 UCAS points. Check requirements for your qualification.', href: uweComputerScience2027 + '#entry' },
         };
         return {
+          quotes,
           cells: [
             item.name,
             item.degree,
@@ -392,6 +397,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
       const notes = [...new Set(noteFacts.map(([, notice]) => notice))]
         .map(notice => `${noteFacts.filter(([, text]) => text === notice).map(([label]) => label).join(' and ')}: ${notice}`);
       return {
+        quotes,
         cells: [
           item.name,
           item.degree || 'Not published',

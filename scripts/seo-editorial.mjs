@@ -169,25 +169,27 @@ export const countries = {
 const uweComputerScience = 'https://courses.uwe.ac.uk/G400/2027/computer-science';
 const manchesterComputerScience = 'https://www.manchester.ac.uk/study/undergraduate/courses/2027/00560/bsc-computer-science/all-content/';
 
+function budgetRow(name, currency, tuition, living, max, feePage, livingPage, institutionSlug) {
+  const format = new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: 0 }).format;
+  const range = (low, high) => low === high ? format(low) : format(low) + '–' + format(high);
+  const quotes = {
+    1: { currency, amount: tuition },
+    2: { currency, amount: living, max },
+    3: { currency, amount: tuition + living, max: tuition + max },
+  };
+  return { institutionSlug, quotes, cells: [
+    name, { label: format(tuition), href: feePage }, { label: range(living, max), href: livingPage },
+    range(tuition + living, tuition + max),
+  ] };
+}
 const firstYearBudgetRows = [
-  { institutionSlug: 'gb-university-of-west-of-england', cells: [
-    'UWE Bristol',
-    { label: '£17,500', href: uweComputerScience },
-    { label: '£14,000–£15,000', href: 'https://www.uwe.ac.uk/courses/fees' },
-    '£31,500–£32,500',
-  ] },
-  { institutionSlug: 'oc90-001', cells: [
-    'University of Manchester',
-    { label: '£39,700', href: manchesterComputerScience },
-    { label: '£15,030', href: 'https://www.manchester.ac.uk/study/undergraduate/fees-and-funding/cost-of-living/' },
-    '£54,730',
-  ] },
-  { cells: [
-    { label: 'Trinity College Dublin', href: 'https://www.tcd.ie/courses/undergraduate/courses/computer-science/' },
-    { label: '€30,450', href: 'https://www.tcd.ie/courses/undergraduate/fees/' },
-    { label: '€19,937–€29,050', href: 'https://www.tcd.ie/study/international/welcome/cost-of-living/' },
-    '€50,387–€59,500',
-  ] },
+  budgetRow('UWE Bristol', 'GBP', 17500, 14000, 15000, uweComputerScience,
+    'https://www.uwe.ac.uk/courses/fees', 'gb-university-of-west-of-england'),
+  budgetRow('University of Manchester', 'GBP', 39700, 15030, 15030, manchesterComputerScience,
+    'https://www.manchester.ac.uk/study/undergraduate/fees-and-funding/cost-of-living/', 'oc90-001'),
+  budgetRow({ label: 'Trinity College Dublin', href: 'https://www.tcd.ie/courses/undergraduate/courses/computer-science/' },
+    'EUR', 30450, 19937, 29050, 'https://www.tcd.ie/courses/undergraduate/fees/',
+    'https://www.tcd.ie/study/international/welcome/cost-of-living/'),
 ];
 
 const ieltsExampleRows = [

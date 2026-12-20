@@ -1,7 +1,13 @@
-import { toUsd } from './tuitionCurrency.js';
+import { toUsd, getDisplayCurrency, convertCurrency, formatMoney } from './tuitionCurrency.js';
 import rates from './tuitionExchangeRates.json' with { type: 'json' };
 
 export const costFields = ['tuition', 'housing', 'food', 'transport', 'insurance', 'oneOff'];
+export function displayEquivalent(amount, currency, language = 'en') {
+  const target = getDisplayCurrency();
+  if (target === currency) return '';
+  const converted = convertCurrency(amount, currency, target);
+  return converted == null ? '' : ' ≈ ' + formatMoney(converted, target, language);
+}
 export const presets = {
   // POLITEHNICA CPV, Oct–Jun. Replace the guide's housing line with the dated fee.
   bucharest: { currency: 'EUR', tuition: 2600,
@@ -52,7 +58,7 @@ export function bindFirstYearCalculator(root) {
     const living = preset && field('living').value !== '' && Number(field('living').value) >= 0 ? Number(field('living').value) : 0;
     const net = Math.max(0, result.subtotal + living - result.aid);
     const format = amount => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount);
-    root.querySelector('[data-total]').textContent = format(net);
+    root.querySelector('[data-total]').textContent = format(net) + displayEquivalent(net, currency, document.documentElement.lang || 'en');
     const breakdown = root.querySelector('[data-breakdown]');
     breakdown.textContent = preset && !invalid && values.tuition !== '' && field('living').value !== ''
       ? [field('tuition').dataset.label + ' ' + format(Number(values.tuition)),
@@ -79,8 +85,9 @@ export function bindFirstYearCalculator(root) {
   root.addEventListener('input', update);
   root.addEventListener('change', update);
   root.addEventListener('submit', submit);
+  window.addEventListener('unimatch:currency', update);
   update();
-  return () => { root.removeEventListener('input', update); root.removeEventListener('change', update); root.removeEventListener('submit', submit); };
+  return () => { root.removeEventListener('input', update); root.removeEventListener('change', update); root.removeEventListener('submit', submit); window.removeEventListener('unimatch:currency', update); };
 }
 
 if (typeof document !== 'undefined') document.querySelectorAll('[data-first-year]').forEach(bindFirstYearCalculator);
@@ -102,7 +109,7 @@ function bindSemester(root) {
     const sum = tuition.valueAsNumber + rent.valueAsNumber * months.valueAsNumber + Number(extras.value);
     const known = valid && Number.isFinite(sum);
     root.querySelector('[data-subtotal]').textContent = known
-      ? sum.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' PLN' : '—';
+      ? sum.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' PLN' + displayEquivalent(sum, 'PLN', document.documentElement.lang || 'en') : '—';
     root.querySelector('[data-scope]').textContent = !known
       ? 'Enter non-negative costs and 1 to 12 whole months. Use zero for a fee waiver or free housing.'
       : extras.value === '' ? 'Tuition and rent only. Add meals, travel, insurance and other fees for the whole term.'
@@ -116,12 +123,19 @@ function bindSemester(root) {
     else link.removeAttribute('href');
   }
   root.addEventListener('input', update);
-  root.querySelector('[data-restore]').addEventListener('click', () => {
+  const restore = () => {
     for (const name of amounts) field(name).value = field(name).defaultValue;
     update();
-  });
+  };
+  root.querySelector('[data-restore]').addEventListener('click', restore);
+  window.addEventListener('unimatch:currency', update);
   update();
   root.hidden = false;
+  return () => {
+    root.removeEventListener('input', update);
+    root.querySelector('[data-restore]').removeEventListener('click', restore);
+    window.removeEventListener('unimatch:currency', update);
+  };
 }
 
 if (typeof document !== 'undefined') document.querySelectorAll('[data-semester]').forEach(bindSemester);

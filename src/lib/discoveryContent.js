@@ -1,5 +1,7 @@
 import { FirstYearCalculator } from './FirstYearCalculator.js';
 import { createElement as h } from 'react';
+import { CurrencyPicker, useDisplayCurrency } from '../components/CurrencyPicker.js';
+import { equivalent } from './displayQuote.js';
 import { getWikimediaResponsiveSources } from './admissions/presentation.js';
 
 /** @param {SemesterExample} example */
@@ -27,7 +29,8 @@ function SemesterBudget(example) {
 
 /** @typedef {{label: string, href: string, detail?: string, language?: string}} DiscoveryLink */
 /** @typedef {string | DiscoveryLink} DiscoveryCell */
-/** @typedef {{columns: string[], compact?: boolean, layout?: 'cards', emphasis?: number, rows: Array<{cells: DiscoveryCell[], note?: string, profile?: DiscoveryLink}>}} DiscoveryTable */
+/** @typedef {import('./displayQuote.js').Quote} Quote */
+/** @typedef {{columns: string[], compact?: boolean, layout?: 'cards', emphasis?: number, rows: Array<{cells: DiscoveryCell[], quotes?: Record<number,Quote>, note?: string, profile?: DiscoveryLink}>}} DiscoveryTable */
 /** @typedef {{tuition: number, monthlyRent: number, months: number}} SemesterExample */
 /** @typedef {{heading: string, id?: string, semester?: SemesterExample, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[], action?: DiscoveryLink, topics?: Array<{heading: string, links: DiscoveryLink[]}>}} DiscoverySection */
 /** @typedef {{
@@ -135,6 +138,7 @@ function linkList(links, cards = false) {
 /** @param {{page: DiscoveryPage, children?: import('react').ReactNode, standalone?: boolean}} props */
 export function DiscoveryContent({ page, children = null, standalone = true }) {
   const showCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
+  const showCurrency = showCalculator || page.sections.some(s => s.semester || s.table?.rows.some(row => row.quotes));
   const directory = page.path === '/universities';
   const guideDirectory = page.path === '/guides';
   const guide = guideDirectory || Boolean(page.path?.includes('/guides/'));
@@ -151,6 +155,7 @@ export function DiscoveryContent({ page, children = null, standalone = true }) {
         h('ol', { className: 'flex flex-wrap gap-x-2 gap-y-1' }, breadcrumbs.map(({ href, label }, i) =>
           h('li', { key: `${href}-${i}`, className: 'inline-flex items-center' }, h('a', { href, className: 'inline-flex items-center min-h-[36px] py-1' }, label))))) : null,
       h('h1', { className: 'text-3xl font-bold sm:text-4xl mb-4' }, page.heading),
+      showCurrency && h(CurrencyPicker, { language: page.language, standalone }),
       h('p', { className: 'text-lg leading-relaxed mb-6 text-[#47443f]' }, page.intro),
       directory && h('a', {
         href: '/Search',
@@ -184,7 +189,7 @@ export function DiscoverySections({ sections, cards = false }) {
         h('tbody', null, table.rows.flatMap((row, i) => [
           h('tr', { key: `row-${i}` }, row.cells.map((cell, j) =>
             h('td', { key: j, className: 'align-top px-3 py-2 border-b border-[#e4e0d8]' },
-              discoveryCell(cell)))),
+              discoveryCell(cell), row.quotes?.[j] && h(Equivalent, { quote: row.quotes[j] })))),
           row.note ? h('tr', { key: `note-${i}` },
             h('td', { colSpan: table.columns.length, className: 'px-3 pb-3 text-xs text-[#47443f] border-b border-[#e4e0d8]' }, row.note)) : null,
         ])))) : null,
@@ -196,6 +201,13 @@ export function DiscoverySections({ sections, cards = false }) {
     topics?.length ? h(DiscoveryTopics, { topics }) : null));
 }
 
+/** @param {{quote:Quote}} props */
+function Equivalent({ quote }) {
+  const currency = useDisplayCurrency();
+  const language = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
+  return h('span', { className: 'um-quote', 'data-quote': JSON.stringify(quote) }, equivalent(quote, currency, language));
+}
+
 /** @param {DiscoveryCell} cell */
 function discoveryCell(cell) {
   return typeof cell === 'string' ? cell : h('a', { href: cell.href, className: 'underline underline-offset-2' }, cell.label);
@@ -203,13 +215,13 @@ function discoveryCell(cell) {
 
 /** @param {{table: DiscoveryTable}} props */
 function DiscoveryFactCards({ table }) {
-  return h('ul', { className: 'discovery-fact-cards', role: 'list' }, table.rows.map(({ cells, note, profile }, i) =>
+  return h('ul', { className: 'discovery-fact-cards', role: 'list' }, table.rows.map(({ cells, note, profile, quotes }, i) =>
     h('li', { key: i },
       h('h3', null, discoveryCell(cells[0])),
       h('dl', null, cells.slice(1).map((cell, offset) => {
         const index = offset + 1;
         return h('div', { key: index, className: index === table.emphasis ? 'discovery-fact-total' : undefined },
-          h('dt', null, table.columns[index]), h('dd', null, discoveryCell(cell)));
+          h('dt', null, table.columns[index]), h('dd', null, discoveryCell(cell), quotes?.[index] && h(Equivalent, { quote: quotes[index] })));
       })),
       note ? h('p', { className: 'discovery-fact-note' }, note) : null,
       profile ? h('a', { href: profile.href, className: 'discovery-link discovery-fact-profile' }, profile.label) : null)));

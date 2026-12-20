@@ -8,7 +8,7 @@
 - Missing tuition, acceptance rate, degree levels, or notable programs must display `Not published` unless verified data exists.
 - Never treat an LLM-generated number as fact without `source_url` and `verified`.
 - With a tuition ceiling, Search and AdmissionsSurvey exclude over-limit and unknown fees from matches. Search may show labelled university references when the entire verified range fits. Survey displays historical annual figures and sourced leads separately from intake matches. Never use living costs to filter tuition. Profile recommendations use a separate combined budget in EUR.
-- Display tuition in whole US dollars using the dated European Central Bank reference rates in `src/lib/tuitionExchangeRates.json`. Store fees in their official currencies and retain their scope and period. A missing exchange rate leaves the displayed USD amount unavailable and excludes the fee from budget comparisons. Search links and preferences written before USD were denominated in EUR.
+- Default estimates to whole US dollars using the dated European Central Bank reference rates in `src/lib/tuitionExchangeRates.json`. A local display currency changes estimates only. Keep the original currency, scope and period of each fee. Never use rounded display values for matching or change the survey input currency. Missing rates exclude fees from budget comparisons. Search links and preferences use USD, with older untagged amounts interpreted as EUR.
 - Survey-to-profile transfer is opt-in. It copies GPA only from the original 4-point scale, transfers IELTS and TOPIK to their own fields, and leaves the survey's tuition-only budget out of the total-cost profile field.
 - Do not scrape or reuse competitor databases such as Studyportals.
 

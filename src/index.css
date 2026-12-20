@@ -86,6 +86,35 @@
 }
 
 /* Warm Pearl Glass styling for standalone and interactive SEO discovery pages */
+.um-currency:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  max-width: 100%;
+  margin: 8px 0 16px;
+  color: #4a4036;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.um-currency small { font-size: 12px; font-weight: 400; color: #66574b; }
+.um-currency select {
+  min-height: 42px;
+  width: auto;
+  padding: 6px 12px;
+  border: 1px solid #bcaa92;
+  border-radius: 12px;
+  color: #392c21;
+  background: #fffcf6;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.um-currency select:focus-visible { outline: 2px solid #84592b; outline-offset: 3px; }
+.um-quote { display: block; margin-top: 3px; color: #634726; font-weight: 600; overflow-wrap: anywhere; }
+.um-quote:empty { display: none; }
+.first-year-calculator [data-total], .first-year-calculator [data-subtotal] { overflow-wrap: anywhere; }
 .discovery-canvas {
   min-height: 100vh;
   background:

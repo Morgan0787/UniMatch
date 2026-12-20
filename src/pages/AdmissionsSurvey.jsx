@@ -1,3 +1,4 @@
+import { CurrencyPicker, useDisplayCurrency } from '@/components/CurrencyPicker';
 import TuitionLeads from '@/components/admissions/TuitionLeads';
 import { trackProductEvent } from '@/lib/productEvents';
 import { useEffect, useRef, useState } from 'react';
@@ -24,6 +25,7 @@ function storage() {
 
 export default function AdmissionsSurvey() {
   const { language } = useLanguage();
+  useDisplayCurrency();
   const c = admissionCopy[language] || admissionCopy.en;
   const catalogQuery = usePublicAdmissionsCatalog();
   const catalog = catalogQuery.catalog;
@@ -114,6 +116,7 @@ export default function AdmissionsSurvey() {
 
   return <section className="admissions-page release-page survey-glass" data-view={view} data-step={step} aria-labelledby="admission-title">
     <div className="admission-topline"><span>{c.subtitle}</span><button type="button" className="admission-text-button" onClick={reset}><RotateCcw size={15} aria-hidden="true" />{c.reset}</button></div>
+    <CurrencyPicker language={language} />
     <div className="admission-layout" data-view={view} data-step={step}>
       {view === 'survey' && <aside className="admission-aside" aria-label={c.subtitle}>
         <SurveyStory step={step} view={view} answers={answers} c={c} />
@@ -140,7 +143,7 @@ export default function AdmissionsSurvey() {
         </section>}
         {view === 'survey' ? <form noValidate ref={form} onSubmit={event => { event.preventDefault(); advance(); }}>
           {Object.values(errors).some(Boolean) && <p role="alert" className="admission-error">{c.errors}</p>}
-          <SurveyFields key={step} step={step} answers={answers} onChange={update} errors={errors} c={c} />
+          <SurveyFields key={step} step={step} answers={answers} onChange={update} errors={errors} c={c} language={language} />
           <div className="admission-actions">
             {step > 0 && <button type="button" className="admission-button admission-secondary" onClick={() => { setStep(previous => /** @type {0|1|2} */ (previous - 1)); setErrors({}); }}>{c.back}</button>}
             <button type="submit" className="admission-button">{step === 2 ? c.show : c.next}<ArrowRight size={18} aria-hidden="true" /></button>

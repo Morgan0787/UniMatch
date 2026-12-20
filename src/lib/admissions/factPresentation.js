@@ -1,5 +1,5 @@
 import { catalogValue } from '../catalogCopy.js';
-import { formatUsd, toUsd } from '../tuitionCurrency.js';
+import { formatMoney, convertCurrency, getDisplayCurrency } from '../tuitionCurrency.js';
 
 const COPY = {
   en: {
@@ -112,7 +112,7 @@ export function normalizeIntakeText(value) {
     .trim();
 }
 
-function renderValue(value, kind, language) {
+function renderValue(value, kind, language, originalTuition) {
   const c = copy(language);
   if (value === null || value === undefined) return c.unknown;
   if (kind === 'programme') return typeof value === 'string' ? value : c.unknown;
@@ -127,8 +127,9 @@ function renderValue(value, kind, language) {
   }
   if (kind === 'tuition') {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return c.unknown;
-    const amountUsd = toUsd(value.amount, value.currency);
-    const amount = amountUsd == null ? c.amountUnknown : formatUsd(amountUsd, language);
+    const currency = getDisplayCurrency();
+    const converted = convertCurrency(value.amount, value.currency, currency);
+    const amount = converted == null ? c.amountUnknown : formatMoney(converted, currency, language);
     const periodNames = { year: c.year, semester: c.semester, credit_hour: c.creditHour, academic_year_9_months: c.nineMonthYear, '12_months': c.twelveMonths };
     const period = periodNames[value.period] || c.unknownPeriod;
     const feeYear = typeof value.feeYear === 'string' && value.feeYear ? ` (${value.feeYear})` : '';
@@ -141,7 +142,8 @@ function renderValue(value, kind, language) {
     const original = Number.isFinite(value.amount) && typeof value.currency === 'string' && /^[A-Z]{3}$/.test(value.currency)
       ? `${new Intl.NumberFormat(language, { maximumFractionDigits: 20 }).format(value.amount)} ${value.currency}` : '';
     const label = cleanLabel ? ` · ${cleanLabel}` : '';
-    return `${amount} / ${period}${original && (value.currency !== 'USD' || !Number.isInteger(value.amount)) ? ` (${original})` : ''}${feeYear}${label}`;
+    if (originalTuition && original && converted != null) return `${original} / ${period}${feeYear}${label}`;
+    return `${amount} / ${period}${original && (value.currency !== currency || !Number.isInteger(value.amount)) ? ` (${original})` : ''}${feeYear}${label}`;
   }
   if (kind === 'deadline') {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return c.unknown;
@@ -169,10 +171,10 @@ function renderValue(value, kind, language) {
  * @param {any} fact
  * @param {string} language
  * @param {string} kind
- * @param {{includeScope?: boolean}} options
+ * @param {{includeScope?: boolean, originalTuition?: boolean}} options
  * @returns {{value: string, notice: string, sourceIds: string[]}}
  */
-export function describePublicFact(fact, language = 'en', kind = 'text', { includeScope = false } = {}) {
+export function describePublicFact(fact, language = 'en', kind = 'text', { includeScope = false, originalTuition = false } = {}) {
   const c = copy(language);
   if (!fact || typeof fact !== 'object' || Array.isArray(fact)) {
     return { value: c.unknown, notice: c.unknownNotice, sourceIds: [] };
@@ -182,7 +184,7 @@ export function describePublicFact(fact, language = 'en', kind = 'text', { inclu
     ...(Array.isArray(fact.historical?.sourceIds) ? fact.historical.sourceIds : []),
   ].filter(id => typeof id === 'string'))];
   const displayValue = value => {
-    const rendered = renderValue(value, kind, language);
+    const rendered = renderValue(value, kind, language, originalTuition);
     const category = !includeScope && fact.scope?.studentCategory;
     return kind === 'tuition' && value && category ? `${rendered} · ${scopeValue(category, language)}` : rendered;
   };

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { BriefcaseBusiness, Monitor, Settings, Layers2, Code2, Compass, Ellipsis, ChevronDown } from 'lucide-react';
 import OptionSelect from '@/components/ui/OptionSelect';
+import { formatDisplayUsd, getDisplayCurrency, toUsd } from '@/lib/tuitionCurrency';
 
 const directionIcons = { business: BriefcaseBusiness, it: Monitor, computer_engineering: Settings, software_engineering: Layers2, computer_science: Code2, other: Ellipsis };
 
@@ -29,7 +30,7 @@ function QualificationFields({ answers, field, c }) {
   </>;
 }
 
-export default function SurveyFields({ step, answers, onChange, errors, c }) {
+export default function SurveyFields({ step, answers, onChange, errors, c, language = 'en' }) {
   const [gradesOpen, setGradesOpen] = useState(Boolean(answers.grade || answers.scale || answers.schoolCountry || answers.credential));
   const field = (name, label, extras = {}) => <AnswerField name={name} label={label} value={answers[name]} onChange={onChange} error={errors[name]} c={c} {...extras} />;
   if (step === 0) return <div className="admission-fields">
@@ -71,8 +72,10 @@ export default function SurveyFields({ step, answers, onChange, errors, c }) {
       <p className="admission-hint">{c.gradeHint}</p>
     </details>
   </div>;
+  const budgetUsd = answers.budget !== '' && answers.currency ? toUsd(Number(answers.budget), answers.currency) : null;
   return <div className="admission-fields">
     <div className="admission-pair">{field('budget', c.budget, { type: 'number', min: 0, step: 'any' })}{field('currency', c.currency, { options: { EUR: 'EUR', USD: 'USD', UZS: 'UZS', KRW: 'KRW', GBP: 'GBP', CAD: 'CAD' } })}</div>
+    {budgetUsd != null && answers.currency !== getDisplayCurrency() && <p className="admission-hint">≈ {formatDisplayUsd(budgetUsd, language)}</p>}
     {field('scholarship', c.scholarship, { options: c.scholarships })}
     <p className="admission-hint">{c.budgetHint}</p>
   </div>;

@@ -1,6 +1,5 @@
 // Editorial evidence only. These historical fees must never become eligibility rules.
 import pilot from '../docs/qa/poland-locations.json' with { type: 'json' };
-import { formatUsd, toUsd } from '../src/lib/tuitionCurrency.js';
 import rates from '../src/lib/tuitionExchangeRates.json' with { type: 'json' };
 const wut = 'https://www.students.pw.edu.pl/index.php/';
 const agh = 'https://www.international.agh.edu.pl/en/studies/';
@@ -11,8 +10,7 @@ const pln = value => value.toLocaleString('en-US') + ' PLN';
 const pwrTuition = 8900;
 function fee(amount, currency, url, period = 'semester') {
   const original = currency === 'PLN' ? pln(amount) : '€' + amount.toLocaleString('en-US');
-  const usd = toUsd(amount, currency);
-  return { ...link(usd == null ? original : original + ' (≈' + formatUsd(usd) + ')', url),
+  return { ...link(original, url),
     amount, currency, feeYear: '2026/27', period };
 }
 
@@ -211,7 +209,8 @@ function housingExamples(courses) {
     const course = courses.find(c => c.institution.slug === rate.institutionId);
     const rent = winterRent(rate);
     if (!course || !rent || !example || example[0] !== rate.institutionId || course.record.cityId !== rate.cityId) return [];
-    return [{ total: rent.total, cells: [example[1], link(course.entry.title, '/universities/' + course.institution.slug),
+    return [{ total: rent.total, quotes: { 3: { currency: rate.currency, amount: rent.total, max: rent.ceiling } },
+      cells: [example[1], link(course.entry.title, '/universities/' + course.institution.slug),
       link(rent.calculation, rate.sources[0]), rent.total === rent.ceiling
         ? pln(rent.total) : rent.total.toLocaleString('en-US') + '–' + pln(rent.ceiling)], note: example[2],
       ...(example[3] && rate.sources[1] ? { profile: link(example[3], rate.sources[1]) } : {}) }];
@@ -255,9 +254,14 @@ export function polishPlanning(institutions) {
       heading: 'What would one semester in Wrocław cost?',
       paragraphs: ['For a fee-paying student from outside the EU, start with the Applied Computer Science fee and add housing separately. This example assumes a place in a shared room at Wrocław Tech for five full months.'],
       table: { layout: 'cards', columns: ['2026/27', 'Tuition per semester', 'One bed per month', 'Housing for five months', 'Tuition + housing only'], emphasis: 4,
-        rows: [{ cells: [rate.season + ' · ' + rate.residences.join(' or ') + ' · twin room', pwr.entry.fee,
+        rows: [{ quotes: {
+          1: { currency: 'PLN', amount: pwrTuition },
+          2: { currency: 'PLN', amount: rate.amount },
+          3: { currency: 'PLN', amount: rent },
+          4: { currency: 'PLN', amount: pwrTuition + rent },
+        }, cells: [rate.season + ' · ' + rate.residences.join(' or ') + ' · twin room', pwr.entry.fee,
           link(pln(rate.amount), rate.sources[0]), pln(rent), pln(pwrTuition + rent)],
-        note: 'Add food, transport, insurance and any one-time fees. Room availability and 2027/28 prices are unconfirmed. USD estimate at ECB rates on ' + rates.date + '.' }] },
+        note: 'Add food, transport, insurance and any one-time fees. Room availability and 2027/28 prices are unconfirmed. Estimates use ECB rates from ' + rates.date + '.' }] },
       links: [link('Check how the university charges for a bed', rate.sources[1])],
     });
   }
@@ -276,7 +280,8 @@ export function polishAdmissions(selected) {
     const course = polishCourse(institution);
     if (course?.programme.id !== programme.id) return [];
     const { entry, record } = course;
-    return [{ cells: [entry.title, link(programme.name, record.sources[0]), entry.fee, entry.english, entry.timing],
+    return [{ quotes: { 2: { currency: entry.fee.currency, amount: entry.fee.amount } },
+      cells: [entry.title, link(programme.name, record.sources[0]), entry.fee, entry.english, entry.timing],
       profile: link('View university profile', '/universities/' + institution.slug), note: entry.note }];
   });
   if (!rows.length) return [];
@@ -284,7 +289,7 @@ export function polishAdmissions(selected) {
     heading: 'Planning for October 2027',
     paragraphs: ['Each price covers one semester in 2026/27 for a fee-paying international student. Your fee category can vary by university. Confirm exemptions, the 2027/28 rate and accepted English tests before budgeting.'],
     table: { layout: 'cards', columns: ['University', 'Degree taught in English', '2026/27 per semester', 'English test', 'Next step'], emphasis: 2, rows },
-    note: 'Admissions pages checked 19–20 December 2026. USD estimates use ECB rates from ' + rates.date + '. An expected publication date is not an application deadline.',
+    note: 'Admissions pages checked 19–20 December 2026. Estimates use ECB rates from ' + rates.date + '. An expected publication date is not an application deadline.',
   }, {
     heading: 'Applying with a school certificate from Uzbekistan',
     paragraphs: ['For a standard Uzbek secondary school certificate, start by requesting an individual recognition statement from NAWA. If you hold an IB diploma or already have a recognition decision, check the exemptions first. Your school qualification determines this step, even if you live elsewhere.'],

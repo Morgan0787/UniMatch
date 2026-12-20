@@ -1,5 +1,7 @@
 # UniMatch organic discovery
 
+Keep original fees, periods, eligibility and source links in HTML. Monetary table rows use numeric `quotes` keyed by cell index, with optional `max` for ranges. Render USD equivalents by default and allow visitors to select a different currency without changing the URL. A matching currency or missing rate suppresses the extra estimate. Keep editorial text and calculator inputs in the stated units.
+
 Vite emits the canonical HTML and sitemap from the same set of routes. Public URLs include `/`, `/Search`, `/AdmissionsSurvey`, `/ru/Search`, `/uz/Search`, eligible `/universities/<institutionId>` profiles, and reviewed discovery pages. The catalog has translated HTML and reciprocal `hreflang` on all three URLs. `/Search` is the English and `x-default` URL; `/en/Search` redirects there. The old language switch remains available on the rest of the app. Publish additional localized URLs only when the main content is translated.
 
 ## Production and Search Console verification

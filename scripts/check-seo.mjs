@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { DiscoverySections } from '../src/lib/discoveryContent.js';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -278,7 +281,10 @@ const firstProgrammeRow = programmeSection.table.rows[0].cells.join(' | ');
 assert.match(firstProgrammeRow, /BSc Computer Science/);
 assert.match(firstProgrammeRow, /Autumn 2027/);
 assert.match(firstProgrammeRow, /English/);
-assert.ok(firstProgrammeRow.includes(formatUsd(toUsd(12000, 'EUR'))));
+const sampleHtml = renderToStaticMarkup(createElement(DiscoverySections, { sections: [programmeSection] }));
+assert.ok(sampleHtml.includes('≈ ' + formatUsd(toUsd(12000, 'EUR'))));
+assert.deepEqual(programmeSection.table.rows[0].quotes[programmeSection.table.columns.indexOf('Tuition')],
+  { amount: 12000, currency: 'EUR' });
 assert.match(firstProgrammeRow, /12,000 EUR/);
 assert.doesNotMatch(firstProgrammeRow, /Approx\.|ECB/);
 assert.match(firstProgrammeRow, /2027-05-01/);
@@ -293,7 +299,7 @@ assert.equal(new Set(sourceSection.links.map(link => link.href)).size, sourceSec
 const scopedTuition = structuredClone(published);
 scopedTuition.catalog.programmes[0].tuition.scope.studentCategory = 'international_freshman';
 const scopedProfile = project([scopedTuition]).find(page => page.universityId);
-assert.ok(!scopedProfile.description.includes(formatUsd(toUsd(12000, 'EUR'))),
+assert.ok(!scopedProfile.description.includes(formatUsd(toUsd(12000, 'EUR'))) && !scopedProfile.description.includes('12,000 EUR'),
   'A quote for a specific applicant category must not appear as a general price in search snippets');
 assert.match(scopedProfile.intro, /Published tuition:/);
 

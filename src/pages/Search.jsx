@@ -1,4 +1,5 @@
 import { trackProductEvent } from '@/lib/productEvents';
+import { CurrencyPicker, useDisplayCurrency } from '@/components/CurrencyPicker';
 import { createPortal } from 'react-dom';
 import React, { useState, useEffect, useMemo, useCallback, useDeferredValue } from 'react';
 import { apiClient } from '@/lib/apiClient';
@@ -58,6 +59,7 @@ async function loadCatalogPreview({ signal }) {
 
 export default function Search() {
     const { t, language } = useLanguage();
+    useDisplayCurrency();
     const { session, isLoadingAuth } = useAuth();
     const queryClient = useQueryClient();
     const owner = session?.user;
@@ -210,6 +212,7 @@ export default function Search() {
             <header className="max-w-7xl mx-auto px-4 sm:px-6 catalog-heading">
                 <h1>{editorial.title}</h1>
                 <p>{editorial.intro}</p>
+                <CurrencyPicker language={language} />
             </header>
             {showFirstVisitHint && (
                 <div className="search-profile-hint max-w-7xl mx-auto px-4 sm:px-6 mb-3">

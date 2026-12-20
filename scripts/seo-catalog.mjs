@@ -90,7 +90,7 @@ function projectDescriptiveFact(fact, kind, sources, { includeScope = false } = 
   if (!isObject(fact) || fact.status === 'unknown') return null;
   const resolvedSources = citedSourcesFor([fact], sources, { requireCurrent: false });
   if (!resolvedSources.length) return null;
-  const described = describePublicFact(fact, 'en', kind, { includeScope });
+  const described = describePublicFact(fact, 'en', kind, { includeScope, originalTuition: true });
   if (!described.value || described.value === 'Unknown') return null;
   return {
     value: described.value,
@@ -180,6 +180,7 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
     includeScope: facts.tuition?.status === 'historical_reference',
   });
   const tuitionScope = facts.tuition?.scope;
+  const rawFee = facts.tuition?.status === 'historical_reference' ? facts.tuition.historical?.value : facts.tuition?.value;
   const deadline = projectDescriptiveFact(facts.deadline, 'deadline', sources, {
     includeScope: facts.deadline?.status === 'historical_reference',
   });
@@ -216,6 +217,8 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
     intake,
     tuition: tuition ? {
       value: tuition.value, notice: tuition.notice, status: tuition.status,
+      ...(Number.isFinite(rawFee?.amount) && toUsd(rawFee.amount, rawFee.currency) != null
+        ? { quote: { amount: rawFee.amount, currency: rawFee.currency } } : {}),
       firstSemesterOnly: firstSemesterOnly(facts.tuition),
       generalAudience: !!tuitionScope && [tuitionScope.studentCategory, tuitionScope.schoolCountry, tuitionScope.credential, tuitionScope.route]
         .every(value => value == null),

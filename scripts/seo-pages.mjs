@@ -338,7 +338,9 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   const singleTuition = tuitions.length === 1
     ? institution.programmes.find(item => item.tuition?.value)?.tuition : null;
   const hasTuitionReferences = institution.programmes.some(item => item.tuition && item.tuition.status !== 'current_verified');
-  const intro = [
+  const intro = programmeCount === 1 && singleTuition?.firstSemesterOnly
+    ? `The listed fee for ${programme.name} covers the first semester only. Check the cost of the second semester before planning your first year.`
+    : [
     `${institution.name} (${where}) lists ${programmeCount === 1 ? 'one programme' : `${programmeCount} programmes`} in the UniMatch catalog.`,
     languages.length ? `Teaching language${languages.length > 1 ? 's' : ''}: ${languages.join(', ')}.` : null,
     intakes.length ? `Published intake: ${intakes.join(', ')}.` : null,
@@ -350,7 +352,8 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     ...(institution.programmes.some(item => item.intake?.text)
       ? [{ header: 'Intake', cell: item => item.intake ? displayIntake(item.intake) : null }] : []),
     ...(institution.programmes.some(item => item.tuition?.value)
-      ? [{ header: 'Tuition', cell: item => item.tuition?.value }] : []),
+      ? [{ header: 'Tuition', cell: item => item.tuition?.firstSemesterOnly
+        ? item.tuition.value.replace('/ semester', 'for semester 1') : item.tuition?.value }] : []),
     ...(institution.programmes.some(item => item.deadline?.value)
       ? [{ header: 'Application deadline', cell: item => item.deadline ? (item.deadline.short || item.deadline.value) : null }] : []),
     ...(institution.programmes.some(item => item.languageRequirement?.value || item.teachingLanguage)

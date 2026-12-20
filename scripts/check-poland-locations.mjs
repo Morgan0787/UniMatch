@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { adaptPublicCatalog } from '../src/lib/admissions/publicCatalog.js';
 import { calculateFirstYear } from '../src/lib/firstYearCosts.js';
-import { reviewPolishFee, winterRent } from './poland-admissions.mjs';
+import { polishCourse, polishPlanning, polishProfile, reviewPolishFee, winterRent } from './poland-admissions.mjs';
+import { projectSeoInstitutions } from './seo-catalog.mjs';
 import { previewHousing, resolveStudyLocation } from './lib/resolveStudyLocation.mjs';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -17,14 +18,29 @@ assert.equal(winterRent(aghRate).total, 3330);
 assert.equal(winterRent({ ...aghRate, rates: aghRate.rates.slice(1) }), null);
 assert.equal(winterRent({ ...aghRate, rates: [...aghRate.rates, aghRate.rates[0]] }), null);
 assert.equal(winterRent(housing.find(rate => rate.id === 'tul-iii-ix-twin-2026')).total, 3000);
-assert.equal(locations.length, 4);
-assert.equal(new Set(locations.map(row => row.programmeId)).size, 4);
+assert.equal(locations.length, 5);
+assert.equal(new Set(locations.map(row => row.programmeId)).size, 5);
+assert.equal(winterRent(housing.find(rate => rate.id === 'put-ds2-twin-2026')).total, 3000);
 for (const row of [...locations, ...housing]) {
   assert.ok(row.sources.length && row.note);
   for (const url of row.sources) assert.equal(new URL(url).protocol, 'https:');
 }
 const catalog = process.argv[2] ? adaptPublicCatalog(read(process.argv[2])) : null;
-if (catalog) assert.deepEqual(catalog.issues, []);
+if (catalog) {
+  assert.deepEqual(catalog.issues, []);
+  const universities = projectSeoInstitutions(catalog);
+  const put = universities.find(item => item.slug === 'oc90-036');
+  const ai = put.programmes.find(p => p.name === 'Artificial Intelligence');
+  assert.equal(ai.tuition.usd, null, 'Do not double the first semester for annual comparisons');
+  assert.equal(polishCourse(put), null, 'AI is not one of the four CS examples');
+  const [section] = polishProfile(put);
+  assert.match(section.paragraphs[0], /2,460 EUR.*8,800 PLN/);
+  assert.match(section.paragraphs[1], /3,000 PLN.*500 PLN/);
+  assert.deepEqual(polishProfile({ ...put, programmes: [{ ...ai, teachingLanguage: 'Polish' }] }), []);
+  const rooms = polishPlanning(universities).find(s => s.heading.includes('student room'));
+  assert.equal(rooms.table.rows.length, 5);
+  assert.ok(rooms.table.rows.some(row => row.cells[0] === 'Poznań · DS2' && row.cells[3] === '3,000 PLN'));
+}
 function institutionFor(row) {
   if (catalog) return catalog.institutions.find(i => i.institutionId === row.institutionId);
   const fact = value => ({ value, status: 'current_verified', applicability: 'confirmed' });
@@ -82,4 +98,4 @@ for (const change of [{ institutionId: 'other-in-wroclaw' }, { cityId: 'pl-warsa
 assert.equal(preview({}, { ...draft, locations: [...locations, w] }), null);
 assert.equal(previewHousing(draft, pwr, 'other-programme', input), null);
 console.log('Poland locations OK (' + (catalog ? 'catalog snapshot' : 'local fixtures') +
-  '): 2 direct, 2 candidates, 5 months = 3700 PLN, reference only.');
+  '): 2 direct, 3 candidates, 5 months in Wrocław = 3700 PLN, reference only.');

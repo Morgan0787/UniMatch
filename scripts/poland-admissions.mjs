@@ -17,6 +17,11 @@ function fee(amount, currency, url) {
 }
 
 const evidence = {
+  'oc90-036': {
+    title: 'Poznań University of Technology',
+    fee: fee(2460, 'EUR', pilot.locations.find(row => row.institutionId === 'oc90-036').sources[1]),
+    laterSemesterPLN: 8800,
+  },
   'oc90-032': {
     title: 'Warsaw University of Technology',
     fee: fee(5520, 'EUR', 'https://new.students.pw.edu.pl/Studies-Offer/B.Sc.-offer'),
@@ -48,7 +53,7 @@ const evidence = {
 };
 
 // Restrict each source to its reviewed programme. A faculty can offer several CS degrees.
-export function polishCourse(institution) {
+function reviewedCourse(institution) {
   const record = pilot.locations.find(row => row.institutionId === institution.slug);
   if (!record || institution.country !== pilot.country || !evidence[institution.slug]) return null;
   const programme = institution.programmes.find(p => p.id === record.programmeId
@@ -56,6 +61,12 @@ export function polishCourse(institution) {
     && p.country === pilot.country && (!p.teachingLanguage || p.teachingLanguage === pilot.language));
   if (!programme) return null;
   return { institution, programme, record, entry: evidence[institution.slug] };
+}
+
+// The CS comparison requires a recurring fee and reviewed English and timing evidence.
+export function polishCourse(institution) {
+  const course = reviewedCourse(institution);
+  return course?.entry.english && course.entry.timing ? course : null;
 }
 
 export function reviewPolishFee(institution, programme) {
@@ -72,9 +83,25 @@ export function reviewPolishFee(institution, programme) {
 }
 
 export function polishProfile(institution) {
-  const course = polishCourse(institution);
+  const course = reviewedCourse(institution);
   if (!course) return [];
   const { programme, entry, record } = course;
+  if (entry.laterSemesterPLN) {
+    const first = entry.fee.amount.toLocaleString('en-US') + ' EUR';
+    const later = pln(entry.laterSemesterPLN);
+    const room = pilot.housing.find(rate => rate.id === 'put-ds2-twin-2026'
+      && rate.institutionId === institution.slug && rate.cityId === record.cityId);
+    const rent = room && winterRent(room);
+    return [{
+      heading: 'What does the first year of Artificial Intelligence cost?',
+      paragraphs: [
+        'For fee-paying international students on the English BSc in 2026/27, the first semester cost ' + first + '. Each later semester cost ' + later + '. Budget for two payments in different currencies. Check the 2027/28 fees before applying.',
+        ...(rent ? ['If you get a twin room in DS2, add ' + pln(rent.total) + ' for one bed from October through February. The 500 PLN reservation payment counts towards rent once you move in. Budget separately for the remaining months, food, travel and application fees.'] : []),
+      ],
+      links: [link('Check the English-taught degree', record.sources[0]), link('Compare semester fees', entry.fee.href),
+        ...(rent ? [link('DS2 prices and reservation credit', room.sources[0]), link('How to apply for housing', room.sources[1])] : [])],
+    }];
+  }
   return [{
     heading: programme.name + ' in English',
     paragraphs: [entry.note],
@@ -104,6 +131,7 @@ export function winterRent(rate) {
 
 function housingExamples(courses) {
   const examples = {
+    'put-ds2-twin-2026': ['oc90-036', 'Poznań · DS2', 'Shared bathroom and kitchenette in the corridor. The 500 PLN reservation payment counts towards rent after check-in.', 'Apply through eAkademik'],
     'wut-riviera-twin-2026': ['oc90-032', 'Warsaw · Riviera', 'Standard twin room. Newly admitted international students can apply through ESKS. A separate reservation fee applies.', 'Check first-year applications'],
     'tul-iii-ix-twin-2026': ['oc90-038', 'Łódź · Halls III–IX', 'The October advance counts towards the October rent.', 'October advance rules'],
     'pwr-t4-t6-twin-2026': ['oc90-035', 'Wrocław · T-4 or T-6', 'These halls use a fixed rate. Other halls may charge separately for utilities.'],
@@ -128,8 +156,9 @@ function housingExamples(courses) {
 }
 
 export function polishPlanning(institutions) {
+  const reviewed = institutions.map(reviewedCourse).filter(Boolean);
   const courses = institutions.map(polishCourse).filter(Boolean);
-  if (!courses.length) return [];
+  if (!courses.length) return housingExamples(reviewed);
   const locations = courses.filter(({ record }) => record.cityStatus === 'verified'
     && record.evidenceLevel === 'programme');
   const sections = [];
@@ -142,7 +171,7 @@ export function polishPlanning(institutions) {
         profile: link('View fees and requirements', '/universities/' + institution.slug),
       })) },
   });
-  sections.push(...housingExamples(courses));
+  sections.push(...housingExamples(reviewed));
   const pwr = locations.find(({ institution }) => institution.slug === 'oc90-035');
   const rate = pilot.housing.find(row => row.id === 'pwr-t4-t6-twin-2026');
   if (pwr && rate && rate.institutionId === pwr.institution.slug && rate.cityId === pwr.record.cityId

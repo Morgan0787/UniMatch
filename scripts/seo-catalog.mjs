@@ -109,6 +109,11 @@ function deadlineShort(value) {
   return `${dates.join(', ')}${timezone ? ` (${timezone})` : ''}`;
 }
 
+function firstSemesterOnly(fact) {
+  const value = fact?.status === 'historical_reference' ? fact.historical?.value : fact?.value;
+  return value?.period === 'semester' && /\b(?:first|1st)[ -]semester\b/i.test(fact.scope?.studentCategory);
+}
+
 function tuitionUsd(fact) {
   if (!isObject(fact)) return null;
   const value = fact.status === 'historical_reference' ? fact.historical?.value : fact.value;
@@ -116,6 +121,8 @@ function tuitionUsd(fact) {
   const amount = typeof value.amount === 'number' ? value.amount
     : typeof value.amount === 'string' && value.amount.trim() ? Number(value.amount) : NaN;
   if (!Number.isFinite(amount) || amount < 0) return null;
+  // An introductory rate cannot be projected across both semesters.
+  if (firstSemesterOnly(fact)) return null;
   const yearFactor = { year: 1, semester: 2, academic_year_9_months: 1, '12_months': 1 }[value.period];
   if (!yearFactor) return null;
   return toUsd(amount * yearFactor, typeof value.currency === 'string' ? value.currency : '');
@@ -209,6 +216,7 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
     intake,
     tuition: tuition ? {
       value: tuition.value, notice: tuition.notice, status: tuition.status,
+      firstSemesterOnly: firstSemesterOnly(facts.tuition),
       generalAudience: !!tuitionScope && [tuitionScope.studentCategory, tuitionScope.schoolCountry, tuitionScope.credential, tuitionScope.route]
         .every(value => value == null),
       usd: tuitionUsd(facts.tuition),

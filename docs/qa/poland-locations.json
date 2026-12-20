@@ -6,6 +6,22 @@
   "language": "English",
   "locations": [
     {
+      "institutionId": "oc90-036",
+      "programmeId": "oc90-036-artificial-intelligence-bachelor-review",
+      "name": "Artificial Intelligence",
+      "cityId": "pl-poznan",
+      "city": "Poznań",
+      "evidenceLevel": "institution",
+      "cityStatus": "candidate",
+      "campusId": null,
+      "confirmedIntakeYear": null,
+      "note": "Англоязычный бакалавриат AI. Тариф первого семестра нельзя удваивать. Адрес общежития не подтверждает место занятий.",
+      "sources": [
+        "https://put.poznan.pl/en/kierunek/sztuczna-inteligencjaartificial-intelligence",
+        "https://put.poznan.pl/en/admission-for-international/first-cycle/fees"
+      ]
+    },
+    {
       "institutionId": "oc90-035",
       "programmeId": "oc90-035-applied-computer-science-bachelor-review",
       "name": "Applied Computer Science",
@@ -71,6 +87,22 @@
     }
   ],
   "housing": [
+    {
+      "id": "put-ds2-twin-2026",
+      "institutionId": "oc90-036",
+      "cityId": "pl-poznan",
+      "residences": ["DS2"],
+      "occupants": 2,
+      "studentCategory": "own_student",
+      "season": "2026/27",
+      "currency": "PLN",
+      "unit": "bed_month",
+      "amount": 600,
+      "effectiveFrom": "2026-10-01",
+      "effectiveThrough": "2027-06-30",
+      "note": "PUT, распоряжение 25/2026. DS2, место на срок более 30 дней, общие санузел и кухня в коридоре. После заселения 500 PLN засчитывают в аренду.",
+      "sources": ["https://put.poznan.pl/sites/default/files/2026-05/Zarz%C4%85dzenie%20nr%2025%20-%202026.pdf", "https://put.poznan.pl/en/node/255338"]
+    },
     {
       "id": "wut-riviera-twin-2026",
       "institutionId": "oc90-032",

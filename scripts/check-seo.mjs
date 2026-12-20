@@ -297,6 +297,13 @@ assert.ok(!scopedProfile.description.includes(formatUsd(toUsd(12000, 'EUR'))),
   'A quote for a specific applicant category must not appear as a general price in search snippets');
 assert.match(scopedProfile.intro, /Published tuition:/);
 
+const firstTerm = structuredClone(scopedTuition);
+firstTerm.catalog.programmes[0].tuition.scope.studentCategory = 'International applicants, first semester tuition';
+firstTerm.catalog.programmes[0].tuition.value.period = 'semester';
+const firstTermProfile = project([firstTerm]).find(page => page.universityId);
+assert.match(firstTermProfile.intro, /first semester only/);
+assert.match(JSON.stringify(firstTermProfile.sections[0].table.rows), /for semester 1/);
+
 const historicalTuition = structuredClone(projectSeoInstitutions(adaptPublicCatalog([published]))[0]);
 historicalTuition.programmes[0].tuition = {
   value: '$2,194 / semester (2026/27)', status: 'historical_reference',

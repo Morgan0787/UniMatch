@@ -211,6 +211,10 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
     intake,
     tuition: tuition ? {
       value: tuition.value, notice: tuition.notice, status: tuition.status,
+      period: rawFee?.period ?? null,
+      feeYear: rawFee?.feeYear ?? null,
+      scope: facts.tuition?.scope ?? null,
+      applicability: facts.tuition?.applicability ?? null,
       ...(Number.isFinite(rawFee?.amount) && toUsd(rawFee.amount, rawFee.currency) != null
         ? { quote: { amount: rawFee.amount, currency: rawFee.currency } } : {}),
       firstSemesterOnly: firstSemesterOnly(facts.tuition),

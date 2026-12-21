@@ -9,6 +9,7 @@ import { catalogContent, catalogLanguage, catalogPath, CATALOG_LANGUAGES, Discov
 import { buildAppFallback, buildDiscoveryPages } from './seo-pages.mjs';
 import { loadSeoCatalogPreview, loadDiscoveryData, publicCatalogEnabled } from './seo-catalog.mjs';
 import { assertProtectedSeoPaths } from './seo-route-protection.mjs';
+import { DestinationPage } from './destination-page.mjs';
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const scriptJson = value => JSON.stringify(value).replaceAll('<', '\\u003c');
@@ -55,7 +56,7 @@ function withContent(html, page, { standalone = false, interactive = false, prev
   if (!html.includes(root)) throw new Error('Missing app root in SEO template');
   const content = renderToStaticMarkup(
     standalone
-      ? createElement(DiscoveryContent, { page, standalone: true, publicPaths })
+      ? createElement(page.destination || page.destinations ? DestinationPage : DiscoveryContent, { page, standalone: true, publicPaths })
       : createElement(PublicEntryContent, { page, previewRows, publicPaths }),
   );
   // Keep the initial document navigable while a public app route is starting.
@@ -129,6 +130,8 @@ export default function seoPlugin() {
   let discovery = buildDiscoveryPages([]);
   let publicPaths = [...basePaths, ...discovery.pages.map(page => page.path)];
   let telemetryEntry;
+  let destinationEntry;
+  let destinationStyles;
   let calculatorEntry;
   let catalogPreview = null;
   let supabaseOrigin = null;
@@ -151,6 +154,9 @@ export default function seoPlugin() {
         publicPaths = [...basePaths, ...discovery.pages.map(page => page.path)];
         if (publicCatalogEnabled(env)) assertProtectedSeoPaths(publicPaths);
         catalogPreview = preview;
+        destinationEntry = this.emitFile({ type: 'chunk', id: resolve(config.root, 'src/lib/destinationFilters.js') });
+        destinationStyles = this.emitFile({ type: 'asset', name: 'destinations.css',
+          source: await readFile(resolve(config.root, 'src/destinations.css'), 'utf8') });
         calculatorEntry = this.emitFile({ type: 'chunk', id: resolve(config.root, 'src/lib/firstYearCosts.js') });
         telemetryEntry = this.emitFile({ type: 'chunk', id: resolve(config.root, 'src/lib/staticTelemetry.js') });
       }
@@ -217,7 +223,11 @@ export default function seoPlugin() {
       }
       for (const page of discovery.pages) {
         const interactive = Boolean(page.universityId);
-        const output = withContent(withSeo(html, page.path, page), page, { standalone: true, interactive, publicPaths });
+        let output = withContent(withSeo(html, page.path, page), page, { standalone: true, interactive, publicPaths });
+        if (page.destination || page.destinations) {
+          output = output.replace('</head>', `<link rel="stylesheet" href="/${this.getFileName(destinationStyles)}" /></head>`);
+          if (page.destinations) output = output.replace('</body>', `<script type="module" src="/${this.getFileName(destinationEntry)}"></script></body>`);
+        }
         const isCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
         const scripts = isCalculator || page.sections.some(section => section.semester) ? calculatorScript : '';
         emit(`${page.path.slice(1)}.html`, interactive ? output : output.replace('</body>', `${telemetryScript}\n${scripts}\n  </body>`));

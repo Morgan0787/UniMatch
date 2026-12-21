@@ -6,6 +6,7 @@ import { namedPublicSources } from '../src/lib/admissions/sourcePresentation.js'
 import { canonicalCountry } from '../src/lib/universityGeography.js';
 import { countries, guides, yearBudgetRows } from './seo-editorial.mjs';
 import { calculatorPresets } from '../src/lib/firstYearCosts.js';
+import { destinationFee } from './destination-fees.mjs';
 
 const home = { href: '/', label: 'UniMatch' };
 const catalog = { href: '/Search', label: 'Explore and compare universities' };
@@ -712,7 +713,8 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
   for (const [key, country] of Object.entries(countries)) {
     const rows = institutions.filter(item => matchesCountry(item.country, country.name));
     if (!countryHubs.has(canonicalCountry(country.name) || country.name)) continue;
-    const countryLink = { href: countryPath(key), label: `Study in ${country.name}` };
+    const article = ['united-kingdom', 'united-states', 'netherlands'].includes(key) ? 'the ' : '';
+    const countryLink = { href: countryPath(key), label: `Study in ${article}${country.name}` };
     const subjectLinks = [];
     if (key === 'poland') {
       const selectedProgrammes = rows.map(polishCourse).filter(Boolean);
@@ -752,7 +754,9 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       hub.path !== '/study/computer-science-in-poland'
       && rows.some(inst => (studyHubsByInstitution.get(inst.id) || []).some(h => h.href === hub.path)));
     for (const hub of matchingHubsForCountry) subjectLinks.push({ href: hub.path, label: hub.heading });
-    emittedDestinationsMeta.push({ key, country, rows, countryLink, subjectLinks });
+    const region = key === 'south-korea' ? 'Asia' : key === 'united-states' ? 'North America' : 'Europe';
+    const destination = { key, name: country.name, region, count: rows.length, fee: destinationFee(rows) };
+    emittedDestinationsMeta.push({ key, country, rows, countryLink, subjectLinks, destination });
   }
 
   for (const meta of emittedDestinationsMeta) {
@@ -766,14 +770,14 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       ...hungary,
       ...(meta.key === 'poland' ? polishPlanning(meta.rows) : []),
       ...(meta.key === 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
-      { heading: `University profiles in ${meta.country.name}`, links: meta.rows.map(institutionLink) },
+      { id: 'universities', heading: 'University profiles', links: meta.rows.map(institutionLink) },
       { heading: 'Planning your application', paragraphs: [meta.country.advice], links: planningLinks },
       ...(meta.key !== 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
-      ...(siblingDestinations.length ? [{ heading: 'Other study destinations', links: siblingDestinations }] : []),
-    ], hungary.length ? {
+      ...(siblingDestinations.length ? [{ id: 'other-destinations', heading: 'Other study destinations', links: siblingDestinations }] : []),
+    ], { destination: meta.destination, ...(hungary.length ? {
       title: 'Study in Hungary: Tuition, Living Costs and 2027 Deadlines | UniMatch',
       description: 'Compare first-year budgets in Debrecen and Pécs, check non-EU tuition per semester and see September 2027 application deadlines for two bachelor’s degrees.',
-    } : {}));
+    } : {}) }));
   }
 
   const nameCounts = new Map();
@@ -821,7 +825,8 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       [home], [{ heading: 'Universities', links: institutions.map(institutionLink) }])] : []),
     ...(destinations.length ? [page(countryIndex.href, countryIndex.label,
       'Explore destinations with sourced university profiles and practical steps for checking your application requirements.',
-      [home], [{ heading: 'Countries', links: destinations.map(dest => ({ href: dest.path, label: dest.heading })) }])] : []),
+      [home], [{ heading: 'Countries', links: destinations.map(dest => ({ href: dest.path, label: dest.heading })) }],
+      { destinations: destinations.map(dest => dest.destination) })] : []),
     ...(study.length ? [page(studyIndex.href, studyIndex.label,
       'Explore verified bachelor’s programmes grouped by study subject and English-taught availability across top destinations.',
       [home], [{ heading: 'Study fields & tracks', links: study.map(hub => ({ href: hub.path, label: hub.heading })) }])] : []),

@@ -155,7 +155,15 @@ for (const file of builtPages) {
   }
   {
     const body = bodyMarkup;
-    singleMatch(body, /<h1\b[^>]*>\s*[^<]+<\/h1>/i, `${file}: meaningful initial heading`);
+    const heading = singleMatch(body, /<h1\b[^>]*>([\s\S]*?)<\/h1>/i, `${file}: single initial heading`)[1];
+    assert.ok(heading.replace(/<[^>]+>/g, '').trim(), `${file}: meaningful initial heading`);
+    if (route === '/countries') {
+      const countries = sitemapLocations.filter(url => url.startsWith(SITE_URL + '/countries/'));
+      for (const url of countries) {
+        assert.ok(body.includes('class="dc-place" href="' + new URL(url).pathname + '"'), 'Missing country card: ' + url);
+      }
+      assert.equal((body.match(/class="dc-place"/g) || []).length, countries.length);
+    }
     assert.ok(body.includes('<p'), `${file}: introductory content must exist without JavaScript`);
     if (route.startsWith('/universities/')) {
       assert.ok(body.includes('Programmes in the UniMatch catalog') && body.includes('Official sources'));

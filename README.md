@@ -6,6 +6,8 @@ Find universities you can actually get into — not just the ones you dream abou
 
 ## Why it's different
 
+The [catalogue](https://getunimatch.app/Search) supports grid and list views and side-by-side programme comparison. Open a profile to check the selected programme’s published requirements, compare an annual tuition budget and see the source of each figure. First-year examples appear only for matched programmes. A missing living-cost estimate leaves the total unknown.
+
 Most university-search sites are directories: browse, filter, hope. UniMatch inverts that — every listed university carries a transparent match percentage computed from the same numbers admissions officers actually look at (GPA, language scores, acceptance rate), so a student sees realistic reach/target/safety options instead of a wall of logos.
 
 ## How it works

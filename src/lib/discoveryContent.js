@@ -37,7 +37,7 @@ function SemesterBudget(example) {
 /** @typedef {{
  * path: string, language: string, heading: string, intro: string,
  * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[], catalogHref?: string,
- * universityId?: string, title?: string, description?: string, calculatorPresets?: typeof import('./firstYearCosts.js').presets,
+ * costExamples?: (typeof import("./firstYearExamples.json"))[number][], universityId?: string, title?: string, description?: string, calculatorPresets?: typeof import('./firstYearCosts.js').presets,
  * schema?: Record<string, unknown>[], alternates?: Record<string, string>
  * }} DiscoveryPage */
 
@@ -144,8 +144,8 @@ function sectionNav(navigation, currentPath) {
     }, label)));
 }
 
-/** @param {{page: DiscoveryPage, children?: import('react').ReactNode, standalone?: boolean, publicPaths?: string[]}} props */
-export function DiscoveryContent({ page, children = null, standalone = true, publicPaths = [] }) {
+/** @param {{page: DiscoveryPage, children?: import('react').ReactNode, secondary?: boolean, standalone?: boolean, publicPaths?: string[]}} props */
+export function DiscoveryContent({ page, children = null, secondary = false, standalone = true, publicPaths = [] }) {
   const showCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
   const showCurrency = showCalculator || page.sections.some(s => s.semester || s.table?.rows.some(row => row.quotes));
   const directory = page.path === '/universities';
@@ -164,7 +164,7 @@ export function DiscoveryContent({ page, children = null, standalone = true, pub
       breadcrumbs?.length ? h('nav', { 'aria-label': 'Breadcrumb', className: 'discovery-breadcrumb mb-5 text-sm' },
         h('ol', { className: 'flex flex-wrap gap-x-2 gap-y-1' }, breadcrumbs.map(({ href, label }, i) =>
           h('li', { key: `${href}-${i}`, className: 'inline-flex items-center' }, h('a', { href, className: 'inline-flex items-center min-h-[36px] py-1' }, label))))) : null,
-      h('h1', { className: 'text-3xl font-bold sm:text-4xl mb-4' }, page.heading),
+      h(secondary ? 'h2' : 'h1', { className: 'text-3xl font-bold sm:text-4xl mb-4' }, page.heading),
       showCurrency && h(CurrencyPicker, { language: page.language, standalone }),
       h('p', { className: 'text-lg leading-relaxed mb-6 text-[#47443f]' }, page.intro),
       directory && h('a', {

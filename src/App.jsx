@@ -4,7 +4,6 @@ import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import { Suspense, useLayoutEffect, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -100,19 +99,13 @@ const AuthenticatedApp = () => {
 function AppContent({ publicPage }) {
   const { pathname } = useLocation();
   const { isLoadingAuth } = useAuth();
-  const [detailsOpen, setDetailsOpen] = useState(false);
   if (publicPage?.path !== pathname) return <AuthenticatedApp />;
-  const content = <DiscoveryContent page={publicPage} standalone={false}>
-    {publicPage.universityId && (
-      <details className="discovery-details" onToggle={event => setDetailsOpen(event.currentTarget.open)}>
-        <summary className="inline-flex items-center gap-2"><span>Show details and save this university</span><ChevronDown size={15} className="disclosure-chevron shrink-0" aria-hidden="true" /></summary>
-        {detailsOpen && (isLoadingAuth ? <ParticleLoader variant="card" size={104} label={{ en: 'Loading university…', ru: 'Загружаем университет…', uz: 'Universitet yuklanmoqda…' }[publicPage.language] || 'Loading university…'} /> :
-          <Suspense fallback={<ParticleLoader variant="card" size={104} label={{ en: 'Loading university…', ru: 'Загружаем университет…', uz: 'Universitet yuklanmoqda…' }[publicPage.language] || 'Loading university…'} />}>
-            <Pages.University publicId={publicPage.universityId} />
-          </Suspense>)}
-      </details>
-    )}
-  </DiscoveryContent>;
+  const article = <DiscoveryContent page={publicPage} standalone={false} />;
+  const content = isLoadingAuth || !publicPage.universityId ? article : (
+    <Suspense fallback={article}>
+      <Pages.University publicId={publicPage.universityId} publicPage={publicPage} />
+    </Suspense>
+  );
   return Layout ? <Layout currentPageName="Discovery">{content}</Layout> : content;
 }
 

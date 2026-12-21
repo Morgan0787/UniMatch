@@ -6,6 +6,8 @@ The recovery candidate combines Release 18 (1ec35b3) with SEO/domain configurati
 
 ## Product
 
+Catalogue grid/list, comparison and the university overview share programme IDs. Preserve the selected programme on public links. The interactive profile renders above the server-built editorial content, which remains available without JavaScript. Keep calculator examples scoped to both institution and programme IDs from the public build. The annual tuition check uses assessProgrammeBudget. Inputs on the overview are temporary and do not change saved filters or the applicant profile.
+
 [Site navigation](../../../src/lib/siteNavigation.js) uses the public paths emitted by the SEO build. Keep discovery links as ordinary anchors so static guides and directory pages load their own HTML. The React shell, landing page and static templates share the same labels and destinations. See [navigation checks](../../seo.md).
 
 Search identifies the campus of the displayed programme and applies its annual tuition limit in the main list. Recommendations keep filter and sort in the URL, restore the card on return, and update favorites after confirming the profile write. [Usage](../../../README.md#how-it-works).

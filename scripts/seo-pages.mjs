@@ -335,7 +335,7 @@ function uweCourseFacts(item) {
   };
 }
 
-function profile(institution, countryLink, needsDisambiguation, { studyLinks = [], peerLinks = [], guideLinks = [], housingHref } = {}) {
+function profile(institution, countryLink, needsDisambiguation, { studyLinks = [], peerLinks = [], guideLinks = [], costExamples = [], housingHref } = {}) {
   const hasUweCourse = institution.programmes.some(uweCourse);
   if (hasUweCourse) {
     institution = { ...institution, programmes: institution.programmes.map(item => uweCourse(item) ? uweCourseFacts(item) : item) };
@@ -530,6 +530,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     title: `${baseLabel}${progSuffix}${disambig} | UniMatch`,
     description: profileDesc,
     universityId: institution.id,
+    ...(costExamples.length ? { costExamples } : {}),
     actions: [
       ...(institution.website ? [{ href: institution.website, label: 'University website' }] : []),
       ...(countryLink ? [countryLink] : []),
@@ -724,11 +725,14 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       .filter(peer => peer.id !== item.id && peer.slug !== item.slug)
       .slice(0, 4)
       .map(institutionLink);
+    const costExamples = (yearExamples || []).filter(row => row.institution_id === item.slug &&
+      row.programme_id && item.programmes.some(p => p.id === row.programme_id));
     profiles.push(profile(
       item,
       destination && { href: destination.path, label: destination.heading },
       nameCounts.get(profileLabel(item).toLowerCase()) > 1,
       {
+        costExamples,
         studyLinks: studyHubsByInstitution.get(item.id) || [],
         peerLinks: peers,
         guideLinks: enArticleLinks,

@@ -41,7 +41,7 @@ export function LanguageProvider({ children, publicPage = undefined }) {
     try { return normalizeLanguage(window.localStorage.getItem(storageKey) || defaultLanguage); }
     catch { return defaultLanguage; }
   });
-  const language = normalizeLanguage(catalogLocale || (publicPage?.path === pathname ? publicPage.language : preferred));
+  const language = normalizeLanguage(catalogLocale || (publicPage?.path === pathname && !publicPage.universityId ? publicPage.language : preferred));
 
   useEffect(() => {
     if (catalogLocale && catalogLocale !== 'en') setPreferred(catalogLocale);

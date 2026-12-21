@@ -17,7 +17,7 @@ import { useLanguage } from '@/lib/i18n';
 import { US_GENERIC_VISA_INFO } from '@/lib/usGenericInfo';
 import { calculateChance } from '@/lib/matching';
 import PublishedProgrammeFacts from '@/components/admissions/PublishedProgrammeFacts';
-import UniversityPhoto from './UniversityPhoto';
+import ProfileOverview from './ProfileOverview';
 import { legacyTuitionPresentation } from '@/lib/legacyTuitionPresentation';
 
 function renderLinkedText(text) {
@@ -91,8 +91,10 @@ function UniversityInfoSection({ expanded, title, icon: Icon, children, classNam
     );
 }
 
-export function UniversityDetails({ university, userGpa, userIelts, userTopik, isSaved, saveDisabled = false, savePendingLabel = undefined, onSave, heading = 'h2', programmeId = '' }) {
+export function UniversityDetails({ university, userGpa, userIelts, userTopik, isSaved, saveDisabled = false, savePendingLabel = undefined, onSave, heading = 'h2', programmeId = '', budget = null, examples = [] }) {
     const { t, language } = useLanguage();
+    const [selection, setSelection] = React.useState(null);
+    const currentId = selection?.university === university?.id ? selection.programme : programmeId;
     const isStandalone = heading === 'h1';
     const About = isStandalone ? 'section' : 'details';
     const AboutTitle = isStandalone ? 'h2' : 'summary';
@@ -544,27 +546,23 @@ export function UniversityDetails({ university, userGpa, userIelts, userTopik, i
         );
     }
 
+    const programmes = university.admissionCatalog?.programmes || [];
+    const selected = programmes.find(row => row.id === currentId) || programmes[0];
     const railSections = [campusSection, supportSection, visaSection].filter(Boolean);
 
     return (
         <article className={`university-detail-content university-detail-standalone ${hasAdmissionCatalog ? 'university-detail-programmes' : ''}`}>
-            <header className="university-hero">
-                <div className="university-hero-main">
-                    <div className="university-page-cover">
-                        <UniversityCover university={university} size="large" heading={heading} />
-                    </div>
-                    {actions}
-                </div>
-                <UniversityPhoto university={university} language={language} prioritizeLoading responsivePreview />
-            </header>
+            <ProfileOverview key={university.id} {...{ university, language, legacyTuition, isSaved, savePendingLabel, onSave, budget, userIelts, examples }}
+                saveDisabled={saveDisabled || (hasAdmissionCatalog && university.admissionCatalog.status !== 'valid')}
+                currentId={currentId} select={programme => setSelection({ university: university.id, programme })} />
 
-            <div className="university-workspace">
+            <div id="programme-details" className="university-workspace">
                 <div className="university-workspace-main">
                     {hasAdmissionCatalog ? (
                         <section className="university-panel">
                             <PublishedProgrammeFacts
                                 key={`${university.id}:${programmeId || ''}`}
-                                admissionCatalog={university.admissionCatalog}
+                                admissionCatalog={{ ...university.admissionCatalog, programmes: selected ? [selected] : [] }}
                                 language={language}
                                 initialProgrammeId={programmeId}
                                 focused

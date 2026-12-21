@@ -1,0 +1,91 @@
+/* Catalogue presentation and alternate result layout. */
+.unimatch-app .catalog-page.search-page .catalog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+@media (min-width: 700px) {
+  .unimatch-app .catalog-page.search-page .catalog-grid.catalog-view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .unimatch-app .catalog-page.search-page .catalog-workspace[data-filters-open="false"] .catalog-grid.catalog-view-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.catalog-view-switch { display: flex; gap: 6px; }
+.catalog-view-switch button {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 50%; border: 1px solid #d9cdbb; background: #fffaf2; color: #343532;
+}
+.catalog-view-switch button[aria-pressed="true"] { background: #eed9ba; border-color: #b99668; }
+.unimatch-app .catalog-page.search-page .catalog-card.search-university-card {
+  background: #fbf8f3; border-radius: 18px; border: 1px solid #e9dfd1;
+  box-shadow: 0 5px 15px #523d2310;
+}
+.unimatch-app .catalog-page.search-page .catalog-card > .catalog-cover > .catalog-photo {
+  order: -1; padding: 0; width: 100%;
+}
+.unimatch-app .catalog-page.search-page :is(.catalog-photo > img, .catalog-photo > picture > img) {
+  width: 100%; height: 180px; border-radius: 0; object-fit: cover;
+}
+.unimatch-app .catalog-page.search-page .catalog-cover { position: relative; }
+.unimatch-app .catalog-page.search-page .catalog-workspace[data-filters-open] .catalog-grid.catalog-view-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.unimatch-app .catalog-page.search-page .catalog-card .catalog-cover:has(> .catalog-photo) .university-identity-small {
+  position: static;
+}
+.unimatch-app .catalog-page.search-page .catalog-view-list .university-identity-copy h3 {
+  display: block; overflow-wrap: anywhere; white-space: normal; max-height: none;
+}
+@media (max-width: 699px) {
+  .unimatch-app .catalog-page.search-page .catalog-view-list .catalog-card .catalog-photo { display: none; }
+  .unimatch-app .catalog-page.search-page .catalog-view-list .catalog-card .catalog-cover .university-identity-actions { position: static; }
+}
+.unimatch-app .catalog-page.search-page .catalog-cover:has(> .catalog-photo) .university-identity-actions {
+  position: absolute; top: 12px; right: 12px;
+}
+.unimatch-app .catalog-page.search-page .catalog-save { background: #fffaf2; }
+.unimatch-app .catalog-page.search-page .catalog-photo summary {
+  position: static; width: fit-content; margin: 4px 8px 0 auto;
+  background: #fffaf2; border: 1px solid #e5d9c9; border-radius: 16px;
+}
+.unimatch-app .catalog-page.search-page .catalog-card > .catalog-cover .university-identity-small {
+  padding: 14px 16px 6px; min-height: 0;
+}
+.unimatch-app .catalog-page.search-page .university-identity-copy h3 { font-size: 19px; font-weight: 700; }
+.unimatch-app .catalog-page.search-page .catalog-card > .catalog-card-body { padding: 8px 16px 16px; }
+.unimatch-app .catalog-page.search-page .search-programme-preview { gap: 8px; }
+.unimatch-app .catalog-page.search-page .search-programme-stats {
+  padding: 0; background: transparent; border: 0; border-radius: 0; gap: 0;
+}
+.unimatch-app .catalog-page.search-page .search-programme-stats > div {
+  padding: 9px 0; border-top: 1px solid #e6ddcf;
+}
+.unimatch-app .catalog-page.search-page .search-programme-stats dt { margin: 0; }
+.unimatch-app .catalog-page.search-page .catalog-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.unimatch-app .catalog-page.search-page .catalog-card-actions .catalog-coverage { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .unimatch-app .catalog-page.search-page .catalog-view-list > div .catalog-card {
+    display: grid; grid-template-columns: minmax(180px, 28%) minmax(0, 1fr);
+    align-items: start;
+  }
+  .unimatch-app .catalog-page.search-page .catalog-view-list .catalog-cover { grid-row: span 2; }
+}
+.unimatch-app .catalog-page.search-page .catalog-photo:not(:has(details[open])) figcaption summary {
+  position: absolute; right: 8px; top: 145px; margin: 0;
+  min-height: 26px; padding: 2px 8px; font-size: 11px;
+  background: #252c2fd9; color: white; border: 0;
+}
+.unimatch-app .catalog-page.search-page .university-identity-copy {
+  display: flex; flex-direction: column;
+}
+.unimatch-app .catalog-page.search-page .university-identity-copy p { order: -1; margin: 0 0 4px; }
+.unimatch-app .catalog-page.search-page .search-programme-stats .search-stat-item {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px;
+}
+.unimatch-app .catalog-page.search-page .search-programme-stats .search-stat-item dd:has(details),
+.unimatch-app .catalog-page.search-page .search-programme-stats .search-stat-item dd:has(small) { width: 100%; }

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search as SearchIcon, SlidersHorizontal, GraduationCap, X, GitCompare, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search as SearchIcon, SlidersHorizontal, GraduationCap, X, GitCompare, ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucide-react';
 import FilterPanel from '@/components/search/FilterPanel';
 import UniversityCard from '@/components/search/UniversityCard';
 import ComparisonModal from '@/components/comparison/ComparisonModal';
@@ -25,6 +25,7 @@ import { getUniversityPhoto } from '@/lib/admissions/presentation';
 import { useSearchParams, useLocation, useNavigate } from 'react-router-dom';
 import { DEFAULT_FILTERS, normalizeFilters, readCatalogState, readStoredCatalogFilters, serializeCatalogFilters, writeCatalogState } from '@/lib/catalogState';
 import '@/styles/search-page.css';
+import '@/styles/prototype-catalog.css';
 
 const loadSavedFilters = () => {
     if (typeof window === 'undefined') return DEFAULT_FILTERS;
@@ -102,8 +103,10 @@ export default function Search() {
     const location = useLocation();
     const navigate = useNavigate();
     const [isDesktopViewport, setIsDesktopViewport] = useState(() => (typeof window === 'undefined' ? true : window.matchMedia('(min-width: 1024px)').matches));
-    const [desktopFiltersOpen, setDesktopFiltersOpen] = useState(true);
+    const [desktopFiltersOpen, setDesktopFiltersOpen] = useState(false);
     const [compactFiltersOpen, setCompactFiltersOpen] = useState(false);
+    const [catalogView, setCatalogView] = useState('grid');
+    const viewLabels = { en: ['Grid view', 'List view'], ru: ['Плитка', 'Список'], uz: ['Kataklar', 'Ro‘yxat'] }[language] || ['Grid view', 'List view'];
     useEffect(() => {
         if (typeof window === 'undefined') return undefined;
         const mql = window.matchMedia('(min-width: 1024px)');
@@ -261,6 +264,9 @@ export default function Search() {
                     <div className="catalog-results flex flex-wrap items-center justify-between mt-4 gap-4">
                         <div className="text-[#55504a]" role="status">{isLoading ? <ParticleLoader variant="pill" label={loadingLabel} decorative /> : <><span className="font-semibold text-[#292823]">{shownResults.length}</span> {t('search.results')}</>}</div>
                         <div className="flex flex-wrap items-center gap-3">
+                            <div className="catalog-view-switch" role="group" aria-label={{en:'Result view',ru:'Вид результатов',uz:'Natijalar ko‘rinishi'}[language]}>
+                                {(['grid', 'list']).map((view, index) => <button key={view} type="button" aria-label={viewLabels[index]} aria-pressed={catalogView === view} onClick={() => setCatalogView(view)}>{index === 0 ? <LayoutGrid size={17} /> : <List size={17} />}</button>)}
+                            </div>
                             <div className="flex gap-2 items-center text-sm text-[#47443f]"><span>{t('search.yourGpa')}:</span><Badge variant="secondary" className="bg-[#f4e4cc] text-[#5c3c1b] border border-[#e3caa6]">{filters.gpa == null ? unsetLabel : filters.gpa.toFixed(1)}</Badge></div>
                         </div>
                     </div>
@@ -284,13 +290,13 @@ export default function Search() {
                 <div className="catalog-results-column min-w-0">
                     <div id="catalog-items" aria-busy={searchQuery !== deferredQuery} className="min-w-0">
                         {isLoading && !showingPreview ? (
-                            <div className="catalog-grid grid grid-cols-2 lg:grid-cols-3 gap-4">{[1,2,3,4,5,6].map(i => <div key={i} className="bg-[#fffdf8]/85 rounded-[22px] overflow-hidden border border-white/95"><Skeleton className="h-44" /><div className="p-5 space-y-3"><Skeleton className="h-6 w-3/4" /><Skeleton className="h-4 w-1/2" /><Skeleton className="h-16" /><Skeleton className="h-8 w-24" /></div></div>)}</div>
+                            <div className={`catalog-grid catalog-view-${catalogView}`}>{[1,2,3,4,5,6].map(i => <div key={i} className="bg-[#fffdf8]/85 rounded-[22px] overflow-hidden border border-white/95"><Skeleton className="h-44" /><div className="p-5 space-y-3"><Skeleton className="h-6 w-3/4" /><Skeleton className="h-4 w-1/2" /><Skeleton className="h-16" /><Skeleton className="h-8 w-24" /></div></div>)}</div>
                         ) : isError ? (
                             <div role="alert" className="catalog-load-error"><h2>{{en:'Unable to load universities',ru:'Не удалось загрузить университеты',uz:'Universitetlarni yuklab bo‘lmadi'}[language]}</h2><p>{{en:'Your search and filters are kept. Try loading the catalogue again.',ru:'Поиск и фильтры сохранены. Попробуйте загрузить каталог ещё раз.',uz:'Qidiruv va filtrlar saqlandi. Katalogni qayta yuklab ko‘ring.'}[language]}</p><Button disabled={isFetching} className="rounded-full bg-[#252c2f] hover:bg-[#354044] text-white" onClick={() => void refetch()}>{{en:'Try again',ru:'Попробовать снова',uz:'Qayta urinish'}[language]}</Button></div>
                         ) : pageRows.length ? (
                             <>
                                 <h2 className="sr-only">{{en:'University results',ru:'Результаты поиска университетов',uz:'Universitet qidiruvi natijalari'}[language]}</h2>
-                                <div className="catalog-grid grid grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div className={`catalog-grid catalog-view-${catalogView}`}>
                                     {pageRows.map(({ university, programme, budget }) => (
                                         <UniversityCard key={university.id} university={university} programme={programme} budget={budget}
                                             userGpa={filters.gpa} userIelts={filters.ielts} userTopik={filters.topikLevel} isSaved={isUniversityFavorite(savedUniversities, university)}

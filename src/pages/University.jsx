@@ -9,10 +9,10 @@ import { UniversityDetails } from '@/components/search/UniversityDetailModal';
 import { Button } from '@/components/ui/button';
 import ParticleLoader from '@/components/ui/ParticleLoader';
 import { admissionCopy } from '@/components/admissions/copy';
-import { readCatalogState } from '@/lib/catalogState';
+import { readCatalogState, readStoredCatalogFilters } from '@/lib/catalogState';
 import { isRecommendationsReturn, universityReturnPath } from '@/lib/universityNavigation';
 import { isUniversityFavorite, studentProfileQueryOptions, writeConfirmedUniversityFavorite } from '@/lib/studentProfile';
-import { catalogLanguage, catalogPath } from '@/lib/discoveryContent';
+import { DiscoveryContent, catalogLanguage, catalogPath } from '@/lib/discoveryContent';
 import '@/styles/release-pages.css';
 import '@/styles/university-glass.css';
 
@@ -22,8 +22,8 @@ const COPY = {
   uz: { back: 'Universitetlarga qaytish', backToRecommendations: 'Tavsiyalarga qaytish', loading: 'Universitet yuklanmoqda…', missing: 'Universitet topilmadi', error: 'Universitetni yuklab bo‘lmadi', retry: 'Qayta urinish' },
 };
 
-/** @param {{publicId?: string}} props */
-export default function University({ publicId } = {}) {
+/** @param {{publicId?: string, publicPage?: import("@/lib/discoveryContent").DiscoveryPage}} props */
+export default function University({ publicId, publicPage } = {}) {
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -35,8 +35,14 @@ export default function University({ publicId } = {}) {
   const id = publicId || params.get('id') || '';
   const validId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id);
   const returnTo = universityReturnPath(params.get('from') || catalogPath(language));
-  const { filters } = readCatalogState(new URL(returnTo, window.location.origin).searchParams);
-  const fromSearch = !publicId && Boolean(catalogLanguage(returnTo.split(/[?#]/)[0]));
+  let { filters } = readCatalogState(new URL(returnTo, window.location.origin).searchParams);
+  if (publicId) {
+    try {
+      const stored = window.localStorage.getItem("uniAdmitFilters");
+      if (stored) filters = readStoredCatalogFilters(JSON.parse(stored));
+    } catch { /* Private browsing can restrict storage. */ }
+  }
+  const fromSearch = Boolean(catalogLanguage(returnTo.split(/[?#]/)[0]));
   const query = useQuery({
     queryKey: ['university', id], enabled: validId,
     queryFn: async () => (await apiClient.entities.University.filter({ id }))[0] || null,
@@ -71,13 +77,15 @@ export default function University({ publicId } = {}) {
   };
 
   const Heading = publicId ? 'h2' : 'h1';
-  return <div className={`university-page release-page catalog-page${publicId ? ' university-page-embedded' : ''}`}>
+  const ready = university && !query.isError && university.admissionCatalog?.status === 'valid';
+  if (publicPage && query.isLoading) return <DiscoveryContent page={publicPage} standalone={false} />;
+  return <div className="university-page release-page catalog-page">
     <div className="university-page-layout mx-auto">
-      {!publicId && <div className="university-topbar">
+      <div className="university-topbar">
         <Link className="university-back inline-flex items-center gap-2 min-h-11 px-4 text-sm rounded-full text-[#292823] transition-colors" to={returnTo} onClick={event => {
           if (location.state?.fromApp && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); navigate(-1); }
         }}><ArrowLeft className="w-4 h-4" aria-hidden="true" />{isRecommendationsReturn(returnTo) ? c.backToRecommendations : c.back}</Link>
-      </div>}
+      </div>
       {savingAction && favoriteMutation.isError && <p role="alert" className="university-inline-alert mb-4 text-amber-900">{favoriteText.saveError}</p>}
       <span role="status" className="sr-only">{savePendingLabel || (savingAction && favoriteMutation.isSuccess ? favoriteText[savingAction.remove ? 'removedFromAccount' : 'savedInAccount'] : '')}</span>
       {validId && query.isLoading ? (
@@ -92,8 +100,9 @@ export default function University({ publicId } = {}) {
           <Heading className="text-xl font-semibold text-[#292823]">{c.missing}</Heading>
         </div>
       ) : (
-        <UniversityDetails university={university} heading={Heading} programmeId={params.get('programme')} userGpa={fromSearch ? filters.gpa : profile?.gpa} userIelts={fromSearch ? filters.ielts : profile?.english_proficiency} userTopik={fromSearch ? filters.topikLevel : profile?.topikLevel} isSaved={saved} saveDisabled={saving || Boolean(owner?.id && (profileQuery.isLoading || profileQuery.isError))} savePendingLabel={savePendingLabel} onSave={save} />
+        <UniversityDetails university={university} heading="h1" budget={fromSearch ? filters.budget : null} examples={publicPage?.costExamples} programmeId={params.get('programme')} userGpa={fromSearch ? filters.gpa : profile?.gpa} userIelts={fromSearch ? filters.ielts ?? profile?.english_proficiency : profile?.english_proficiency} userTopik={fromSearch ? filters.topikLevel : profile?.topikLevel} isSaved={saved} saveDisabled={saving || Boolean(owner?.id && (profileQuery.isLoading || profileQuery.isError))} savePendingLabel={savePendingLabel} onSave={save} />
       )}
     </div>
+    {publicPage && <DiscoveryContent page={publicPage} standalone={false} secondary={Boolean(ready)} />}
   </div>;
 }

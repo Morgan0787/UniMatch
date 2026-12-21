@@ -1,0 +1,51 @@
+.pr-overview { color:#232b2e; overflow-wrap:anywhere; font-size:15px; }
+body[data-unimatch-theme] .university-page.release-page .university-page-layout { max-width:1180px; }
+.pr-hero,.pr-pair { display:grid; grid-template-columns:minmax(0,1.03fr) minmax(0,1fr); margin-bottom:22px; }
+.pr-hero,.pr-pair>section { background:#fffdf8f2; border:1px solid #fff; border-radius:26px; box-shadow:0 10px 40px #50321608; }
+.pr-hero { overflow:hidden; }
+.pr-copy { padding:clamp(24px,2.75vw,38px); }
+.pr-place,.pr-buttons,.pr-buttons a,.pr-row { display:flex; align-items:center; gap:8px; }
+.pr-place { color:#704a2d; font-weight:500; }
+body[data-unimatch-theme] .university-page .pr-copy h1 { font-size:clamp(32px,3.85vw,54px); line-height:1.08; letter-spacing:-.048em; font-weight:600; margin:14px 0 20px; }
+.pr-programme { padding:14px 0; border-block:1px solid #e6e0d8; }
+.pr-overview small,.pr-facts dt { display:block; font-size:13px; line-height:1.45; color:#625a51; font-weight:400; }
+.pr-programme strong { display:block; font-size:20px; margin-top:4px; line-height:1.25; }
+.pr-programme button { margin-top:6px; height:auto; min-height:44px; text-align:left; white-space:normal; }
+.pr-facts { display:grid; grid-template-columns:1.45fr .85fr 1fr; gap:12px; margin:16px 0; }
+.pr-facts .tuition-year { width:fit-content; }
+.pr-facts dd { font-weight:650; font-size:18px; margin-top:4px; line-height:1.3; }
+.pr-overview .tuition-meta { display:block; }
+.pr-note { padding:11px 13px; background:#fcf0da; color:#704a2d; border-radius:13px; font-size:14px; margin-bottom:16px; }
+.pr-buttons a { min-height:46px; flex:1; justify-content:center; border-radius:40px; background:#f2ebe2; padding:10px; font-size:14px; font-weight:550; text-align:center; }
+.pr-buttons a:first-child { background:#232b2e; color:white; flex:1.4; }
+.pr-buttons a:hover { filter:brightness(.92); }
+.pr-media { position:relative; display:grid; place-items:center; background:linear-gradient(130deg,#ede8df,#f4dcb8); color:#80694f; }
+.pr-media .catalog-photo { position:absolute; inset:0; margin:0; }
+body[data-unimatch-theme] .pr-media .catalog-photo :is(picture,img:not(.catalog-photo-original)) { display:block; width:100%; height:100%; border-radius:0; object-fit:cover; }
+.pr-media>button { z-index:2; position:absolute; right:16px; top:16px; width:44px; height:44px; border-radius:50%; background:#fffaf4; color:#232b2e; display:grid; place-items:center; }
+.pr-media>button[aria-pressed=true] { color:#994733; }
+.pr-media .catalog-photo figcaption { position:absolute; bottom:12px; right:12px; max-width:calc(100% - 24px); max-height:75%; overflow:auto; background:#fffcf7f5; border-radius:15px; color:#443829; padding:6px 12px; }
+.pr-media summary { display:flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; }
+.pr-pair { gap:22px; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:start; scroll-margin-top:110px; }
+.pr-pair>section { padding:clamp(20px,2vw,30px); }
+.pr-pair h2 { font-weight:600; font-size:26px; letter-spacing:-.03em; margin-bottom:12px; }
+.pr-row { justify-content:space-between; padding:15px 0; border-top:1px solid #ebe4db; }
+.pr-row>:last-child { max-width:60%; text-align:right; }
+.pr-row input { width:106px; padding:10px; border:1px solid #ddd3c6; border-radius:14px; background:white; }
+.pr-total { font-size:28px; margin-top:8px; }
+.pr-bar { margin:16px 0; background:#db9559; height:12px; border-radius:30px; overflow:hidden; }
+.pr-bar div { background:#37625a; height:100%; }
+#programme-details { scroll-margin-top:105px; }
+@media(max-width:800px){
+ .pr-hero,.pr-pair { grid-template-columns:minmax(0,1fr); }
+ .pr-media { grid-row:1; height:clamp(185px,49vw,310px); }
+ .pr-media:not(:has(figure)) { height:88px; }
+ .pr-media>svg { width:60px; height:60px; }
+ .pr-copy { padding:20px 18px; }
+ body[data-unimatch-theme] .university-page .pr-copy h1 { font-size:clamp(28px,8vw,40px); }
+ .pr-facts { gap:8px; }
+ .pr-facts dd { font-size:16px; }
+ .pr-buttons a { font-size:13px; }
+ .pr-pair .pr-row { flex-wrap:wrap; }
+ .pr-row>span:last-child { max-width:100%; text-align:left; }
+}

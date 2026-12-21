@@ -34,6 +34,11 @@ function number(value) { return Number.isFinite(value) ? String(value) : ''; }
 
 function scopeValue(value, language) {
   const labels = {
+    self_financed: ['Self-funded', 'За свой счёт', 'O‘z hisobidan'],
+    non_eu: ['Non-EU', 'Вне ЕС', 'YI tashqarisidan'],
+    non_eea: ['Non-EEA', 'Вне ЕЭЗ', 'YIH tashqarisidan'],
+    international_diploma: ['International diploma', 'Международный диплом', 'Xalqaro diplom'],
+    applicants_requiring_english_certificate: ['English certificate required', 'Требуется сертификат английского', 'Ingliz tili sertifikati talab qilinadi'],
     direct: ['Direct entry', 'Прямое поступление', 'To‘g‘ridan-to‘g‘ri qabul'],
     foundation: ['Foundation course', 'Подготовительная программа', 'Tayyorlov dasturi'],
     international: ['International applicants', 'Иностранные абитуриенты', 'Xalqaro abituriyentlar'],
@@ -207,7 +212,7 @@ export function describePublicFact(fact, language = 'en', kind = 'text', { inclu
 
 // An exam threshold is a reference, never a complete admission rule.
 export function languageReference(requirement, threshold) {
-  if (requirement && requirement.status !== 'unknown') return requirement;
+  if (requirement?.value != null && requirement.status !== 'unknown' || requirement?.historical?.value != null) return requirement;
   const value = threshold?.status === 'historical_reference' ? threshold.historical?.value : threshold?.value;
   return value?.type === 'ielts' && Number.isFinite(value.minimum) ? threshold : requirement;
 }

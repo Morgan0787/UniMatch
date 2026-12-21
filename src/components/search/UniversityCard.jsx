@@ -4,7 +4,7 @@ import { publicProfilePath, universityPageUrl } from '@/lib/universityNavigation
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Globe, Bookmark, BookmarkCheck, ArrowRight, Award, GitCompare, LoaderCircle } from 'lucide-react';
+import { Globe, Heart, ArrowRight, Award, GitCompare, LoaderCircle } from 'lucide-react';
 import LanguageReadiness from './LanguageReadiness';
 import { catalogText, catalogValue } from '@/lib/catalogCopy';
 import { catalogSearchCopy } from '@/lib/catalogSearchCopy';
@@ -22,7 +22,7 @@ import UniversityPhoto from './UniversityPhoto';
 export default function UniversityCard({ university, programme = comparisonProgrammes(university)[0], budget = undefined, userGpa, userIelts, userTopik, isSaved, saveDisabled = false, savePendingLabel = undefined, onSave, onView = undefined, isComparing, onCompareToggle, compareLimitReached = false, prioritizePhotoLoading = false, previewOnly = false, children = null }) {
     const { t, language } = useLanguage();
     const location = useLocation();
-    const publicPath = publicProfilePath(university);
+    const publicPath = publicProfilePath(university, programme?.id);
     const detailUrl = publicPath ?? universityPageUrl(university.id, location.pathname + location.search + location.hash, programme?.id);
     const searchCopy = catalogSearchCopy(language);
     const budgetReason = budget?.reason ? searchCopy.budgetReasons[budget.reason] : '';
@@ -50,7 +50,7 @@ export default function UniversityCard({ university, programme = comparisonProgr
             <Card className="catalog-card search-university-card product-card group overflow-hidden border-white/95 hover:border-[#c6a47e] hover:shadow-lg transition-all duration-300 bg-[#fffdf8]/95 h-full flex flex-col">
                 {/* Header with cover */}
                 <div className="catalog-cover relative overflow-hidden">
-                    <UniversityPhoto university={university} language={language} showDetails={false} prioritizeLoading={prioritizePhotoLoading} responsivePreview />
+                    <UniversityPhoto university={university} language={language} showDetails={true} prioritizeLoading={prioritizePhotoLoading} responsivePreview />
                     <UniversityCover university={university} size="small" showName locationLabel={!previewOnly && programme ? searchCopy.mainUniversity : ''} actions={
                         <Button
                             variant="ghost"
@@ -68,9 +68,9 @@ export default function UniversityCard({ university, programme = comparisonProgr
                             {savePendingLabel ? (
                                 <LoaderCircle className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                             ) : isSaved ? (
-                                <BookmarkCheck className="w-4 h-4 text-[#855a36]" />
+                                <Heart className="w-4 h-4 fill-current text-[#a44d3e]" />
                             ) : (
-                                <Bookmark className="w-4 h-4 text-[#625e59]" />
+                                <Heart className="w-4 h-4 text-[#625e59]" />
                             )}
                         </Button>
                     }>

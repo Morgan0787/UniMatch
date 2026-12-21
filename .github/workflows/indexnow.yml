@@ -1,0 +1,43 @@
+name: IndexNow production updates
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+  deployment_status:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: >-
+      github.ref == 'refs/heads/main' && (
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'repository_dispatch' && github.event.client_payload.environment == 'production') ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'))
+    concurrency:
+      group: indexnow-production
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/cache/restore@v5
+        with:
+          path: .tmp/indexnow-state.json
+          key: indexnow-production-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-production-v1-
+      - run: node scripts/indexnow.mjs
+      - uses: actions/cache/save@v5
+        with:
+          path: .tmp/indexnow-state.json
+          key: indexnow-production-v1-${{ github.run_id }}-${{ github.run_attempt }}

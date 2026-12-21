@@ -81,6 +81,14 @@ Compare the current production sitemap with the candidate before each release. A
 - The sitemap omits `lastmod`: a crawl date, build time or programme source check date is not a reliable page modification date.
 - The `/guides` directory links to every published guide. Guide pages use the Warm Pearl Glass discovery layout with static amber light and include the full text, official sources and links to the survey and catalog in the initial HTML. Use URL Inspection on each new canonical guide after deploying.
 
+## IndexNow (Yandex)
+
+The SEO build publishes a root IndexNow verification file and `/indexnow-manifest.json`. Each sitemap URL has a fingerprint of its SEO metadata and public HTML, including embedded profile content. Deployment-specific bundle filenames do not affect the fingerprint.
+
+The [IndexNow workflow](../.github/workflows/indexnow.yml) runs after successful production deployment events on `main`, every six hours as a recovery check, or by manual dispatch. It reads the manifest, sitemap and verification file from the canonical production host, compares them with its last accepted snapshot and sends only new, changed and removed URLs to the Yandex IndexNow API. A first run (or a cache miss) establishes a baseline without sending historical URLs. Subsequent successful submissions advance that snapshot. A failure leaves the previous snapshot available for retry. The workflow requires no additional credentials or paid service.
+
+Use `node scripts/check-indexnow.mjs` after building to verify sitemap coverage, the key file, change detection and simulated API responses. The workflow log reports acceptance (HTTP 200/202) separately from indexing. See [Yandex IndexNow documentation](https://yandex.ru/support/webmaster/ru/indexing-options/index-now).
+
 ## After an approved deployment
 
 1. On the exact production host, open `/sitemap.xml`, one emitted profile and the three catalog URLs. Confirm status 200, one self-referencing canonical and useful text in the initial response. Check that a missing profile returns 404 and that a preview/staging host sends `X-Robots-Tag: noindex`.

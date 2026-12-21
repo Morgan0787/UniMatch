@@ -32,4 +32,5 @@ jobs:
         env:
           SEO_FETCH_PUBLIC_CATALOG: '0'
       - run: npm run check:seo
+      - run: node scripts/check-indexnow.mjs
       - run: npm run check:navigation

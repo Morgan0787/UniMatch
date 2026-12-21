@@ -10,6 +10,7 @@ import { buildAppFallback, buildDiscoveryPages } from './seo-pages.mjs';
 import { loadSeoCatalogPreview, loadDiscoveryData, publicCatalogEnabled } from './seo-catalog.mjs';
 import { assertProtectedSeoPaths } from './seo-route-protection.mjs';
 import { DestinationPage } from './destination-page.mjs';
+import { fingerprintPage, MANIFEST_PATH } from './indexnow.mjs';
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const scriptJson = value => JSON.stringify(value).replaceAll('<', '\\u003c');
@@ -176,6 +177,12 @@ export default function seoPlugin() {
       const telemetryScript = `<script type="module" src="/${escape(this.getFileName(telemetryEntry))}"></script>`;
       const calculatorScript = `<script type="module" src="/${escape(this.getFileName(calculatorEntry))}"></script>`;
       const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source });
+      const fingerprints = {};
+      const emitPublicPage = (path, output) => {
+        fingerprints[SITE_URL + path] = fingerprintPage(output);
+        if (path === '/') entry.source = output;
+        else emit(`${path.slice(1)}.html`, output);
+      };
       if (catalogPreview) emit('assets/catalog-preview.json', JSON.stringify(catalogPreview));
       const preloadChunk = (targetHtml, chunkName) => {
         const chunk = Object.values(bundle).find(file => file.type === 'chunk' && file.name === chunkName);
@@ -197,7 +204,7 @@ export default function seoPlugin() {
       });
 
       const homeHtml = preloadChunk(html, 'Home');
-      entry.source = withContent(homeHtml, buildAppFallback('/', discovery.catalogLinks), { publicPaths });
+      emitPublicPage('/', withContent(homeHtml, buildAppFallback('/', discovery.catalogLinks), { publicPaths }));
       for (const path of basePaths.filter(path => path !== '/')) {
         const language = catalogLanguage(path);
         const isSearch = Boolean(language || path === '/Search');
@@ -219,7 +226,7 @@ export default function seoPlugin() {
           output = output.replace('</body>', () =>
             `<script id="unimatch-catalog-preview" type="application/json">${scriptJson(catalogPreview)}</script>\n  </body>`);
         }
-        emit(`${path.slice(1)}.html`, output);
+        emitPublicPage(path, output);
       }
       for (const page of discovery.pages) {
         const interactive = Boolean(page.universityId);
@@ -230,7 +237,7 @@ export default function seoPlugin() {
         }
         const isCalculator = ['/guides/study-abroad-costs', '/ru/guides/skolko-stoit-uchitsya-za-rubezhom'].includes(page.path);
         const scripts = isCalculator || page.sections.some(section => section.semester) ? calculatorScript : '';
-        emit(`${page.path.slice(1)}.html`, interactive ? output : output.replace('</body>', `${telemetryScript}\n${scripts}\n  </body>`));
+        emitPublicPage(page.path, interactive ? output : output.replace('</body>', `${telemetryScript}\n${scripts}\n  </body>`));
       }
       emit('seo/private.html', withSeo(html, '/Login'));
       emit('404.html', withContent(withSeo(html, '/not-found'), {
@@ -238,6 +245,7 @@ export default function seoPlugin() {
         sections: [], actions: [{ href: '/Search', label: 'Explore universities' }],
       }, { standalone: true, publicPaths }));
       emit('sitemap.xml', sitemap(publicPaths));
+      emit(MANIFEST_PATH.slice(1), JSON.stringify({ version: 1, urls: fingerprints }) + '\n');
     },
   };
 }

@@ -212,6 +212,12 @@ function ieltsSection(copy, language, institutions, countryHubs, historical) {
 const location = institution => [...new Set([institution.city, institution.country].filter(Boolean))].join(', ');
 const profileLabel = institution => `${institution.name} — ${location(institution)}`;
 const institutionLink = institution => ({ href: universityPath(institution), label: institution.name, detail: location(institution) });
+function destinationProfile(institution) {
+  const [first, ...others] = institution.programmes;
+  const programme = [first.name, first.degree, first.teachingLanguage].filter(Boolean).join(' · ');
+  const detail = [institution.city, programme, others.length ? '+' + others.length + ' more' : null].filter(Boolean).join(' · ');
+  return { ...institutionLink(institution), detail };
+}
 const matchesCountry = (name, country) => canonicalCountry(name)?.toLowerCase() === canonicalCountry(country)?.toLowerCase();
 const ABSOLUTE = /^https:\/\//;
 
@@ -324,6 +330,7 @@ function hungaryPlanning(institutions, examples) {
   const rows = yearBudgetRows(examples).filter(row => matched.some(item => item.code === row.preset));
   return [
     {
+      id: 'year-cost', jump: 'First-year costs',
       heading: 'How much does a year in Hungary cost?',
       paragraphs: [
         'These examples combine tuition with 12 months of living costs. Both include housing. The two universities quote different currencies, and the programmes have different entry requirements.',
@@ -339,6 +346,7 @@ function hungaryPlanning(institutions, examples) {
       footnote: 'Checked 21 December 2026. Select a tuition or living-cost figure to see the university source. These examples are specific to the programmes shown.',
     },
     {
+      id: 'deadlines', jump: 'Deadlines',
       heading: 'Application deadlines for September 2027',
       paragraphs: [
         'Debrecen, Computer Science Engineering BSc. The admissions office lists 15 May 2027. The degree page gives 15 June for self-funded applicants without naming a year. Plan for the earlier date and ask admissions to confirm the deadline for your route. The degree starts in September only.',
@@ -770,7 +778,7 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       ...hungary,
       ...(meta.key === 'poland' ? polishPlanning(meta.rows) : []),
       ...(meta.key === 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
-      { id: 'universities', heading: 'University profiles', links: meta.rows.map(institutionLink) },
+      { id: 'universities', heading: 'University profiles', links: meta.rows.map(destinationProfile) },
       { heading: 'Planning your application', paragraphs: [meta.country.advice], links: planningLinks },
       ...(meta.key !== 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
       ...(siblingDestinations.length ? [{ id: 'other-destinations', heading: 'Other study destinations', links: siblingDestinations }] : []),

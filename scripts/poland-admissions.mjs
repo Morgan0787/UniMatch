@@ -184,6 +184,7 @@ function housingExamples(courses) {
   if (rows.length < 2) return [];
   return [{
     id: 'student-housing',
+    jump: 'Housing',
     heading: 'How much is a student room in Poland?',
     paragraphs: ['Compare one bed in a twin room for five full months, October 2026 through February 2027. The lowest rent is shown first. Choose a university to check its programme and fees. These prices assume you study there and have a place. Deposits and one-time charges are extra.'],
     table: { layout: 'cards', emphasis: 3, columns: ['Hall', 'University', 'Months × monthly rate', 'Five months of rent'], rows },
@@ -218,6 +219,7 @@ export function polishPlanning(institutions) {
     if (rent == null) throw Error('missing_wroclaw_rent');
     sections.push({
       id: 'wroclaw-budget',
+      jump: 'Semester budget',
       semester: { tuition: pwrTuition, monthlyRent: rate.amount, months: 5 },
       heading: 'What would one semester in Wrocław cost?',
       paragraphs: ['For a fee-paying student from outside the EU, start with the Applied Computer Science fee and add housing separately. This example assumes a place in a shared room at Wrocław Tech for five full months.'],
@@ -234,6 +236,7 @@ export function polishPlanning(institutions) {
     });
   }
   sections.push({
+    id: 'deadlines', jump: 'Deadlines',
     heading: 'When should I apply to universities in Poland?',
     paragraphs: ['Each university sets its own dates. For October 2027, track the application opening, the last day to submit documents and any entrance exam separately.'],
     items: courses.map(({ entry }) => entry.title + ' — ' + entry.timing.label),

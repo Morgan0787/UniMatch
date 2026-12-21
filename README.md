@@ -16,7 +16,7 @@ The [study costs guide](https://getunimatch.app/guides/study-abroad-costs) and [
 
 Use the homepage links or **Explore** to browse countries, fields of study, university profiles, application guides and study costs. Search opens the catalog, while **Find my match** opens the admissions survey. The shortcuts beside the currency selector open published resources directly. The calculator is available in English and Russian.
 
-The Countries directory supports name search, region and annual tuition filters, and sorting by name, university count or annual tuition. Each price represents one sourced programme. The annual USD filter excludes semester-only fees and missing prices. Open a country for the original fee, its scope and source where available, university profiles and application guidance.
+The Countries directory accepts common abbreviations such as UK and USA and supports name search, region and annual tuition filters, and sorting by name, university count or annual tuition. Each price represents one sourced programme. The annual USD filter excludes semester-only fees and missing prices. Open a country to compare its universities, preview programmes and check the original fee and its source where available. The currency selector updates estimates while keeping the original fee visible.
 
 After building, run `npm run check:navigation` to check internal links, fragment targets and reachability from the homepage and each catalog language. See [SEO checks](docs/seo.md).
 

@@ -164,6 +164,16 @@ for (const file of builtPages) {
       }
       assert.equal((body.match(/class="dc-place"/g) || []).length, countries.length);
     }
+    if (route.startsWith('/countries/')) {
+      const hero = singleMatch(body, /<div class="dc-actions">([\s\S]*?)<\/div>/i, file + ': country actions')[1];
+      const filter = singleMatch(hero, /href="\/Search\?filters=([^"]+)"/, file + ': compare by country')[1];
+      const { country } = JSON.parse(decodeURIComponent(filter));
+      assert.ok(country && heading.includes(country), file + ': compare link must match the country');
+      assert.ok(hero.includes('href="#universities"') && body.includes('id="universities"'), file + ': profiles jump');
+      for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) {
+        assert.ok(body.includes('id="' + id + '"'), file + ': missing section ' + id);
+      }
+    }
     assert.ok(body.includes('<p'), `${file}: introductory content must exist without JavaScript`);
     if (route.startsWith('/universities/')) {
       assert.ok(body.includes('Programmes in the UniMatch catalog') && body.includes('Official sources'));

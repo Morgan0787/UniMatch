@@ -151,7 +151,7 @@ export const countries = {
   },
   ireland: {
     name: 'Ireland',
-    intro: 'Browse Irish universities on UniMatch and review confirmed non-EU undergraduate tuition, IELTS requirements and entry standards using each programme’s official source.',
+    intro: 'Compare undergraduate programmes in Ireland. Open a profile to check the entry route, English requirements and available fee references for your intake.',
     advice: 'International non-EU applicants frequently apply directly to Irish institutions rather than through CAO, with published international fee schedules and country-specific high school grade equivalencies. Confirm exact dates and deposit rules with the admissions office.',
     source: irelandSource,
   },

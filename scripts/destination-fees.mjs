@@ -21,11 +21,10 @@ export function destinationFee(institutions) {
         scope.push(tuition.scope.intakeYear + ' intake');
       }
       if (tuition.scope.evidenceScope) scope.push(tuition.scope.evidenceScope);
-      const original = new Intl.NumberFormat('en', { maximumFractionDigits: 20 }).format(amount);
       examples.push({
-        usd, period,
+        usd, period, quote: { amount, currency },
         title: `${institution.name} · ${programme.name}`,
-        detail: `${currency} ${original} per ${period} · ${tuition.feeYear}${scope.length ? ' · ' + scope.join(' · ') : ''}`,
+        detail: [tuition.feeYear, ...scope].join(' · '),
         href: source.url,
       });
     }

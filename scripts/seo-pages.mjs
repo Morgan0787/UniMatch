@@ -409,7 +409,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
       ? [{ header: 'Tuition', cell: item => item.tuition?.firstSemesterOnly
         ? item.tuition.value.replace('/ semester', 'for semester 1') : item.tuition?.value }] : []),
     ...(institution.programmes.some(item => item.deadline?.value)
-      ? [{ header: 'Application deadline', cell: item => item.deadline ? (item.deadline.short || item.deadline.value) : null }] : []),
+      ? [{ header: 'Application deadline', cell: item => item.deadline?.value }] : []),
     ...(institution.programmes.some(item => item.languageRequirement?.value)
       ? [{ header: 'Language requirement', cell: item => item.languageRequirement?.value }] : []),
     ...(hasUweCourse || institution.programmes.some(item => item.academicRequirement?.value)
@@ -667,6 +667,7 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
     const summary = guide.translationKey === 'study-abroad-costs' ? budgetSummary(article.sections[0].table.rows, language) : intro;
     articles.push(page(path, heading, summary, [home, { ...guideIndex, label: guideIndexLabels[language] }], guideSections(article, institutions, countryHubs), {
       ...(summary !== intro ? { description: intro } : {}),
+      ...(guide.searchTitle ? { title: guide.searchTitle + ' | UniMatch' } : {}),
       ...(costs ? { calculatorPresets: calculatorPresets(yearExamples) } : {}),
       language, actions: [{ ...survey, label: surveyLabels[language] }, { href: catalogPath(language), label: guideCatalogLabels[language] }],
       ...(alternates ? { alternates } : {}),

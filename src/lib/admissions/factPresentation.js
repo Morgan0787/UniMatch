@@ -121,7 +121,20 @@ export function normalizeIntakeText(value) {
     .trim();
 }
 
-function renderValue(value, kind, language, originalTuition) {
+// Mark only completed local calendar days. An undated annual round is not a dated deadline.
+export function pastCalendarDay(date, timezone, now = new Date()) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const day = new Date(date + 'T00:00:00Z');
+  if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date) return false;
+  try {
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: timezone || 'Etc/GMT+12', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(now);
+    return date < today;
+  } catch { return false; }
+}
+
+function renderValue(value, kind, language, originalTuition, now) {
   const c = copy(language);
   if (value === null || value === undefined) return c.unknown;
   if (kind === 'programme') return typeof value === 'string' ? value : c.unknown;
@@ -156,18 +169,21 @@ function renderValue(value, kind, language, originalTuition) {
   }
   if (kind === 'deadline') {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return c.unknown;
+    const marker = (date, zone) => pastCalendarDay(date, zone, now)
+      ? ' · ' + ({ en: 'Date passed', ru: 'Дата прошла', uz: 'Sana o‘tdi' }[language] || 'Date passed') : '';
     const renderEntry = entry => {
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return '';
       const date = typeof entry.date === 'string' ? entry.date
         : typeof entry.monthDay === 'string' ? entry.monthDay : c.unknown;
       const time = typeof entry.time === 'string' ? ` ${entry.time}` : '';
       const timezone = ` (${typeof entry.timezone === 'string' ? entry.timezone : c.timezoneUnknown})`;
-      return `${typeof entry.label === 'string' && entry.label ? `${entry.label}: ` : ''}${date}${time}${timezone}`;
+      const label = normalizeIntakeText(entry.label);
+      return `${label ? label + ': ' : ''}${date}${time}${timezone}${marker(entry.date, entry.timezone || value.timezone)}`;
     };
     const entries = Array.isArray(value.entries) ? value.entries.map(renderEntry).filter(Boolean) : [];
     if (entries.length) return entries.join('; ');
     if (typeof value.date !== 'string') return c.unknown;
-    return `${value.date} (${typeof value.timezone === 'string' ? value.timezone : c.timezoneUnknown})`;
+    return `${value.date} (${typeof value.timezone === 'string' ? value.timezone : c.timezoneUnknown})${marker(value.date, value.timezone)}`;
   }
   if (typeof value === 'string') return catalogValue(normalizeIntakeText(value), language);
   if (typeof value === 'number') return catalogValue(String(value), language);
@@ -180,10 +196,10 @@ function renderValue(value, kind, language, originalTuition) {
  * @param {any} fact
  * @param {string} language
  * @param {string} kind
- * @param {{includeScope?: boolean, originalTuition?: boolean}} options
+ * @param {{includeScope?: boolean, originalTuition?: boolean, now?: Date}} options
  * @returns {{value: string, notice: string, sourceIds: string[]}}
  */
-export function describePublicFact(fact, language = 'en', kind = 'text', { includeScope = false, originalTuition = false } = {}) {
+export function describePublicFact(fact, language = 'en', kind = 'text', { includeScope = false, originalTuition = false, now = undefined } = {}) {
   const c = copy(language);
   if (!fact || typeof fact !== 'object' || Array.isArray(fact)) {
     return { value: c.unknown, notice: c.unknownNotice, sourceIds: [] };
@@ -193,7 +209,7 @@ export function describePublicFact(fact, language = 'en', kind = 'text', { inclu
     ...(Array.isArray(fact.historical?.sourceIds) ? fact.historical.sourceIds : []),
   ].filter(id => typeof id === 'string'))];
   const displayValue = value => {
-    const rendered = renderValue(value, kind, language, originalTuition);
+    const rendered = renderValue(value, kind, language, originalTuition, now);
     const category = !includeScope && fact.scope?.studentCategory;
     return kind === 'tuition' && value && category ? `${rendered} · ${scopeValue(category, language)}` : rendered;
   };

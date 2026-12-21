@@ -292,6 +292,7 @@ export const guides = [
     language: 'en',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
+    searchTitle: 'Compare Tuition for English-Taught Bachelor’s Degrees',
     heading: 'How to compare tuition fees and English-taught bachelor’s programmes',
     intro: 'Compare international bachelor’s tuition across currencies, billing periods and fee categories accurately, while keeping tuition budgets separate from living costs.',
     sections: [
@@ -315,6 +316,7 @@ export const guides = [
     language: 'ru',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
+    searchTitle: 'Как сравнить цены на бакалавриат на английском',
     heading: 'Как сравнивать стоимость обучения и программы бакалавриата на английском',
     intro: 'Сравнивайте стоимость обучения за рубежом корректно: учитывайте валюту, период оплаты и статус абитуриента (EU или non-EU), отделяя плату за учёбу от расходов на проживание.',
     sections: [
@@ -338,6 +340,7 @@ export const guides = [
     language: 'uz',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
+    searchTitle: 'Ingliz tilidagi bakalavr dasturlari narxini solishtirish',
     heading: 'O‘qish haqi va ingliz tilidagi bakalavr dasturlarini qanday solishtirish mumkin',
     intro: 'Turli mamlakatlardagi o‘qish haqini valyuta, to‘lov davri va talaba toifasi (xalqaro / non-EU) bo‘yicha to‘g‘ri taqqoslang hamda yashash xarajatlarini alohida hisoblang.',
     sections: [
@@ -361,6 +364,7 @@ export const guides = [
     language: 'en',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
+    searchTitle: 'Transcripts, GPA and Language Certificates for Admission',
     heading: 'Preparing transcripts, GPA scales and language certificates for bachelor’s applications',
     intro: 'Organise your secondary school transcripts, original grading scale, official translations and IELTS or TOPIK validity dates early so deadlines do not catch you off guard.',
     sections: [
@@ -384,6 +388,7 @@ export const guides = [
     language: 'ru',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
+    searchTitle: 'Аттестат, GPA и языковые сертификаты для поступления',
     heading: 'Подготовка аттестата, GPA и языковых сертификатов для поступления на бакалавриат',
     intro: 'Заранее подготовьте выписку оценок в оригинальной шкале, переводы документов и действительный сертификат IELTS или TOPIK, чтобы вовремя уложиться в приёмные окна.',
     sections: [
@@ -407,6 +412,7 @@ export const guides = [
     language: 'uz',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
+    searchTitle: 'Qabul uchun attestat, GPA va til sertifikatlari',
     heading: 'Bakalavriatga hujjat topshirishda attestat, GPA va til sertifikatlarini tayyorlash',
     intro: 'Qabul muddatlariga ulgurish uchun maktab baholari ko‘chirmasi, asl baholash shkalasi, rasmiy tarjimalar hamda IELTS yoki TOPIK sertifikatlaringizni oldindan tayyorlab qo‘ying.',
     sections: [

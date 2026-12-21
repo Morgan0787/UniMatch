@@ -97,7 +97,10 @@ export default function ComparisonModal({ universities, budget, rows = [], isOpe
               {sources.length > 0 && <OfficialSources sources={sources} language={language} />}
             </details>
             <div className="comparison-actions">
-              <Link to={detailUrl} reloadDocument={Boolean(publicPath)} state={{ fromApp: true }} onClick={onClose}>{more}</Link>
+              <Link to={detailUrl} reloadDocument={Boolean(publicPath)} state={{ fromApp: true }} onClick={() => {
+                trackProductEvent('program_open');
+                onClose();
+              }}>{more}</Link>
               <Button variant="outline" size="sm" aria-label={c.remove + ': ' + university.name} onClick={() => onRemove(university.id)}>{c.remove}</Button>
             </div>
           </section>;

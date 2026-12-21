@@ -103,15 +103,6 @@ function projectDescriptiveFact(fact, kind, sources, { includeScope = false } = 
   };
 }
 
-function deadlineShort(value) {
-  const entries = isObject(value) && Array.isArray(value.entries)
-    ? value.entries.filter(entry => isObject(entry) && (entry.date || entry.monthDay)) : [];
-  if (!entries.length) return null;
-  const dates = [...new Set(entries.map(entry => entry.date || entry.monthDay))];
-  const timezone = entries.map(entry => entry.timezone).find(zone => typeof zone === 'string');
-  return `${dates.join(', ')}${timezone ? ` (${timezone})` : ''}`;
-}
-
 function firstSemesterOnly(fact) {
   const value = fact?.status === 'historical_reference' ? fact.historical?.value : fact?.value;
   return value?.period === 'semester' && /\b(?:first|1st)[ -]semester\b/i.test(fact.scope?.studentCategory);
@@ -227,7 +218,7 @@ function projectProgramme(programme, institution, sources, targetIntakeYear) {
         .every(value => value == null),
       usd: tuitionUsd(facts.tuition),
     } : null,
-    deadline: deadline ? { value: deadline.value, notice: deadline.notice, status: deadline.status, short: deadlineShort(facts.deadline.value) } : null,
+    deadline: deadline ? { value: deadline.value, notice: deadline.notice, status: deadline.status } : null,
     academicRequirement: academicRequirement ? { value: academicRequirement.value, notice: academicRequirement.notice } : null,
     languageRequirement: languageRequirement
       ? { value: languageRequirement.value, notice: languageRequirement.notice, status: languageRequirement.status } : null,

@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import OptionSelect from '@/components/ui/OptionSelect';
 import { Calendar, ChevronDown, DollarSign, GraduationCap, Languages } from 'lucide-react';
-import { describePublicFact, describePublicScope } from '@/lib/admissions/factPresentation';
+import { describePublicFact, languageReference, pastCalendarDay, describePublicScope } from '@/lib/admissions/factPresentation';
 import { groupPublicSources } from '@/lib/admissions/sourcePresentation';
 import TuitionValue from './TuitionValue';
 import OfficialSources from './OfficialSources';
@@ -29,7 +29,7 @@ function DeadlineValue({ fact, language, fallback }) {
   const parsed = new Date(`${date}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return fallback;
   const formatted = new Intl.DateTimeFormat(language === 'uz' ? 'uz-UZ' : language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(parsed);
-  return <><time dateTime={date}>{formatted}</time><details className="programme-date-details"><summary className="programme-pill-toggle"><span>{{en:'Deadline conditions',ru:'Условия срока подачи',uz:'Ariza muddati shartlari'}[language]}</span><ChevronDown size={13} className="disclosure-chevron shrink-0" aria-hidden="true" /></summary><p className="programme-disclosure-panel">{fallback}</p></details></>;
+  return <><time dateTime={date}>{formatted}</time>{pastCalendarDay(date, entry?.timezone || value?.timezone) && <small className="block text-amber-900">{{ en: 'Date passed', ru: 'Дата прошла', uz: 'Sana o‘tdi' }[language]}</small>}<details className="programme-date-details"><summary className="programme-pill-toggle"><span>{{en:'Deadline conditions',ru:'Условия срока подачи',uz:'Ariza muddati shartlari'}[language]}</span><ChevronDown size={13} className="disclosure-chevron shrink-0" aria-hidden="true" /></summary><p className="programme-disclosure-panel">{fallback}</p></details></>;
 }
 
 function Fact({ label, fact, language, kind = 'text', includeScope = true, compact = false, tile = false, icon: Icon = null, children = null }) {
@@ -100,6 +100,9 @@ export default function PublishedProgrammeFacts({ admissionCatalog, language = '
         const scopeFields = [['tuition', labels.tuition], ['teachingLanguage', labels.teaching], ['degree', labels.degree], ['location', extra.location], ['intake', extra.intake], ['deadline', labels.deadline], ['academicRequirement', labels.academic], ['languageRequirement', labels.language], ['languageThreshold', labels.languageLevel]].map(([key, label]) => ({ key, label, scope: describePublicScope(factFor(programme, key)?.scope, language) })).filter(item => item.scope);
         const languageFact = factFor(programme, 'languageRequirement');
         const thresholdFact = factFor(programme, 'languageThreshold');
+        const displayedLanguage = languageReference(languageFact, thresholdFact);
+        const scoreOnly = Boolean(thresholdFact && displayedLanguage === thresholdFact);
+        const languageLabel = scoreOnly ? labels.languageLevel : labels.language;
         const repeatedThreshold = languageFact && thresholdFact && describePublicFact(languageFact, language, 'rule').value === describePublicFact(thresholdFact, language, 'rule').value;
         const toConfirm = [['academicRequirement', labels.academic], ['languageRequirement', labels.language], ['teachingLanguage', labels.teaching]].map(([key, label]) => ({ label, fact: factFor(programme, key) })).filter(({fact}) => needsConfirmation(fact));
         const scopeLabel = { en: 'Who these programme facts apply to', ru: 'К кому относятся данные программы', uz: 'Dastur ma’lumotlari kimga tegishli' }[language] || 'Who these programme facts apply to';
@@ -110,7 +113,7 @@ export default function PublishedProgrammeFacts({ admissionCatalog, language = '
               <dl className="programme-preview-facts text-sm">
                 <Fact label={labels.tuition} fact={factFor(programme, 'tuition')} language={language} kind="tuition" compact />
                 <Fact label={labels.academic} fact={factFor(programme, 'academicRequirement')} language={language} kind="rule" includeScope={false} compact />
-                <Fact label={labels.language} fact={languageFact} language={language} kind="rule" includeScope={false} compact />
+                <Fact label={languageLabel} fact={displayedLanguage} language={language} kind="rule" includeScope={false} compact />
                 <Fact label={labels.teaching} fact={factFor(programme, 'teachingLanguage')} language={language} includeScope={false} compact />
               </dl>
               {toConfirm.length > 0 && <details className="programme-confirmation programme-fact-status"><summary className="inline-flex items-center gap-1.5"><span>{{en:'Conditions to confirm',ru:'Какие условия нужно уточнить',uz:'Aniqlashtiriladigan shartlar'}[language]}</span><ChevronDown size={13} className="disclosure-chevron shrink-0" aria-hidden="true" /></summary><ul>{toConfirm.map(({label, fact}) => <li key={label}><strong>{label}:</strong> {describePublicFact(fact, language).notice}</li>)}</ul></details>}
@@ -119,8 +122,8 @@ export default function PublishedProgrammeFacts({ admissionCatalog, language = '
             <p className="programme-context">{help.scope}</p>
             <dl className="programme-stat-grid">
               <Fact label={labels.tuition} fact={factFor(programme, 'tuition')} language={language} kind="tuition" includeScope={false} tile icon={DollarSign}>{guide.cost}</Fact>
-              <Fact label={labels.language} fact={languageFact} language={language} kind="rule" includeScope={false} tile icon={Languages}>
-                {!repeatedThreshold && thresholdFact?.status !== 'unknown' && thresholdFact && <dl><Fact label={labels.languageLevel} fact={thresholdFact} language={language} kind="rule" includeScope={false} /></dl>}
+              <Fact label={languageLabel} fact={displayedLanguage} language={language} kind="rule" includeScope={false} tile icon={Languages}>
+                {!scoreOnly && !repeatedThreshold && thresholdFact?.status !== 'unknown' && thresholdFact && <dl><Fact label={labels.languageLevel} fact={thresholdFact} language={language} kind="rule" includeScope={false} /></dl>}
               </Fact>
               <Fact label={labels.academic} fact={factFor(programme, 'academicRequirement')} language={language} kind="rule" includeScope={false} tile icon={GraduationCap} />
               <Fact label={labels.deadline} fact={factFor(programme, 'deadline')} language={language} kind="deadline" includeScope={false} tile icon={Calendar}>

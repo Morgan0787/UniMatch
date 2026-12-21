@@ -75,14 +75,23 @@ assert.ok(scopedRule.value.includes('credential: Academic lyceum diploma'));
 assert.ok(scopedRule.value.includes('school country: Uzbekistan'));
 assert.ok(scopedRule.value.includes('intake year: 2027'));
 
-const deadline = describePublicFact(fact({ date: '2027-02-01', timezone: 'Europe/Helsinki' }), 'ru', 'deadline');
+const before = { now: new Date('2027-02-01T20:00:00Z') };
+const deadline = describePublicFact(fact({ date: '2027-02-01', timezone: 'Europe/Helsinki' }), 'ru', 'deadline', before);
 assert.equal(deadline.value, '2027-02-01 (Europe/Helsinki)');
 const rounds = describePublicFact(fact({ date: null, timezone: null, entries: [
   { label: 'Autumn round', date: '2027-03-01', monthDay: null, time: '16:00', timezone: 'Europe/Helsinki' },
   { label: 'Spring round', date: null, monthDay: '10-15', time: null, timezone: null },
-] }), 'en', 'deadline');
+] }), 'en', 'deadline', before);
 assert.equal(rounds.value, 'Autumn round: 2027-03-01 16:00 (Europe/Helsinki); Spring round: 10-15 (timezone unknown)');
 assert.ok(!rounds.value.includes('2026-10-15'));
+const mixed = describePublicFact(fact({ entries: [
+  { label: 'Spring2027', date: '2027-02-01', timezone: 'Europe/Helsinki' },
+  { label: 'Autumn', date: '2027-02-01', timezone: 'America/Chicago' },
+  { label: 'Regular', monthDay: '01-10' },
+] }), 'en', 'deadline', { now: new Date('2027-02-01T23:30:00Z') });
+assert.match(mixed.value, /Spring 2027: 2027-02-01 \(Europe\/Helsinki\) · Date passed/);
+assert.equal(mixed.value.match(/Date passed/g)?.length, 1);
+assert.match(describePublicFact(fact({ date: '2026-10-10' }), 'ru', 'deadline', before).value, /Дата прошла/);
 
 const historical = describePublicFact({
   status: 'historical_reference', value: null, applicability: 'unconfirmed', sourceIds: [],

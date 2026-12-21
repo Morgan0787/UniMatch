@@ -1,4 +1,6 @@
 import { costScope } from '@/lib/costScope';
+import { trackProductEvent } from '@/lib/productEvents';
+import { pastCalendarDay } from '@/lib/admissions/factPresentation';
 import { useState } from 'react';
 import { Heart, MapPin, ArrowUpRight, GraduationCap } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n';
@@ -49,6 +51,7 @@ export default function ProfileOverview({ university: u, language, legacyTuition
   }[language];
   const entry = dates?.entries?.length === 1 ? dates.entries[0] : dates;
   const shortDate = entry?.date || entry?.monthDay;
+  const passed = pastCalendarDay(entry?.date, entry?.timezone || dates?.timezone);
   const date = shortDate && /^(?:\d{4}-)?\d{2}-\d{2}$/.test(shortDate)
     ? new Date((shortDate.length === 5 ? '2000-' : '') + shortDate + 'T00:00:00Z') : null;
   const dateLabel = date && Number.isFinite(date.getTime())
@@ -87,9 +90,13 @@ export default function ProfileOverview({ university: u, language, legacyTuition
           <div><dt>{minimum != null ? 'IELTS' : c[22]}</dt><dd>{minimum ?? (p ? describe('teachingLanguage').value : legacy && catalogValue(u.language,language) || '—')}{minimum != null && !verified && <small>{c[17]}</small>}</dd></div>
           <div><dt>{c[1]}</dt><dd>{p && facts.deadline?.status !== 'unknown' ? <a className="underline underline-offset-4" href="#programme-details">{dateLabel || c[21]}</a> : '—'}</dd></div>
         </dl>
-        <p className="pr-note">{multipleDates ? dateHint : <>{p && entry?.label ? entry.label + ' · ' : ''}{p && deadline.notice || c[15]}</>}</p>
+        <p className="pr-note">{passed ? {
+          en: 'This date has passed. Check the next intake with admissions.',
+          ru: 'Эта дата прошла. Уточните следующий набор в приёмной комиссии.',
+          uz: 'Bu sana o‘tdi. Keyingi qabul muddatini universitetdan aniqlang.',
+        }[language] : multipleDates ? dateHint : <>{p && entry?.label ? entry.label + ' · ' : ''}{p && deadline.notice || c[15]}</>}</p>
         <div className="pr-buttons"><a href={p ? '#requirements' : '#programme-details'}>{c[2]}</a>
-          {/^https?:\/\//i.test(u.website) && <a href={u.website} target="_blank" rel="noopener noreferrer">{c[3]} <ArrowUpRight size={15}/></a>}
+          {/^https?:\/\//i.test(u.website) && <a href={u.website} target="_blank" rel="noopener noreferrer" onClick={() => trackProductEvent('university_outbound')}>{c[3]} <ArrowUpRight size={15}/></a>}
         </div>
       </div>
       <div className="pr-media">

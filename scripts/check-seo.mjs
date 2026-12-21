@@ -180,11 +180,16 @@ for (const file of builtPages) {
     assert.ok(published, route);
     assert.deepEqual(JSON.parse(published.replaceAll('&quot;', '"')), presets, route);
     assert.deepEqual([...html.matchAll(/data-budget-example="([^"]+)"/g)].map(match => match[1]),
-      ['bucharest', 'dublin', 'bristol', 'manchester'], route);
+      ['bucharest', 'debrecen', 'pecs', 'dublin', 'bristol', 'manchester'], route);
+    assert.ok(html.includes('$16,600') && html.includes('€13,900'), route);
     assert.ok(html.includes('href="#semester-cost"') && html.includes('id="semester-cost"'), route);
     assert.equal(html.includes('href="#tuition-by-country"'), html.includes('id="tuition-by-country"'), route);
     assert.doesNotMatch(html.match(/<meta name="description"[^>]+>/)?.[0] || '', /Bristol|Бристол/);
     assert.ok(html.includes('€9,482') && html.includes('€6,882'), route);
+  }
+  if (route === '/countries/hungary' && bodyMarkup.includes('hu-university-of-pecs') && bodyMarkup.includes('hu-university-of-debrecen')) {
+    assert.ok(bodyMarkup.includes('example=pecs#calculator') && bodyMarkup.includes('example=debrecen#calculator'));
+    assert.ok(bodyMarkup.includes('15 May 2027') && bodyMarkup.includes('31 May 2027'));
   }
   if (route === '/countries/poland' && bodyMarkup.includes('id="wroclaw-budget"')) {
     assert.ok(html.includes('data-semester') && html.includes('firstYearCosts-') && html.includes('12,600 PLN'));
@@ -291,6 +296,8 @@ const firstProgrammeRow = programmeSection.table.rows[0].cells.join(' | ');
 assert.match(firstProgrammeRow, /BSc Computer Science/);
 assert.match(firstProgrammeRow, /Autumn 2027/);
 assert.match(firstProgrammeRow, /English/);
+assert.equal(programmeSection.table.rows[0].cells[programmeSection.table.columns.indexOf('Teaching language')], 'English');
+assert.ok(!programmeSection.table.columns.includes('Language requirement'), 'Teaching language alone is not an admission rule');
 const sampleHtml = renderToStaticMarkup(createElement(DiscoverySections, { sections: [programmeSection] }));
 assert.ok(sampleHtml.includes('≈ ' + formatUsd(toUsd(12000, 'EUR'))));
 assert.deepEqual(programmeSection.table.rows[0].quotes[programmeSection.table.columns.indexOf('Tuition')],

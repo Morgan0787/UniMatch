@@ -1,10 +1,11 @@
+import { costScope } from '@/lib/costScope';
 import { useState } from 'react';
 import { Heart, MapPin, ArrowUpRight, GraduationCap } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n';
 import { catalogValue } from '@/lib/catalogCopy';
 import { comparisonFact, comparisonProgrammes } from '@/lib/comparisonPresentation';
 import { assessProgrammeBudget } from '@/lib/catalogResults';
-import { formatMoney } from '@/lib/tuitionCurrency';
+import { formatMoney, toUsd } from '@/lib/tuitionCurrency';
 import { useDisplayCurrency } from '@/components/CurrencyPicker';
 import HousingReference from '../admissions/HousingReference';
 import TuitionValue from '../admissions/TuitionValue';
@@ -40,6 +41,12 @@ export default function ProfileOverview({ university: u, language, legacyTuition
   const tuition = p ? <TuitionValue fact={facts.tuition} language={language} concise /> : legacy && legacyTuition || '—';
   const deadline = describe('deadline', 'deadline');
   const dates = facts?.deadline?.value;
+  const multipleDates = dates?.entries?.length > 1;
+  const dateHint = {
+    en: 'Several dates are listed. Check the deadline for your application route before applying.',
+    ru: 'Указано несколько дат. Уточните в вузе, какой срок относится к вашей заявке.',
+    uz: 'Bir nechta sana ko‘rsatilgan. Arizangiz uchun muddatni universitetdan aniqlang.',
+  }[language];
   const entry = dates?.entries?.length === 1 ? dates.entries[0] : dates;
   const shortDate = entry?.date || entry?.monthDay;
   const date = shortDate && /^(?:\d{4}-)?\d{2}-\d{2}$/.test(shortDate)
@@ -52,11 +59,19 @@ export default function ProfileOverview({ university: u, language, legacyTuition
   const amount = n => formatMoney(n, example.currency, language);
   const living = example?.living;
   const known = living && Number.isFinite(living.min) && Number.isFinite(living.max);
+  // A planning scenario can compare amounts, never determine fee eligibility.
+  const sampleUsd = known ? toUsd(example.tuition, example.currency) : null;
+  const difference = sampleUsd != null && annual !== '' && Number(annual) >= 0 && fit === 'unknown'
+    ? Math.round((Number(annual) - sampleUsd) * 100) / 100 : null;
+  const gapCopy = {
+    en: ['This tuition example leaves', 'This tuition example exceeds your budget by', 'Confirm your fee category. Living costs are separate.'],
+    ru: ['После оплаты обучения по этому примеру останется', 'В этом примере на обучение не хватает', 'Уточните свой тариф. Проживание оплачивается отдельно.'],
+    uz: ['Ushbu misolda o‘qishdan keyin qoladi', 'Bu misolda o‘qish uchun yetishmaydi', 'Tarifingizni aniqlang. Yashash xarajatlari alohida.'],
+  }[language] || [];
   const range = base => amount(base + living.min) + (living.min === living.max ? '' : ' – ' + amount(base + living.max));
   const calculator = language === 'ru' ? '/ru/guides/skolko-stoit-uchitsya-za-rubezhom' : '/guides/study-abroad-costs';
   const rule = key => {
-    const item = key === 'languageRequirement' && minimum != null && !facts.languageRequirement?.value
-      ? describe('languageThreshold', 'rule') : describe(key, 'rule');
+    const item = describe(key, 'rule');
     return <div className="pr-row"><b>{key === 'academicRequirement' ? c[11] : c[12]}</b><span>{item.value}{item.notice && <small>{item.notice}</small>}</span></div>;
   };
   return <div className="pr-overview">
@@ -72,7 +87,7 @@ export default function ProfileOverview({ university: u, language, legacyTuition
           <div><dt>{minimum != null ? 'IELTS' : c[22]}</dt><dd>{minimum ?? (p ? describe('teachingLanguage').value : legacy && catalogValue(u.language,language) || '—')}{minimum != null && !verified && <small>{c[17]}</small>}</dd></div>
           <div><dt>{c[1]}</dt><dd>{p && facts.deadline?.status !== 'unknown' ? <a className="underline underline-offset-4" href="#programme-details">{dateLabel || c[21]}</a> : '—'}</dd></div>
         </dl>
-        <p className="pr-note">{p && entry?.label ? entry.label + ' · ' : ''}{p && deadline.notice || c[15]}</p>
+        <p className="pr-note">{multipleDates ? dateHint : <>{p && entry?.label ? entry.label + ' · ' : ''}{p && deadline.notice || c[15]}</>}</p>
         <div className="pr-buttons"><a href={p ? '#requirements' : '#programme-details'}>{c[2]}</a>
           {/^https?:\/\//i.test(u.website) && <a href={u.website} target="_blank" rel="noopener noreferrer">{c[3]} <ArrowUpRight size={15}/></a>}
         </div>
@@ -88,13 +103,14 @@ export default function ProfileOverview({ university: u, language, legacyTuition
         <h2>{c[4]}</h2>
         <label className="pr-row"><span>{c[6]}<small>{annual === '' ? '—' : ({ within:c[7], above:c[8], unknown:c[9] })[fit]}</small></span>
           <input type="number" min="0" placeholder="USD" value={annual} onChange={e => setLimit(e.target.value)} /></label>
+        {difference != null && <p role="status" className="pr-note">{gapCopy[difference >= 0 ? 0 : 1]} {formatMoney(Math.abs(difference), 'USD', language)}. {gapCopy[2]}</p>}
         {minimum != null && <label className="pr-row"><span>{c[10]}<small>{!verified || ielts === '' || Number(ielts) > 9 || Number(ielts) < 0 || Number(ielts) % 0.5 !== 0 ? c[21] : Number(ielts) >= minimum ? c[19] : c[20]}</small></span>
           <input type="number" min="0" max="9" step="0.5" placeholder="IELTS" value={ielts} onChange={e => setScore(e.target.value)} /></label>}
         {rule('academicRequirement')}{rule('languageRequirement')}
       </section>
       <section>
         <h2>{c[5]}</h2>
-        {known ? <><small>{c[17]} · {example.scope}</small><p className="pr-total">≈ {range(example.tuition)}</p>
+        {known ? <><small>{c[17]} · {costScope(example, language)}</small><p className="pr-total">≈ {range(example.tuition)}</p>
           <div className="pr-bar"><div style={{width: (100 * example.tuition / (example.tuition + (living.min + living.max) / 2)) + '%'}} /></div>
           <div className="pr-row">{c[0]}<b>{amount(example.tuition)}</b></div>
           <div className="pr-row">{c[13]}<b>{range(0)}</b></div></> : <>
@@ -103,7 +119,7 @@ export default function ProfileOverview({ university: u, language, legacyTuition
           <div className="pr-row">{c[13]}<b>—</b></div>
         </>}
         {u.country === 'Poland' && <HousingReference institutionId={u.admissionCatalog.identity?.institutionId} programmeId={p.id} language={language} />}
-        <a className="underline underline-offset-4" href={calculator}>{c[14]} ↗</a>
+        <a className="underline underline-offset-4" href={calculator + '?example=' + (example?.code || 'manual') + '#calculator'}>{c[14]} ↗</a>
       </section>
     </div>}
   </div>;

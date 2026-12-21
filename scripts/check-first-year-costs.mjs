@@ -4,7 +4,8 @@ import { readCatalogState } from '../src/lib/catalogState.js';
 import { toUsd, getDisplayCurrency, setDisplayCurrency, displayCurrencies, convertCurrency, formatMoney } from '../src/lib/tuitionCurrency.js';
 import { equivalent } from '../src/lib/displayQuote.js';
 import { describePublicFact } from '../src/lib/admissions/factPresentation.js';
-
+assert.deepEqual(presets.debrecen, { currency: 'USD', tuition: 7000, living: 12 * 800 });
+assert.deepEqual(presets.pecs, { currency: 'EUR', tuition: 2 * 2750, living: 12 * 700 });
 for (const value of [NaN, 0, -1, 1.5, Infinity]) assert.equal(semesterSearch(value), null);
 const search = new URL(semesterSearch(7500), 'https://getunimatch.app');
 assert.equal(readCatalogState(search.searchParams).filters.budget, 7500);

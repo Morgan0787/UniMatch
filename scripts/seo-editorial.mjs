@@ -1,3 +1,4 @@
+import { costScope } from '../src/lib/costScope.js';
 import examples from '../src/lib/firstYearExamples.json' with { type: 'json' };
 import { calculatorPresets } from '../src/lib/firstYearCosts.js';
 // Editorial records are opt-in. A draft is never emitted or linked.
@@ -144,7 +145,7 @@ export const countries = {
   },
   hungary: {
     name: 'Hungary',
-    intro: 'Explore bachelor’s programmes in Hungary with verified tuition per semester, language thresholds and direct application links. Confirm exact entrance interview steps on each university’s international admissions page.',
+    intro: 'Compare tuition and living costs for international students in Hungary. Check whether your programme quotes a semester or a year before you plan your budget.',
     advice: 'Hungarian institutions publish separate self-financed tuition schedules and application deadlines for international applicants. Review the official programme source for required school subjects, medical or document checks, and interview rounds.',
     source: hungarySource,
   },
@@ -193,13 +194,13 @@ export function yearBudgetRows(rows, language = 'en') {
     bristol: ru ? 'Великобритания · Computer Science, набор 2027. Международный тариф и проживание в жилье средней цены на учебный год.' : 'UK · Computer Science, 2027 entry. International tuition and an academic year with mid-range housing.',
     manchester: ru ? 'Великобритания · Computer Science, международный тариф 2027 года. Расходы на жизнь за 41 неделю по оценке 2026/27.' : 'UK · Computer Science, 2027 international tuition. Living costs cover 41 weeks at 2026/27 estimates.',
   };
-  return ['bucharest', 'dublin', 'bristol', 'manchester'].map(code => {
+  return ['bucharest', 'debrecen', 'pecs', 'dublin', 'bristol', 'manchester'].map(code => {
     const row = rows.find(item => item.code === code);
     const name = ['dublin', 'bucharest'].includes(code) ? { label: row.name, href: row.sources[2] } : row.name;
     const { min = estimates[code].living, max = estimates[code].living } = row.living;
     return {
       ...budgetRow(name, row.currency, row.tuition, min, max, row.sources[0], row.sources[1], row.institution_id),
-      note: notes[code], preset: code, calculate: ru ? 'Изменить расчёт' : 'Adjust this budget',
+      note: notes[code] || costScope(row, language), preset: code, calculate: ru ? 'Изменить расчёт' : 'Adjust this budget',
     };
   });
 }
@@ -499,12 +500,12 @@ export const guides = [
     slug: 'study-abroad-costs',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-20',
+    dateModified: '2026-12-21',
     heading: 'How Much Does It Cost to Study Abroad?',
     intro: 'Compare tuition and living costs for a semester or a full academic year abroad. Use the calculator to adjust housing, travel and scholarships for your plans.',
     sections: [
       {
-        heading: 'First-year costs in three countries',
+        heading: 'First-year costs in four countries',
         paragraphs: ['Start with the example closest to your plans. Check which tuition rate applies to your citizenship and residency. Each living estimate already includes housing.'],
         table: { columns: ['University', 'Tuition', 'Living costs', 'Estimated total'], rows: yearBudgetRows(examples, 'en'), layout: 'cards' },
       },
@@ -539,12 +540,12 @@ export const guides = [
     slug: 'skolko-stoit-uchitsya-za-rubezhom',
     language: 'ru',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-20',
+    dateModified: '2026-12-21',
     heading: 'Сколько стоит учёба за рубежом?',
     intro: 'Сравните стоимость обучения и жизни в разных странах за семестр или учебный год. Рассчитайте бюджет с учётом жилья, дороги и стипендии.',
     sections: [
       {
-        heading: 'Первый год учёбы в трёх странах',
+        heading: 'Первый год учёбы в четырёх странах',
         paragraphs: ['Выберите пример с похожими условиями. Проверьте, какой тариф действует для вашего гражданства и места жительства. Жильё уже включено в расходы на жизнь.'],
         table: { columns: ['Университет', 'Обучение', 'Расходы на жизнь', 'Примерный итог'], rows: yearBudgetRows(examples, 'ru'), layout: 'cards' },
       },

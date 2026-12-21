@@ -1,9 +1,24 @@
 import assert from 'node:assert/strict';
-import { describePublicFact } from '../src/lib/admissions/factPresentation.js';
+import { describePublicFact, languageReference } from '../src/lib/admissions/factPresentation.js';
 import { formatUsd, toUsd } from '../src/lib/tuitionCurrency.js';
 import { legacyTuitionPresentation } from '../src/lib/legacyTuitionPresentation.js';
 
 const fact = (value, extra = {}) => ({ status: 'current_verified', value, applicability: 'confirmed', sourceIds: ['official'], ...extra });
+
+const placeholderRule = fact({ type: 'unknown' }, { status: 'published_unconfirmed' });
+const referenceScore = fact({ type: 'ielts', minimum: 5.5 }, { status: 'published_unconfirmed', applicability: 'unconfirmed' });
+assert.equal(languageReference(placeholderRule, referenceScore), referenceScore);
+assert.equal(languageReference(placeholderRule, null), placeholderRule);
+const fullRule = fact({ type: 'ielts', minimum: 6, sections: { writing: 5.5 } });
+assert.equal(languageReference(fullRule, referenceScore), fullRule);
+for (const studentCategory of ['international_fee_payer', 'non_eu_eea_fee_payer', 'non_eu_eea_non_swiss_fee_payer']) {
+  const rate = fact({ amount: 7000, currency: 'USD', period: 'year' }, { scope: { studentCategory } });
+  for (const language of ['en', 'ru', 'uz']) {
+    const rendered = describePublicFact(rate, language, 'tuition').value;
+    assert.match(rendered, / · /);
+    assert.doesNotMatch(rendered, /Unknown|Неизвестно|Noma.lum|_/i);
+  }
+}
 
 const tuition = describePublicFact(fact({ amount: 12500, currency: 'USD', period: 'semester', feeYear: '2026–27' }), 'en', 'tuition');
 assert.equal(tuition.value, '$12,500 / semester (2026–27)');

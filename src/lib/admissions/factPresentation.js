@@ -35,6 +35,10 @@ function number(value) { return Number.isFinite(value) ? String(value) : ''; }
 function scopeValue(value, language) {
   const labels = {
     self_financed: ['Self-funded', 'За свой счёт', 'O‘z hisobidan'],
+    international_fee_payer: ['International fee rate', 'Международный тариф', 'Xalqaro tarif'],
+    non_eu_eea_fee_payer: ['Non-EU/EEA fee rate', 'Тариф вне ЕС и ЕЭЗ', 'YI va YIH tashqarisidagi tarif'],
+    non_eu_eea_non_swiss_fee_payer: ['Fee rate outside the EU, EEA and Switzerland', 'Тариф вне ЕС, ЕЭЗ и Швейцарии', 'YI, YIH va Shveytsariya tashqarisidagi tarif'],
+    certificate_complete_general_secondary: ['Certificate of complete general secondary education', 'Аттестат о полном общем среднем образовании', 'Umumiy o‘rta ta’lim to‘g‘risidagi attestat'],
     non_eu: ['Non-EU', 'Вне ЕС', 'YI tashqarisidan'],
     non_eea: ['Non-EEA', 'Вне ЕЭЗ', 'YIH tashqarisidan'],
     international_diploma: ['International diploma', 'Международный диплом', 'Xalqaro diplom'],
@@ -212,7 +216,8 @@ export function describePublicFact(fact, language = 'en', kind = 'text', { inclu
 
 // An exam threshold is a reference, never a complete admission rule.
 export function languageReference(requirement, threshold) {
-  if (requirement?.value != null && requirement.status !== 'unknown' || requirement?.historical?.value != null) return requirement;
+  const rule = requirement?.status === 'historical_reference' ? requirement.historical?.value : requirement?.value;
+  if (rule != null && rule.type !== 'unknown' && requirement.status !== 'unknown') return requirement;
   const value = threshold?.status === 'historical_reference' ? threshold.historical?.value : threshold?.value;
   return value?.type === 'ielts' && Number.isFinite(value.minimum) ? threshold : requirement;
 }

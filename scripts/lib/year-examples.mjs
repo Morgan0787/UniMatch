@@ -3,7 +3,10 @@ import examples from '../../src/lib/firstYearExamples.json' with { type: 'json' 
 import { calculatorPresets } from '../../src/lib/firstYearCosts.js';
 
 export const initialExamples = examples.map(row => ({
-  ...row, revision: 1, published: true, imported_on: '2026-12-20', review_due_on: '2027-01-19',
+  ...row, revision: 1, published: true,
+  ...(['debrecen', 'pecs'].includes(row.code)
+    ? { imported_on: '2026-12-21', review_due_on: '2027-01-20' }
+    : { imported_on: '2026-12-20', review_due_on: '2027-01-19' }),
 }));
 
 export function yearExampleSql() {

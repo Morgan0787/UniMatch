@@ -42,5 +42,39 @@
     "tuition": 2600,
     "living": { "months": 9, "housingRON": 560, "monthlyEUR": { "food": 300, "travel": 30, "booksAndPhone": 30, "leisureAndOther": 300 } },
     "sources": ["https://fils.upb.ro/ro/2026/09/08/taxe-pentru-anul-universitar-2026-2027/", "https://apply.upb.ro/assets/guide/2026/practical-guide-en.pdf#page=9", "https://fsa.upb.ro/wp-content/uploads/2026/09/anexa-1-anunt-cazare-2026-tarife-straini.pdf"]
+  },
+  {
+    "code": "debrecen",
+    "name": "University of Debrecen",
+    "institution_id": "hu-university-of-debrecen",
+    "programme_id": "hu-debrecen-computer-science-engineering",
+    "scope": "Computer Science Engineering BSc, 2027/28. $800 per month for 12 months including shared housing. Add $150 to apply and $350 for the entrance exam separately.",
+    "currency": "USD",
+    "tuition": 7000,
+    "living": {
+      "min": 9600,
+      "max": 9600
+    },
+    "sources": [
+      "https://edu.unideb.hu/p/tuition-fee-application-entrance-fee",
+      "https://edu.unideb.hu/p/cost-of-living"
+    ]
+  },
+  {
+    "code": "pecs",
+    "name": "University of Pécs",
+    "institution_id": "hu-university-of-pecs",
+    "programme_id": "hu-pecs-business-administration",
+    "scope": "Business Administration and Management BSc, non-EU. Two semesters at €2,750 each if unchanged. €700 per month for 12 months including housing. Add €150 to apply separately.",
+    "currency": "EUR",
+    "tuition": 5500,
+    "living": {
+      "min": 8400,
+      "max": 8400
+    },
+    "sources": [
+      "https://international.pte.hu/study-programs/bsc-business-administration-and-management",
+      "https://international.pte.hu/what-university-pecs"
+    ]
   }
 ]

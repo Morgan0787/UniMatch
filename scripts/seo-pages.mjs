@@ -313,7 +313,43 @@ function page(path, heading, intro, crumbs, sections, { actions = [catalog], ...
 
 function displayIntake({ text, year }) {
   const normalized = normalizeIntakeText(text);
-  return normalized.includes(String(year)) ? normalized : `${normalized} ${year}`;
+  return !year || normalized.includes(String(year)) ? normalized : `${normalized} ${year}`;
+}
+
+function hungaryPlanning(institutions, examples) {
+  const matched = (examples || []).filter(row => ['debrecen', 'pecs'].includes(row.code)
+    && institutions.some(item => item.slug === row.institution_id && item.programmes.some(p => p.id === row.programme_id)));
+  if (matched.length !== 2) return [];
+  const rows = yearBudgetRows(examples).filter(row => matched.some(item => item.code === row.preset));
+  return [
+    {
+      heading: 'How much does a year in Hungary cost?',
+      paragraphs: [
+        'These examples combine tuition with 12 months of living costs. Both include housing. The two universities quote different currencies, and the programmes have different entry requirements.',
+        'For a shorter stay, multiply the monthly amount by the months you will pay rent. Keep the full tuition for the semesters you attend. Add travel, deposits and application fees separately.',
+      ],
+      table: {
+        layout: 'cards', columns: ['University', 'First-year tuition estimate', 'Living costs', 'Estimated subtotal'],
+        rows: rows.map(({ preset, cells, note, quotes, institutionSlug }) => ({
+          cells: [{ label: cells[0], href: '/universities/' + institutionSlug }, ...cells.slice(1)], note, quotes,
+          profile: { href: '/guides/study-abroad-costs?example=' + preset + '#calculator', label: 'Adjust this budget' },
+        })),
+      },
+      footnote: 'Checked 21 December 2026. Select a tuition or living-cost figure to see the university source. These examples are specific to the programmes shown.',
+    },
+    {
+      heading: 'Application deadlines for September 2027',
+      paragraphs: [
+        'Debrecen, Computer Science Engineering BSc. The admissions office lists 15 May 2027. The degree page gives 15 June for self-funded applicants without naming a year. Plan for the earlier date and ask admissions to confirm the deadline for your route. The degree starts in September only.',
+        'Pécs, Business Administration and Management BSc. The university lists 31 May 2027 for a 1 September start. The published EU rate is €1,150 per semester. The example above uses the non-EU rate of €2,750. Confirm your fee status before paying.',
+      ],
+      links: [
+        { label: 'Debrecen application calendar', href: 'https://edu.unideb.hu/p/application-and-admission' },
+        { label: 'Debrecen entrance exams and English requirements', href: 'https://edu.unideb.hu/p/computer-science-engineering-bsc' },
+        { label: 'Pécs admission dates and fee categories', href: matched.find(row => row.code === 'pecs').sources[0] },
+      ],
+    },
+  ];
 }
 
 const uweComputerScience2027 = 'https://courses.uwe.ac.uk/G400/2027/computer-science';
@@ -355,7 +391,9 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   const intro = polishIntro(institution) ?? (programmeCount === 1 && singleTuition?.firstSemesterOnly
     ? `The listed fee for ${programme.name} covers the first semester only. Check the cost of the second semester before planning your first year.`
     : [
-    `${institution.name} (${where}) lists ${programmeCount === 1 ? 'one programme' : `${programmeCount} programmes`} in the UniMatch catalog.`,
+    programmeCount === 1
+      ? `${programme.name} at ${institution.name} (${where}).`
+      : `Compare ${programmeCount} programmes at ${institution.name} (${where}) by fee, language and intake.`,
     languages.length ? `Teaching language${languages.length > 1 ? 's' : ''}: ${languages.join(', ')}.` : null,
     intakes.length ? `Published intake: ${intakes.join(', ')}.` : null,
     singleTuition
@@ -365,13 +403,15 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   const factColumns = [
     ...(institution.programmes.some(item => item.intake?.text)
       ? [{ header: 'Intake', cell: item => item.intake ? displayIntake(item.intake) : null }] : []),
+    ...(institution.programmes.some(item => item.teachingLanguage)
+      ? [{ header: 'Teaching language', cell: item => item.teachingLanguage }] : []),
     ...(institution.programmes.some(item => item.tuition?.value)
       ? [{ header: 'Tuition', cell: item => item.tuition?.firstSemesterOnly
         ? item.tuition.value.replace('/ semester', 'for semester 1') : item.tuition?.value }] : []),
     ...(institution.programmes.some(item => item.deadline?.value)
       ? [{ header: 'Application deadline', cell: item => item.deadline ? (item.deadline.short || item.deadline.value) : null }] : []),
-    ...(institution.programmes.some(item => item.languageRequirement?.value || item.teachingLanguage)
-      ? [{ header: 'Language requirement', cell: item => item.languageRequirement?.value || item.teachingLanguage }] : []),
+    ...(institution.programmes.some(item => item.languageRequirement?.value)
+      ? [{ header: 'Language requirement', cell: item => item.languageRequirement?.value }] : []),
     ...(hasUweCourse || institution.programmes.some(item => item.academicRequirement?.value)
       ? [{ header: 'Academic requirement', cell: item => item.academicRequirement?.value }] : []),
   ];
@@ -449,6 +489,23 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     { heading: 'Programmes in the UniMatch catalog', table: programmeTable,
       ...(hasTuitionReferences ? { paragraphs: ['Check the year and billing period on each fee. Earlier prices are for planning only.'] } : {}),
       ...(sharedNote ? { note: sharedNote } : {}) },
+    ...costExamples.map(row => {
+      const money = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: row.currency, maximumFractionDigits: 0 }).format(n);
+      const { min, max } = row.living;
+      const range = base => money(base + min) + (min === max ? '' : '–' + money(base + max));
+      return {
+        heading: 'First-year tuition and living costs at ' + institution.name,
+        paragraphs: [
+          'Estimated budget: ' + range(row.tuition) + '. This includes ' + money(row.tuition) + ' in tuition and ' + range(0) + ' for living expenses.',
+          row.scope,
+        ],
+        links: [
+          { label: 'Check tuition and fees', href: row.sources[0] },
+          { label: 'Check living costs', href: row.sources[1] },
+          { label: 'Adjust this first-year budget', href: '/guides/study-abroad-costs?example=' + row.code + '#calculator' },
+        ],
+      };
+    }),
     { heading: 'Official sources', links: cleanSources.map(source => ({
       href: source.url,
       label: source.title,
@@ -480,10 +537,13 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
   }));
   const faqEntries = [
     {
-      question: `Which programmes at ${name} are indexed in the UniMatch catalog?`,
-      answer: `${name} (${where}) lists ${programmeCount === 1 ? 'one programme' : `${programmeCount} programmes`}: ${institution.programmes.map(item => `${item.name} (${item.degree})`).join(', ')}.`,
+      question: `Which programmes at ${name} can I compare here?`,
+      answer: institution.programmes.map(item => [item.name, item.degree, item.teachingLanguage, item.intake && displayIntake(item.intake)].filter(Boolean).join(' · ')).join('. ') + '.',
     },
-    tuitions.length ? {
+    costExamples.length ? {
+      question: `What does the living budget at ${name} cover?`,
+      answer: costExamples.map(row => row.scope).join(' '),
+    } : tuitions.length ? {
       question: `How much does it cost to study at ${name}?`,
       answer: hasTuitionReferences
         ? 'Check the fee year, student category and billing period on each programme card. Verify the price for your intake with the university.'
@@ -524,11 +584,16 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     tuitionShort ? `tuition ${tuitionShort}` : null,
   ].filter(Boolean).join(', ');
   const disambigSuffix = needsDisambiguation ? ` (${institution.slug})` : '';
-  const profileDesc = `${trimMetaText(`${metaParts}. Compare verified admission requirements.`, 158 - disambigSuffix.length)}${disambigSuffix}`;
+  const profileDesc = `${trimMetaText(`${metaParts}. Check tuition, entry requirements and university sources.`, 158 - disambigSuffix.length)}${disambigSuffix}`;
+  const conciseTitle = baseLabel.length + progSuffix.length > 63 && !needsDisambiguation
+    ? (name.length + progSuffix.length <= 63 ? name + progSuffix : baseLabel)
+    : baseLabel + progSuffix;
 
   return page(path, name, intro, [home, universityIndex, ...(countryLink ? [countryLink] : [])], sections, {
-    title: `${baseLabel}${progSuffix}${disambig} | UniMatch`,
-    description: profileDesc,
+    title: `${conciseTitle}${disambig} | UniMatch`,
+    description: costExamples.length
+      ? trimMetaText(institution.name + ' tuition and living costs for ' + programme.name + '. See a first-year budget, entry requirements and official sources.', 158)
+      : profileDesc,
     universityId: institution.id,
     ...(costExamples.length ? { costExamples } : {}),
     actions: [
@@ -695,14 +760,19 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       .slice(0, 5)
       .map(other => ({ href: other.countryLink.href, label: other.countryLink.label, detail: `${other.rows.length} universities` }));
     const planningLinks = [meta.country.source, ...(meta.country.extraSources || [])];
+    const hungary = meta.key === 'hungary' ? hungaryPlanning(meta.rows, yearExamples) : [];
     destinations.push(page(meta.countryLink.href, meta.countryLink.label, meta.country.intro, [home, countryIndex], [
+      ...hungary,
       ...(meta.key === 'poland' ? polishPlanning(meta.rows) : []),
       ...(meta.key === 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
       { heading: `University profiles in ${meta.country.name}`, links: meta.rows.map(institutionLink) },
       { heading: 'Planning your application', paragraphs: [meta.country.advice], links: planningLinks },
       ...(meta.key !== 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
       ...(siblingDestinations.length ? [{ heading: 'Other study destinations', links: siblingDestinations }] : []),
-    ]));
+    ], hungary.length ? {
+      title: 'Study in Hungary: Tuition, Living Costs and 2027 Deadlines | UniMatch',
+      description: 'Compare first-year budgets in Debrecen and Pécs, check non-EU tuition per semester and see September 2027 application deadlines for two bachelor’s degrees.',
+    } : {}));
   }
 
   const nameCounts = new Map();

@@ -35,6 +35,8 @@ export function bindFirstYearCalculator(root) {
   const published = root.dataset.presets ? JSON.parse(root.dataset.presets) : presets;
   const field = name => root.elements.namedItem(name);
   const select = field('preset');
+  const requested = new URLSearchParams(window.location.search).get('example');
+  if (requested) select.value = Object.hasOwn(published, requested) ? requested : 'manual';
   let currency = 'GBP';
   let current = '';
   const update = () => {

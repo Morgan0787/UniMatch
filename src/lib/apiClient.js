@@ -66,11 +66,22 @@ const entityClient = (entityName) => {
     create: async (payload) => {
       const user = await auth.me().catch(() => null)
       if (entityName === 'UserFeedback') {
-        const record = { ...normalizeFeedbackPayload(payload), created_by: user?.email || null }
-        // Anonymous callers may insert, but cannot read feedback rows via RLS.
-        const { error } = await supabase.from(table).insert(record)
-        if (error) throw error
-        return { submitted: true }
+        const record = {
+          ...normalizeFeedbackPayload(payload),
+          ...(typeof payload?.website === 'string' ? { website: payload.website } : {}),
+        }
+        const { data, error } = await supabase.functions.invoke('submit-feedback', {
+          body: record,
+        })
+        if (error) {
+          let code = error.context?.status === 429 ? 'rate_limited' : 'unavailable'
+          try {
+            const response = await error.context?.json()
+            if (response?.error === 'rate_limited') code = 'rate_limited'
+          } catch { /* Network/gateway errors have no JSON body. */ }
+          throw Object.assign(new Error(code), { code })
+        }
+        return data || { submitted: true }
       }
       if (entityName === 'StudentProfile') {
         if (!user?.email) throw new Error('Not authenticated')

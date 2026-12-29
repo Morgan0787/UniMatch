@@ -18,6 +18,7 @@ export default function FeedbackButton() {
     const [feedbackType, setFeedbackType] = useState('Suggestion');
     const [message, setMessage] = useState('');
     const [email, setEmail] = useState('');
+    const [website, setWebsite] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
     const submitLock = useRef(false);
@@ -32,17 +33,18 @@ export default function FeedbackButton() {
         submitLock.current = true;
         setIsSubmitting(true);
         try {
-            await apiClient.entities.UserFeedback.create({ feedback_type: feedbackType, message, email, page_url: window.location.pathname });
+            await apiClient.entities.UserFeedback.create({ feedback_type: feedbackType, message, email, website, page_url: window.location.pathname });
             setShowSuccess(true);
             setTimeout(() => {
                 setMessage('');
                 setEmail('');
+                setWebsite('');
                 setFeedbackType('Suggestion');
                 setShowSuccess(false);
                 setIsOpen(false);
             }, 2000);
-        } catch {
-            toast.error(c.error);
+        } catch (err) {
+            toast.error(err?.code === 'rate_limited' ? c.rateLimited : c.error);
         } finally {
             submitLock.current = false;
             setIsSubmitting(false);
@@ -62,6 +64,7 @@ export default function FeedbackButton() {
                             <div className="space-y-2"><Label htmlFor="feedback-type">{c.type}</Label><Select value={feedbackType} onValueChange={setFeedbackType}><SelectTrigger id="feedback-type"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Suggestion">{c.suggestion}</SelectItem><SelectItem value="Bug / Problem">{c.bug}</SelectItem><SelectItem value="General Feedback">{c.general}</SelectItem></SelectContent></Select></div>
                             <div className="space-y-2"><Label htmlFor="message">{c.message} <span className="text-red-500">*</span></Label><Textarea id="message" placeholder={c.placeholder} value={message} onChange={(e) => setMessage(e.target.value)} className="min-h-[120px] resize-none" maxLength={4000} required /></div>
                             <div className="space-y-2"><Label htmlFor="email">{c.email}</Label><Input id="email" type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} /><p className="text-xs text-[#55504a]">{c.contact}</p></div>
+                            <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }} />
                             <div className="flex gap-3 pt-2"><Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="flex-1">{c.cancel}</Button><Button type="submit" disabled={isSubmitting} className="flex-1 rounded-full bg-[#252c2f] hover:bg-[#354044] text-white">{isSubmitting ? c.sending : c.title}</Button></div>
                         </form>
                     )}

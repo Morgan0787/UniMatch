@@ -9,3 +9,11 @@ Use `docs/agents/context/README.md` to choose context by task; read only the doc
 For source, test, script, or documentation edits, read `CODING_STANDARDS.md`. Codex follows `docs/agents/WORKFLOW.md` for planning, delegation, and resuming multi-batch work. This project authorizes the subagent work specified there. OpenCode always follows `docs/agents/profiles/opencode/WORKFLOW.md`, including alongside Codex. For repeated public cost extraction, see `docs/agents/README.md`. Stop on free quota exhaustion without paid fallback.
 
 Before completing a change, apply `docs/agents/context/MAINTENANCE.md` to decide which documentation needs updating. For switching tools or agent settings, read `docs/agents/README.md`.
+
+## SEO & GEO tasks
+
+For any task involving SEO, GEO, metadata, JSON-LD, `sitemap.xml`, `robots.txt`, redirects, URL slugs, internal linking, or thin-content rules:
+1. First read `.agents/skills/project-seo/SKILL.md`.
+2. Open only the 1–2 relevant files from `.agents/skills/project-seo/references/`.
+3. Do **not** read `unimatch_seo_geo_playbook_2026.md` in full — use it only to look up a specific section if needed.
+

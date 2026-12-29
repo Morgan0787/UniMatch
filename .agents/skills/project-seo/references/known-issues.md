@@ -1,0 +1,48 @@
+# Известные проблемы и базовые метрики
+
+Факты зафиксированы по выгрузкам **GSC (51 дн.: 3 нояб. – 23 дек. 2026 г.)**, **GSC Links/Coverage (25 дек. 2026 г.)**, **Ahrefs AWT (25 дек. 2026 г.)** и **Bing Webmaster Tools (25 дек. 2026 г.)**.
+
+## Google Search Console — сводка за 51 день
+
+| Метрика | Значение | Комментарий |
+| :--- | ---: | :--- |
+| Клики / показы | **35 / 2 573** | Ноябрь: 28 / 735 (CTR 3,81%); декабрь: 7 / 1 838 (CTR 0,38%) |
+| Взвешенный CTR / ср. позиция | **1,36% / 33,55** | За декабрь: 0,38% / 33,97 |
+| География кликов | **UZ: 32 из 35 (91,4%)** | UK (546 показов) + USA (336 показов) = 34,3% показов, 0 кликов |
+| Вид в поиске (Rich Results) | **0 строк** | Ни одного расширенного сниппета |
+| Внешние ссылки (GSC) | **0** («Нет данных») | Реальный ссылочный авторитет нулевой; disavow не нужен |
+| Внутренние ссылки | **694** | Перекос: `/` 155, **`/Search` 153**, **`/AdmissionsSurvey` 128**, `/universities` 117 |
+| Недовес ключевых страниц | `study-abroad-costs`: **3**; `computer-science-in-poland`: **2** | При этом `/guides/study-abroad-costs` собрал 943 показа (2 клика) |
+| Индексация (`Coverage`) | **146 в индексе** / 34 нет | Рост с 1 до 146; неиндекс упал с 107 до 34 |
+| `Blocked by robots.txt` | **0** | Googlebot не заблокирован |
+| `noindex` (26 URL) | **2 служебных + 24 `/University?id=...`** | UI продолжал порождать `/University?id=...` (один скан 16 дек.) |
+| Карточки вузов (109 URL, 77 вузов) | **50 `oc90-*` vs 27 именованных** | **Все 4 клика по вузам пришли на `oc90-*`** (`oc90-035` [2], `oc90-032` [1], `oc90-063` [1]) |
+| Брендовая коллизия `unimore` | **51 показ, поз. 8,73, 0 кликов** | Чужой бренд (Modena & Reggio Emilia); не оптимизировать главную под него |
+
+## Ahrefs Webmaster Tools (`25 дек. 2026 г.`)
+
+| Метрика | Значение | Статус / причина |
+| :--- | :--- | :--- |
+| Health Score | **96** | 168 URL в срезе Indexability: 147 indexable, 21 non-indexable (18 canonicalized) |
+| DR / Referring Domains | **DR 0 / 226 RD (+96)** | Google видит 0 внешних ссылок → 226 RD не засчитывать как реальный PR |
+| Rich Results validation error | **104 страницы** | Совпадает со 104 опубликованными профилями вузов |
+| `Organization` schema на `/` | **Missing / Incomplete** | В `src/lib/seo.js` есть базовый блок, но нет `alternateName`, `description`, `sameAs` |
+| Внешние ошибки | **Ext 4XX: 75** (`Links to 4xx`: 134), Ext 3XX: 60, timeout: 4 | Битые официальные ссылки в источниках Supabase |
+| Внутренние редиректы | **Цепочка: 1**; `Page has links to redirect`: 49; `3XX`: 3 | `http://www.getunimatch.app/` → `https://www.getunimatch.app/` → `https://getunimatch.app/` |
+| Битые внутренние ссылки | **Links to broken page: 8** | Чинить приоритетно |
+| Метатеги | **Title too long: 17**; Meta desc too short: 7 | Режутся в выдаче и бьют по CTR |
+| Depth 1 с query-параметрами | `/Search?filters={...}`, `/guides/study-abroad-costs?example=...` | Canonical верный, но ссылки тянут обход от чистых хабов `/countries/*` |
+| AI Discoverability | **AI Score 94 / Machine readability 60** | Bot access 100, Freshness 100; просадку MR дают 104 ошибки JSON-LD и неполный `Organization` |
+
+## Bing Webmaster Tools (`25 дек. 2026 г.`)
+
+- Критических ошибок: **0**.
+- `Title too long`: **17 страниц** (совпадает 1-в-1 с Ahrefs).
+- `Alt attribute for images is missing`: **14 страниц** (отдельная находка Bing — добавить осмысленные `alt`).
+
+## Быстрые победы по запросам GSC
+
+- `how much does it cost to study abroad` — **274 показа**, поз. 24,41, 0 кликов → `/guides/study-abroad-costs`.
+- `how much does it cost to study abroad from uk` — **83 показа**, поз. 25,70 → блок/подстраница под UK (GBP, UK vs EU).
+- `lodz university of technology tuition fees` — **19 показов**, поз. 24,32 → чистый слаг + таблица цен и дедлайнов.
+- `study abroad deadline` — **15 показов**, поз. **7,33** → `/guides/study-abroad-application-timeline`.

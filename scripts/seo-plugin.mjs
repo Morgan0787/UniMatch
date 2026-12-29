@@ -220,7 +220,7 @@ export default function seoPlugin() {
         output = withContent(output, page, { previewRows: isSearch ? previewRows : [], publicPaths });
         if (catalogPreview && isSearch) {
           // Avoid flashing unrelated static cards before React applies URL filters.
-          output = output.replace('</head>', `<script>if(new URLSearchParams(location.search).has('filters'))document.documentElement.classList.add('catalog-filtered')</script>
+          output = output.replace('</head>', `<script src="/catalog-filter.js"></script>
     <style>.catalog-filtered .entry-preview-grid{display:none}</style>
   </head>`);
           output = output.replace('</body>', () =>

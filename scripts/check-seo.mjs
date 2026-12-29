@@ -77,6 +77,7 @@ if (process.argv.includes('--protected')) {
   for (const file of ['Search.html', 'ru/Search.html', 'uz/Search.html']) {
     const html = await readFile(path.join(dist, file), 'utf8');
     const [, payload] = singleMatch(html, /<script id="unimatch-catalog-preview" type="application\/json">(.*?)<\/script>/s, file);
+    assert.match(html, /<script src="\/catalog-filter\.js"><\/script>/, file + ': CSP-compatible filtered preview script');
     assert.ok(html.includes('.catalog-filtered .entry-preview-grid{display:none}'), file + ': suppress unrelated static cards on filtered visits');
     assert.deepEqual(JSON.parse(payload), preview, `${file}: in-document and navigation snapshots must match`);
     assert.doesNotMatch(html, /<link[^>]+href="\/assets\/catalog-preview\.json"/, file);

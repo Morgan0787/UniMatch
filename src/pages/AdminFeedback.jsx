@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import ParticleLoader from '@/components/ui/ParticleLoader';
 import { MessageSquare, Mail, Globe, Calendar, AlertCircle, ShieldCheck } from 'lucide-react';
 import { format } from 'date-fns';
+import { toSafeHref, toSafeMailto } from '@/lib/safeUrl.js';
 
 export default function AdminFeedback() {
     const [user, setUser] = useState(null);
@@ -134,30 +135,45 @@ export default function AdminFeedback() {
                                     </div>
 
                                     <div className="flex flex-wrap gap-4 text-sm text-[#55504a]">
-                                        {feedback.email && (
-                                            <div className="flex items-center gap-2">
-                                                <Mail className="w-4 h-4 text-[#625e59]" />
-                                                <a 
-                                                    href={`mailto:${feedback.email}`} 
-                                                    className="text-[#704a2d] hover:underline"
-                                                >
-                                                    {feedback.email}
-                                                </a>
-                                            </div>
-                                        )}
-                                        {feedback.page_url && (
-                                            <div className="flex items-center gap-2">
-                                                <Globe className="w-4 h-4 text-[#625e59]" />
-                                                <a 
-                                                    href={feedback.page_url} 
-                                                    target="_blank" 
-                                                    rel="noopener noreferrer"
-                                                    className="text-[#704a2d] hover:underline truncate max-w-xs"
-                                                >
-                                                    {feedback.page_url.replace(/^https?:\/\//, '')}
-                                                </a>
-                                            </div>
-                                        )}
+                                        {feedback.email && (() => {
+                                            const safeMailto = toSafeMailto(feedback.email);
+                                            return (
+                                                <div className="flex items-center gap-2">
+                                                    <Mail className="w-4 h-4 text-[#625e59]" />
+                                                    {safeMailto ? (
+                                                        <a
+                                                            href={safeMailto}
+                                                            className="text-[#704a2d] hover:underline"
+                                                        >
+                                                            {feedback.email}
+                                                        </a>
+                                                    ) : (
+                                                        <span className="text-[#55504a]">{feedback.email}</span>
+                                                    )}
+                                                </div>
+                                            );
+                                        })()}
+                                        {feedback.page_url && (() => {
+                                            const safePageUrl = toSafeHref(feedback.page_url);
+                                            const label = feedback.page_url.replace(/^https?:\/\//, '');
+                                            return (
+                                                <div className="flex items-center gap-2">
+                                                    <Globe className="w-4 h-4 text-[#625e59]" />
+                                                    {safePageUrl ? (
+                                                        <a
+                                                            href={safePageUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="text-[#704a2d] hover:underline truncate max-w-xs"
+                                                        >
+                                                            {label}
+                                                        </a>
+                                                    ) : (
+                                                        <span className="text-[#55504a] truncate max-w-xs">{label}</span>
+                                                    )}
+                                                </div>
+                                            );
+                                        })()}
                                         {!feedback.email && (
                                             <div className="flex items-center gap-2 text-[#625e59] italic">
                                                 <Mail className="w-4 h-4" />

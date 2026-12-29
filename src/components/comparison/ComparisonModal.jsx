@@ -8,6 +8,7 @@ import OptionSelect from '@/components/ui/OptionSelect';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/lib/i18n';
+import { toSafeExternalUrl } from '@/lib/safeUrl.js';
 import OfficialSources from '@/components/admissions/OfficialSources';
 import '@/styles/release-pages.css';
 import './comparison-modal.css';
@@ -90,9 +91,12 @@ export default function ComparisonModal({ universities, budget, rows = [], isOpe
                 {['teachingLanguage', 'academicRequirement', 'degree', 'intake'].map(key => <div key={key}>
                   <dt>{c[key]}</dt><dd><ComparisonCell fact={facts.find(fact => fact.key === key)} copy={c} /></dd>
                 </div>)}
-                {institutionFacts.map(({ key, value }) => <div key={key}><dt>{c[key]}</dt><dd>
-                  {key === 'website' && value ? <a href={value} target="_blank" rel="noopener noreferrer" onClick={() => trackProductEvent('university_outbound')}>{value}</a> : value || c.unknown}
-                </dd></div>)}
+                {institutionFacts.map(({ key, value }) => {
+                  const safeWebsite = key === 'website' ? toSafeExternalUrl(value) : null;
+                  return <div key={key}><dt>{c[key]}</dt><dd>
+                    {safeWebsite ? <a href={safeWebsite} target="_blank" rel="noopener noreferrer" onClick={() => trackProductEvent('university_outbound')}>{value}</a> : value || c.unknown}
+                  </dd></div>;
+                })}
               </dl>
               {sources.length > 0 && <OfficialSources sources={sources} language={language} />}
             </details>

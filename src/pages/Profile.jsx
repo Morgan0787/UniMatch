@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toSafeExternalUrl } from '@/lib/safeUrl.js';
 import { apiClient } from '@/lib/apiClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -338,9 +339,9 @@ export default function Profile() {
                                                 </div>}
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                {uni.website && (
+                                                {toSafeExternalUrl(uni.website) && (
                                                     <Button variant="outline" size="sm" asChild>
-                                                        <a href={uni.website} target="_blank" rel="noopener noreferrer" aria-label={`${t('university.visitWebsite')}: ${uni.name}`}>
+                                                        <a href={toSafeExternalUrl(uni.website)} target="_blank" rel="noopener noreferrer" aria-label={`${t('university.visitWebsite')}: ${uni.name}`}>
                                                             <ExternalLink className="w-4 h-4" />
                                                         </a>
                                                     </Button>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { toSafeExternalUrl } from '@/lib/safeUrl.js';
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -142,9 +143,9 @@ export function UniversityDetails({ university, userGpa, userIelts, userTopik, i
                     <><Bookmark className="w-4 h-4 mr-2" aria-hidden="true" />{t('university.save')}</>
                 )}
             </Button>
-            {university.website && (
+            {toSafeExternalUrl(university.website) && (
                 <Button asChild className="min-h-11 rounded-full bg-[#252c2f] hover:bg-[#354044] text-white">
-                    <a href={university.website} target="_blank" rel="noopener noreferrer">
+                    <a href={toSafeExternalUrl(university.website)} target="_blank" rel="noopener noreferrer">
                         <span>{t('university.visitWebsite')}</span>
                         <ExternalLink className="w-4 h-4 ml-2" aria-hidden="true" />
                     </a>

@@ -7,7 +7,7 @@ const isPublicRoute = path => PUBLIC_ROUTES.has(path.toLowerCase()) || /^\/unive
 
 /** Keep login return targets inside the app and out of the login route. */
 export function safeLoginReturn(value) {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\') || /[\u0000-\u001F\u007F]/.test(value)) {
     return HOME
   }
 
@@ -15,12 +15,12 @@ export function safeLoginReturn(value) {
   try {
     let decodedPath = path
     for (let attempt = 0; attempt < 16; attempt += 1) {
-      if (decodedPath.startsWith('//') || decodedPath.includes('\\') || /^\/login\/?$/i.test(decodedPath)) return HOME
+      if (decodedPath.startsWith('//') || decodedPath.includes('\\') || /[\u0000-\u001F\u007F]/.test(decodedPath) || /^\/login\/?$/i.test(decodedPath)) return HOME
       const decodedURL = new URL(decodedPath, ORIGIN)
       if (decodedURL.origin !== ORIGIN || /^\/login\/?$/i.test(decodedURL.pathname)) return HOME
       const nextPath = decodeURIComponent(decodedPath)
       if (nextPath === decodedPath) break
-      if (nextPath.startsWith('//') || nextPath.includes('\\')) return HOME
+      if (nextPath.startsWith('//') || nextPath.includes('\\') || /[\u0000-\u001F\u007F]/.test(nextPath)) return HOME
       decodedPath = nextPath
       if (attempt === 15) return HOME
     }

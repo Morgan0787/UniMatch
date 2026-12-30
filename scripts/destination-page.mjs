@@ -5,9 +5,11 @@ import { siteNavigation } from '../src/lib/siteNavigation.js';
 import { rateDate } from '../src/lib/tuitionCurrency.js';
 import { equivalent } from '../src/lib/displayQuote.js';
 
-const image = (key, flag = false) => h('img', {
-  src: '/images/destinations/' + key + (flag ? '-flag' : '') + '.svg', alt: '',
+const image = (key, flag = false, label = '') => h('img', {
+  src: '/images/destinations/' + key + (flag ? '-flag' : '') + '.svg',
+  alt: flag ? '' : (label ? `${label} study destination illustration` : 'Study destination illustration'),
   width: flag ? 25 : 380, height: flag ? 17 : 180, className: flag ? 'dc-flag' : 'dc-art',
+  ...(flag ? { 'aria-hidden': true } : {}),
 });
 const button = (href, text) => h('a', { href, className: 'dc-button' }, text, h('span', { 'aria-hidden': true }, ' →'));
 const price = fee => (fee.quote.currency === 'USD' ? '$' : '≈ $') + Math.round(fee.usd).toLocaleString('en-US');
@@ -26,7 +28,7 @@ function destinationCard({ key, fee, region, count, name }) {
   return h('li', { key, 'data-name': name, 'data-region': region, 'data-count': count,
     'data-annual': fee?.period === 'year' ? fee.usd : undefined },
     h('a', { className: 'dc-place', href: '/countries/' + key },
-      h('div', { className: 'dc-frame' }, image(key)),
+      h('div', { className: 'dc-frame' }, image(key, false, name)),
       h('div', { className: 'dc-info' },
         h('h3', null, image(key, true), name),
         h('p', null, count + ' universities · ' + region),
@@ -70,7 +72,7 @@ function relatedCountries({ id, heading, links }) {
     h('h2', null, heading),
     h('ul', null, links.map(({ href, label, detail }) =>
       h('li', { key: href }, h('a', { href },
-        image(href.split('/').pop()),
+        image(href.split('/').pop(), false, label),
         h('div', null, h('h3', null, label), h('p', null, detail),
           h('span', { 'aria-hidden': true }, '→')))))));
 }
@@ -87,7 +89,7 @@ function countryContent(page) {
         h('div', { className: 'dc-actions' },
           button(compare, 'Compare universities'),
           h('a', { className: 'dc-jump', href: '#universities' }, image(key, true), count + ' universities ↓'))),
-      image(key)),
+      image(key, false, name)),
     jumps.length > 0 && h('nav', { className: 'dc-jumps', 'aria-label': 'On this page' },
       jumps.map(({ id, jump }) => h('a', { key: id, href: '#' + id }, jump))),
     currency && h(CurrencyPicker, { standalone: true }),

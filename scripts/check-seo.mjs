@@ -66,6 +66,15 @@ assert.ok(builtPages.some(file => file.startsWith('ru/guides/')) && builtPages.s
   'Build should emit localized Russian and Uzbek guide pages');
 
 const sitemapLocations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+const sitemapLastmods = new Map([...sitemap.matchAll(/<url><loc>(.*?)<\/loc>(?:<lastmod>(.*?)<\/lastmod>)?<\/url>/g)]
+  .map(([, loc, lastmod]) => [loc, lastmod || null]));
+assert.equal(sitemapLastmods.get(`${SITE_URL}/guides/study-abroad-costs`), '2026-12-21',
+  'Guide sitemap entries should use the real dateModified');
+assert.equal(sitemapLastmods.get(`${SITE_URL}/Search`), null,
+  'Pages without a real date must not receive an invented lastmod');
+for (const [loc, lastmod] of sitemapLastmods) {
+  if (lastmod) assert.match(lastmod, /^\d{4}-\d{2}-\d{2}$/, `${loc}: lastmod must be YYYY-MM-DD`);
+}
 const protectedPaths = (await read('scripts/seo-protected-paths.txt')).trim().split(/\r?\n/);
 assertProtectedSeoPaths([...protectedPaths, '/guides/new-guide']);
 assert.throws(() => assertProtectedSeoPaths(protectedPaths.filter(route => route !== '/study')),
@@ -187,6 +196,12 @@ for (const file of builtPages) {
       }
     }
     assert.ok(body.includes('<p'), `${file}: introductory content must exist without JavaScript`);
+    for (const [index, match] of [...body.matchAll(/<img\b[^>]*>/gi)].entries()) {
+      const tag = match[0];
+      const alt = tag.match(/\balt="([^"]*)"/i);
+      assert.ok(alt, `${file}: image ${index} must have an alt attribute`);
+      if (!alt[1].trim()) assert.match(tag, /\baria-hidden="true"/i, `${file}: decorative image ${index} needs aria-hidden`);
+    }
     if (route.startsWith('/universities/')) {
       assert.ok(body.includes('Programmes in the UniMatch catalog') && body.includes('Official sources'));
       assert.ok(!/href="\/University\?id=/i.test(body), `${file}: profile pages must not link to duplicate noindex UUID URLs`);
@@ -322,6 +337,7 @@ for (const page of before.filter(page => page.universityId)) {
   assert.ok(page.actions.some(link => link.href === '/AdmissionsSurvey'));
 }
 const sampleProfile = before.find(page => page.path === '/universities/sample-university');
+assert.equal(sampleProfile.lastmod, '2026-10-01', 'Profile lastmod must come from a real source checkedAt');
 const sampleAddress = sampleProfile.schema.find(entity => entity['@type'] === 'CollegeOrUniversity')?.address;
 assert.equal(sampleAddress?.['@type'], 'PostalAddress');
 assert.equal(sampleAddress?.addressCountry, 'Exampleland', 'Countries outside the ISO map must not get an invented code');
@@ -455,6 +471,10 @@ assert.match(cleanedProfile.description, /September 2027/, 'Concatenated intake 
 assert.equal(safePublicLoginReturn('/universities/sample-university'), '/universities/sample-university');
 assert.equal(safePublicLoginReturn('/uz/Search?q=cs'), '/uz/Search?q=cs');
 assert.equal(universityReturnPath('/ru/Search?q=cs'), '/ru/Search?q=cs');
+assert.equal(universityReturnPath('/Home'), '/');
+assert.equal(universityReturnPath('/ru/search?q=cs'), '/ru/Search?q=cs');
+assert.equal(universityReturnPath('/search'), '/Search');
+assert.equal(universityReturnPath('/admissionssurvey'), '/AdmissionsSurvey');
 assert.equal(safePublicLoginReturn('//external.example/universities/sample'), '/');
 await assert.rejects(loadSeoInstitutions({
   VERCEL_ENV: 'production', VITE_SUPABASE_URL: 'https://example.supabase.co', VITE_SUPABASE_ANON_KEY: 'sb_secret_test_value',

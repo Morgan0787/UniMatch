@@ -275,7 +275,7 @@ export default function App() {
 
         <section id="approach" className="approach-section" aria-labelledby="approach-title">
           <div className="approach-stage">
-            <img className="approach-background" src="/reference/breathing-sphere.avif" alt="" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/community.jpg"; }}/>
+            <img className="approach-background" src="/reference/breathing-sphere.avif" alt="" aria-hidden="true" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/community.jpg"; }}/>
             <div className="approach-title">
               <h2 id="approach-title">
                 <Lines lines={p.approach}/>
@@ -352,7 +352,7 @@ export default function App() {
             {filtered.map((u, i) => (<article className="university-card" key={u.id}>
                 <div className="university-image">
                   <button type="button" className="university-image-link" onClick={() => d.setDetail(u)} aria-label={`${c.cardLink}: ${u.name}`}>
-                    <img src={u.image} alt={u.country[l]} loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/community.jpg"; }}/>
+                    <img src={u.image} alt={`${u.name} — ${u.country[l] || 'study destination'}`} loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/community.jpg"; }}/>
                     <span className="image-shade"/>
                   </button>
                   <span className="card-location">

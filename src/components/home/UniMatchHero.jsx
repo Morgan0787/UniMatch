@@ -228,7 +228,7 @@ export default function UniMatchHero() {
                     </aside>
                     <div className="um-hero__art" aria-hidden="true">
                         <div className="um-hero__ambient" />
-                        <img className="um-hero__poster" src={`${MEDIA}poster.webp`} alt="" width="960" height="960" fetchPriority="high" />
+                        <img className="um-hero__poster" src={`${MEDIA}poster.webp`} alt="" aria-hidden="true" width="960" height="960" fetchPriority="high" />
                         <canvas ref={canvasRef} className="um-hero__canvas" />
                     </div>
                 </div>

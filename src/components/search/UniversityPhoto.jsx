@@ -10,11 +10,12 @@ export default function UniversityPhoto({ university, language, showDetails = tr
   const responsiveSources = responsivePreview && failedResponsiveUrl !== image.url ? getWikimediaResponsiveSources(image.url) : null;
   const localized = image.localized?.[language] || image.localized?.en;
   const caption = localized?.caption || image.caption || image.title;
+  const alt = caption || `${university?.name || 'University'} campus photo`;
 
   const preview = <img src={image.url} width={image.width} height={image.height}
       srcSet={responsiveSources?.srcSet}
       sizes={responsiveSources?.sizes}
-      loading={prioritizeLoading ? 'eager' : 'lazy'} fetchPriority={prioritizeLoading ? 'high' : 'auto'} decoding="async" alt={caption}
+      loading={prioritizeLoading ? 'eager' : 'lazy'} fetchPriority={prioritizeLoading ? 'high' : 'auto'} decoding="async" alt={alt}
       onError={() => responsiveSources ? setFailedResponsiveUrl(image.url) : setFailedUrl(image.url)} />;
 
   return <figure className="catalog-photo">
@@ -32,7 +33,7 @@ export default function UniversityPhoto({ university, language, showDetails = tr
         </summary>
         <div className="catalog-photo-credit">
           <img className="catalog-photo-original" src={image.url} width={image.width} height={image.height}
-            loading="lazy" decoding="async" alt={caption} />
+            loading="lazy" decoding="async" alt={alt} />
           <p>{caption}</p>
           <p>{localized?.scope || image.matchScope}</p>
           <p><a href={image.sourcePage} target="_blank" rel="noopener noreferrer">{image.title}</a> — {image.creator} · <a href={image.license.url} target="_blank" rel="noopener noreferrer">{image.license.id}</a></p>

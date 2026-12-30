@@ -7,9 +7,10 @@ export default function InstitutionMedia({ option, c, compact = false }) {
   const [failedPath, setFailedPath] = useState(null);
   const { image } = getInstitutionPresentation(option);
   const caption = image?.localized?.[c.locale] || image?.localized?.en;
+  const alt = `${option.university} — ${caption?.caption || image?.caption || image?.title || 'campus photo'}`;
   const visible = image && failedPath !== image.localPath;
   return <figure className={`admission-photo${compact ? ' admission-photo-compact' : ''}`}>
-    {visible ? <img src={image.localPath} width={image.width} height={image.height} loading="lazy" decoding="async" alt={`${option.university} — ${caption?.caption || image.alt}`} onError={() => setFailedPath(image.localPath)} />
+    {visible ? <img src={image.localPath} width={image.width} height={image.height} loading="lazy" decoding="async" alt={alt} onError={() => setFailedPath(image.localPath)} />
       : <div className="admission-photo-fallback" role="img" aria-label={option.university}><span aria-hidden="true">{option.university.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('')}</span><span>{option.university}</span></div>}
     <figcaption>
       {visible && <>

@@ -75,9 +75,20 @@ function withContent(html, page, { standalone = false, interactive = false, prev
   return output;
 }
 
-function sitemap(paths) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths
-    .map(path => `  <url><loc>${escape(SITE_URL + path)}</loc></url>`).join('\n')}\n</urlset>\n`;
+function sitemapDate(value) {
+  if (typeof value !== 'string') return null;
+  const date = value.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : null;
+}
+
+function sitemap(entries) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries
+    .map(entry => {
+      const lastmod = sitemapDate(entry.lastmod);
+      return `  <url><loc>${escape(SITE_URL + entry.path)}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ''}</url>`;
+    }).join('\n')}\n</urlset>\n`;
 }
 
 // Vite's default preview applies the SPA fallback to unknown routes. Match the
@@ -244,7 +255,9 @@ export default function seoPlugin() {
         heading: 'Page not found', intro: 'This page may have moved or is no longer available.',
         sections: [], actions: [{ href: '/Search', label: 'Explore universities' }],
       }, { standalone: true, publicPaths }));
-      emit('sitemap.xml', sitemap(publicPaths));
+      emit('sitemap.xml', sitemap(publicPaths.map(path => ({
+        path, lastmod: discovery.pages.find(page => page.path === path)?.lastmod,
+      }))));
       emit(MANIFEST_PATH.slice(1), JSON.stringify({ version: 1, urls: fingerprints }) + '\n');
     },
   };

@@ -318,6 +318,18 @@ function trimMetaText(text, maxLen = 158) {
   return `${clean.slice(0, maxLen - 1).replace(/\s+\S*$/, '')}.`;
 }
 
+function normalizeDate(value) {
+  if (typeof value !== 'string') return null;
+  const date = value.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : null;
+}
+
+function latestDate(values) {
+  return values.map(normalizeDate).filter(Boolean).sort().at(-1) || null;
+}
+
 function page(path, heading, intro, crumbs, sections, { actions = [catalog], ...rest } = {}) {
   const result = {
     path, heading, intro, language: 'en', title: `${heading} | UniMatch`, description: rest.description || trimMetaText(intro, 158),
@@ -495,6 +507,12 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     associations: [...source.associations],
   }));
   const cleanSources = namedPublicSources(rawSources, 'en');
+  const lastmod = latestDate([
+    ...cleanSources.map(source => source.checkedAt),
+    ...(institution.sources ? Object.values(institution.sources).map(source => source.checkedAt) : []),
+    institution.updatedAt,
+    institution.updated_at,
+  ]);
   const name = institution.name;
   const hubAndPeerLinks = [...new Map([
     ...(countryLink ? [[countryLink.href, countryLink]] : []),
@@ -628,6 +646,7 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
       : profileDesc,
     universityId: institution.id,
     ...(costExamples.length ? { costExamples } : {}),
+    ...(lastmod ? { lastmod } : {}),
     actions: [
       ...(institution.website ? [{ href: institution.website, label: 'University website' }] : []),
       ...(countryLink ? [countryLink] : []),
@@ -697,10 +716,12 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
     const article = costs ? { ...guide, sections: guide.sections.map((s, i) =>
       i ? s : { ...s, table: { ...s.table, rows: yearBudgetRows(yearExamples, language) } }) } : guide;
     const summary = guide.translationKey === 'study-abroad-costs' ? budgetSummary(article.sections[0].table.rows, language) : intro;
+    const guideLastmod = normalizeDate(guide.dateModified) || normalizeDate(guide.checkedAt);
     articles.push(page(path, heading, summary, [home, { ...guideIndex, label: guideIndexLabels[language] }], guideSections(article, institutions, countryHubs), {
       ...(summary !== intro ? { description: intro } : {}),
       ...(guide.searchTitle ? { title: guide.searchTitle + ' | UniMatch' } : {}),
       ...(costs ? { calculatorPresets: calculatorPresets(yearExamples) } : {}),
+      ...(guideLastmod ? { lastmod: guideLastmod } : {}),
       language, actions: [{ ...survey, label: surveyLabels[language] }, { href: catalogPath(language), label: guideCatalogLabels[language] }],
       ...(alternates ? { alternates } : {}),
       schema: [{
@@ -733,7 +754,9 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       list.push({ href: hubPath, label: spec.shortLabel });
       studyHubsByInstitution.set(id, list);
     }
-    const enGuides = articles.filter(article => article.language === 'en').slice(0, 2).map(a => ({ href: a.path, label: a.heading }));
+    const costsGuide = articles.find(article => article.path === '/guides/study-abroad-costs');
+    const enGuides = [costsGuide, ...articles.filter(article => article.language === 'en' && article !== costsGuide)]
+      .filter(Boolean).slice(0, 2).map(a => ({ href: a.path, label: a.heading }));
     study.push(page(hubPath, spec.heading, spec.intro, [home, studyIndex], [
       { heading: `Universities offering ${spec.shortLabel}`, links: matchingLinks },
       { heading: 'What to check before applying', paragraphs: [spec.advice], ...(enGuides.length ? { links: enGuides } : {}) },
@@ -754,6 +777,11 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
         const filters = { country: 'Poland', field: 'computer_science', degree: 'Bachelor' };
         const catalogHref = catalog.href + '?' + new URLSearchParams({ filters: JSON.stringify(filters) });
         const comparisonLink = { href: path, label: 'Compare computer science degrees in Poland taught in English' };
+        const csLastmod = latestDate(selectedProgrammes.flatMap(({ institution, programme }) => [
+          ...programme.sources.map(source => source.checkedAt),
+          ...(institution.sources ? Object.values(institution.sources).map(source => source.checkedAt) : []),
+        ]));
+        const costsGuide = articles.find(article => article.path === '/guides/study-abroad-costs');
         for (const { institution } of selectedProgrammes) {
           const hubs = studyHubsByInstitution.get(institution.id) || [];
           studyHubsByInstitution.set(institution.id, [comparisonLink, ...hubs]);
@@ -775,9 +803,13 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
               'If your budget covers a full year, ask for the fee for each semester and any mandatory charges. Check whether your English certificate also satisfies the entrance exam rules.',
             ] },
             ...(programmeSources.length ? [{ heading: 'Official programme sources', links: programmeSources }] : []),
-            { heading: 'Plan your application', links: [country.source, { href: countryLink.href, label: 'Check application dates and living costs in Poland' }] },
+            { heading: 'Plan your application', links: [
+              ...(costsGuide ? [{ href: costsGuide.path, label: 'Compare study and living costs by country' }] : []),
+              country.source,
+              { href: countryLink.href, label: 'Check application dates and living costs in Poland' },
+            ] },
             ...(broadComputerScience ? [{ heading: 'Explore computer science programmes abroad', links: [{ href: broadComputerScience.path, label: broadComputerScience.heading }] }] : []),
-          ], { catalogHref, catalogHrefRel: 'nofollow', actions: [{ ...catalog, href: catalogHref, rel: 'nofollow' }] }));
+          ], { catalogHref, catalogHrefRel: 'nofollow', ...(csLastmod ? { lastmod: csLastmod } : {}), actions: [{ ...catalog, href: catalogHref, rel: 'nofollow' }] }));
         subjectLinks.push(comparisonLink);
       }
     }
@@ -795,7 +827,12 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       .filter(other => other.countryLink.href !== meta.countryLink.href)
       .slice(0, 5)
       .map(other => ({ href: other.countryLink.href, label: other.countryLink.label, detail: `${other.rows.length} universities` }));
-    const planningLinks = [meta.country.source, ...(meta.country.extraSources || [])];
+    const costsGuide = articles.find(article => article.path === '/guides/study-abroad-costs');
+    const planningLinks = [
+      ...(costsGuide ? [{ href: costsGuide.path, label: 'Compare study and living costs by country' }] : []),
+      meta.country.source,
+      ...(meta.country.extraSources || []),
+    ];
     const hungary = meta.key === 'hungary' ? hungaryPlanning(meta.rows, yearExamples) : [];
     destinations.push(page(meta.countryLink.href, meta.countryLink.label, meta.country.intro, [home, countryIndex], [
       ...hungary,
@@ -823,7 +860,12 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
     list.push(item);
     byCountryKey.set(cSlug, list);
   }
-  const enArticleLinks = articles.filter(a => a.language === 'en').slice(0, 1).map(a => ({ href: a.path, label: a.heading }));
+  const enArticles = articles.filter(a => a.language === 'en');
+  const costsArticle = enArticles.find(a => a.path === '/guides/study-abroad-costs');
+  const enArticleLinks = [...(costsArticle ? [costsArticle] : []), ...enArticles.filter(a => a !== costsArticle).slice(0, 1)]
+    .map(a => ({ href: a.path, label: a.heading }));
+  const csPolandPath = '/study/computer-science-in-poland';
+  const csPolandExists = study.some(hub => hub.path === csPolandPath);
   for (const item of institutions) {
     const cSlug = countrySlug(item.country);
     const destination = destinations.find(dest => dest.path === countryPath(cSlug));
@@ -839,7 +881,11 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       nameCounts.get(profileLabel(item).toLowerCase()) > 1,
       {
         costExamples,
-        studyLinks: studyHubsByInstitution.get(item.id) || [],
+        studyLinks: [
+          ...(studyHubsByInstitution.get(item.id) || []),
+          ...(csPolandExists && item.country === 'Poland'
+            ? [{ href: csPolandPath, label: 'Computer science degrees in Poland taught in English' }] : []),
+        ],
         peerLinks: peers,
         guideLinks: enArticleLinks,
         housingHref: destination?.sections.some(section => section.id === 'student-housing')
@@ -867,7 +913,31 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
   ];
   const pages = [...indexes, ...profiles, ...destinations, ...study, ...articles];
   const emittedPaths = new Set(pages.map(entry => entry.path));
+  const costsGuidePath = '/guides/study-abroad-costs';
+  if (emittedPaths.has(costsGuidePath)) {
+    for (const article of articles) {
+      if (article.path === costsGuidePath) continue;
+      const label = article.language === 'ru' ? 'Сколько стоит учёба за рубежом?'
+        : article.language === 'uz' ? 'Xorijda o‘qish xarajatlari'
+          : 'How much does it cost to study abroad?';
+      if (!article.actions.some(link => link.href === costsGuidePath)) {
+        article.actions.push({ href: costsGuidePath, label });
+      }
+    }
+  }
   const polandGuidePath = '/countries/poland';
+  if (emittedPaths.has('/study/computer-science-in-poland')) {
+    const costsPage = articles.find(article => article.path === costsGuidePath);
+    if (costsPage) {
+      const links = [
+        ...(emittedPaths.has(polandGuidePath) ? [{ href: polandGuidePath, label: 'Study in Poland' }] : []),
+        { href: '/study/computer-science-in-poland', label: 'Compare computer science degrees in Poland taught in English' },
+      ];
+      if (!costsPage.sections.some(section => section.links?.some(link => link.href === '/study/computer-science-in-poland'))) {
+        costsPage.sections.push({ heading: 'Explore degrees and costs by destination', links });
+      }
+    }
+  }
   if (emittedPaths.has(polandGuidePath)) {
     const poland = destinations.find(dest => dest.path === polandGuidePath);
     if (poland.sections.some(section => section.id === 'wroclaw-budget')) {

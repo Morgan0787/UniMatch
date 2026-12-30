@@ -23,7 +23,7 @@ export function useDiscovery(language) {
   const setDetail = row => {
     const publicPath = publicProfilePath(row);
     if (publicPath) window.location.assign(publicPath);
-    else if (row?.id) navigate(universityPageUrl(row.id, '/Home'), { state: { fromApp: true } });
+    else if (row?.id) navigate(universityPageUrl(row.id, '/'), { state: { fromApp: true } });
   };
   const [notice, setNotice] = useState('');
   const [legal, setLegal] = useState(null);

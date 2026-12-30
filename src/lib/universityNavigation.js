@@ -1,6 +1,15 @@
 import { safeLoginReturn } from './loginReturn.js';
 
-const RETURN_ROUTES = new Set(['/', '/home', '/search', '/ru/search', '/uz/search', '/recommendations', '/profile', '/admissionssurvey']);
+const RETURN_ROUTES = new Map([
+  ['/', '/'],
+  ['/home', '/'],
+  ['/search', '/Search'],
+  ['/ru/search', '/ru/Search'],
+  ['/uz/search', '/uz/Search'],
+  ['/recommendations', '/Recommendations'],
+  ['/profile', '/Profile'],
+  ['/admissionssurvey', '/AdmissionsSurvey'],
+]);
 
 function returnRoute(path) {
   return path.split(/[?#]/, 1)[0].toLowerCase().replace(/\/$/, '') || '/';
@@ -9,7 +18,10 @@ function returnRoute(path) {
 export function universityReturnPath(value) {
   const safe = safeLoginReturn(value);
   if (safe === '/' && value !== '/') return '/Search';
-  return RETURN_ROUTES.has(returnRoute(safe)) ? safe : '/Search';
+  const canonical = RETURN_ROUTES.get(returnRoute(safe));
+  if (!canonical) return '/Search';
+  const suffix = safe.slice(safe.search(/[?#]|$/));
+  return canonical + suffix;
 }
 
 export function isRecommendationsReturn(path) {

@@ -281,13 +281,13 @@ function EntryNav({ active = '/Search', language = 'en', showDestinations = fals
         h('a', { href: '/AdmissionsSurvey', className: 'entry-cta-dark' }, labels.survey))));
 }
 
-/** @param {NonNullable<ReturnType<typeof import('./admissions/presentation.js').getUniversityPhoto>>} photo */
-function EntryPreviewPhoto(photo, language) {
+/** @param {NonNullable<ReturnType<typeof import('./admissions/presentation.js').getUniversityPhoto>>} photo @param {string} language @param {string} [universityName] */
+function EntryPreviewPhoto(photo, language, universityName = '') {
   const responsive = getWikimediaResponsiveSources(photo.url);
   const localized = photo.localized?.[language] || photo.localized?.en;
   const image = h('img', {
     className: 'entry-preview-photo', src: photo.url, width: photo.width, height: photo.height,
-    alt: localized?.caption || photo.caption || photo.title || '',
+    alt: localized?.caption || photo.caption || photo.title || `${universityName || 'University'} campus photo`,
     srcSet: responsive?.srcSet, sizes: responsive?.sizes, decoding: 'async', fetchPriority: 'high',
   });
   return responsive ? h('picture', null,
@@ -382,7 +382,7 @@ export function PublicEntryContent({ page, previewRows = [], publicPaths = [] })
         previewRows.map(row => h('article', { key: row.href, className: 'entry-preview-card' },
           h('h2', { className: 'entry-preview-title' }, row.name),
           h('p', { className: 'entry-preview-meta' }, [row.city, row.country].filter(Boolean).join(', ') || 'International university'),
-          row.photo && EntryPreviewPhoto(row.photo, language),
+          row.photo && EntryPreviewPhoto(row.photo, language, row.name),
           h('a', { href: row.href, className: 'entry-preview-link' }, c.details, h('span', { className: 'sr-only' }, ` — ${row.name}`))))),
       h('section', { className: 'entry-discovery-strip' },
         h('h2', { className: 'entry-strip-heading' }, page.heading),

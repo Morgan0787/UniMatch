@@ -234,6 +234,7 @@ const STUDY_HUB_SPECS = [
   {
     slug: 'computer-science',
     heading: 'Study Computer Science bachelor’s degrees abroad',
+    searchTitle: 'Study Computer Science Bachelors Abroad',
     shortLabel: 'Computer Science',
     intro: 'Compare verified bachelor’s programmes in computer science, computing and informatics across Europe, the UK, the US and Asia. Open any university profile to verify tuition, teaching language and entry criteria.',
     advice: 'Check whether each programme follows a theoretical mathematics track, an applied software track or includes an international foundation option, and confirm language and math prerequisites directly on the official source.',
@@ -242,6 +243,7 @@ const STUDY_HUB_SPECS = [
   {
     slug: 'business-and-management',
     heading: 'Study Business and Management bachelor’s degrees abroad',
+    searchTitle: 'Study Business & Management Abroad',
     shortLabel: 'Business & Management',
     intro: 'Browse international bachelor’s programmes in business administration, international management, finance and economics. Review verified tuition periods and IELTS or school grade requirements before applying.',
     advice: 'Check carefully whether tuition is listed per year or per semester, whether international non-EU rates differ from domestic fees, and which mathematics or English test scores each business school accepts.',
@@ -250,6 +252,7 @@ const STUDY_HUB_SPECS = [
   {
     slug: 'software-engineering',
     heading: 'Study Software Engineering and IT degrees abroad',
+    searchTitle: 'Study Software Engineering & IT Abroad',
     shortLabel: 'Software Engineering & IT',
     intro: 'Explore accredited bachelor’s degrees in software engineering, information technology (IT) and information systems. Compare verified entry rules, application deadlines and teaching languages across countries.',
     advice: 'Compare project-based applied universities and research universities separately, check whether an entrance assessment or portfolio is required, and confirm deadlines on the linked official admissions page.',
@@ -258,6 +261,7 @@ const STUDY_HUB_SPECS = [
   {
     slug: 'computer-engineering',
     heading: 'Study Computer Engineering bachelor’s degrees abroad',
+    searchTitle: 'Study Computer Engineering Abroad',
     shortLabel: 'Computer Engineering',
     intro: 'Discover verified undergraduate computer engineering degrees combining hardware architecture, embedded systems and software fundamentals, alongside published tuition and admission notes.',
     advice: 'Verify mathematics, physics and English test prerequisites on each programme source, as engineering tracks often list subject-specific secondary diploma minimums.',
@@ -266,6 +270,7 @@ const STUDY_HUB_SPECS = [
   {
     slug: 'data-science-and-ai',
     heading: 'Study Artificial Intelligence and Data Science abroad',
+    searchTitle: 'Study AI & Data Science Abroad',
     shortLabel: 'AI & Data Science',
     intro: 'Compare undergraduate programmes in artificial intelligence, data science and machine learning with sourced tuition details and verified admission links.',
     advice: 'Pay close attention to mathematics entry scores and programming prerequisites, as AI and data science tracks frequently require higher secondary math grades or specific entrance exams.',
@@ -274,6 +279,7 @@ const STUDY_HUB_SPECS = [
   {
     slug: 'english-taught-bachelors',
     heading: 'English-taught bachelor’s degrees abroad',
+    searchTitle: 'English-Taught Bachelors Abroad',
     shortLabel: 'English-taught bachelor’s',
     intro: 'Compare bachelor’s programmes whose teaching language has been verified as English across the United Kingdom, Germany, Italy, Poland, the United States, Finland, the Netherlands, South Korea and more.',
     advice: 'Verify IELTS, TOEFL or Cambridge minimum overall and section scores for the target intake year, and check whether domestic administrative fees apply separately from tuition.',
@@ -313,9 +319,25 @@ function breadcrumbs(page) {
 function trimMetaText(text, maxLen = 158) {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= maxLen) return clean;
-  const firstSentence = clean.split(/(?<=[.!?])\s+/)[0];
-  if (firstSentence.length <= maxLen && firstSentence.length >= 60) return firstSentence;
-  return `${clean.slice(0, maxLen - 1).replace(/\s+\S*$/, '')}.`;
+  const slice = clean.slice(0, maxLen - 1);
+  const sentenceEnd = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
+  if (sentenceEnd >= Math.floor(maxLen * 0.8)) return slice.slice(0, sentenceEnd + 1).trim();
+  const word = slice.replace(/\s+\S*$/, '');
+  const base = word.length >= 80 ? word : slice;
+  return `${base.replace(/[\s,;:—–-]+$/, '')}.`;
+}
+
+const BRAND_SUFFIX = ' | UniMatch';
+
+function fitTitle(candidates, maxLen = 60) {
+  const normalized = candidates.filter(Boolean).map(value => value.replace(/\s+/g, ' ').trim());
+  for (const candidate of normalized) {
+    if (candidate.length <= maxLen) return candidate;
+  }
+  const first = normalized[0] || 'UniMatch';
+  const cut = first.slice(0, maxLen);
+  const word = cut.replace(/\s+\S*$/, '');
+  return (word.length >= Math.floor(maxLen * 0.6) ? word : cut).replace(/[\s—–,;:&+-]+$/, '');
 }
 
 function normalizeDate(value) {
@@ -331,11 +353,24 @@ function latestDate(values) {
 }
 
 function page(path, heading, intro, crumbs, sections, { actions = [catalog], ...rest } = {}) {
+  const lastmod = normalizeDate(rest.lastmod);
+  delete rest.lastmod;
   const result = {
     path, heading, intro, language: 'en', title: `${heading} | UniMatch`, description: rest.description || trimMetaText(intro, 158),
-    breadcrumbs: crumbs, sections, actions, ...rest,
+    breadcrumbs: crumbs, sections, actions, ...rest, ...(lastmod ? { lastmod } : {}),
   };
-  result.schema = [breadcrumbs(result), ...(rest.schema || [])];
+  result.schema = [
+    breadcrumbs(result),
+    ...(lastmod ? [{
+      '@type': 'WebPage',
+      '@id': `${SITE_URL}${path}#webpage`,
+      url: `${SITE_URL}${path}`,
+      name: result.title,
+      inLanguage: result.language,
+      dateModified: lastmod,
+    }] : []),
+    ...(rest.schema || []),
+  ];
   return result;
 }
 
@@ -550,11 +585,6 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     ...(hubAndPeerLinks.length ? [{ heading: 'Related destinations, study fields and universities', links: hubAndPeerLinks }] : []),
   ];
 
-  const baseLabel = profileLabel(institution);
-  const disambig = needsDisambiguation ? ` (${institution.slug})` : '';
-  const progSuffix = !needsDisambiguation && programme.name && baseLabel.length + programme.name.length < 72
-    ? ` — ${programme.name}`
-    : '';
   const universitySchemaId = `${SITE_URL}${path}#university`;
   const courseSchemas = institution.programmes.slice(0, 3).map((item, idx) => {
     const courseDesc = [
@@ -629,20 +659,36 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     ? programme.tuition.value : null;
   const metaParts = [
     `${programme.name} at ${institution.name} (${where})`,
-    programme.teachingLanguage ? `taught in ${programme.teachingLanguage}` : null,
-    programme.intake ? displayIntake(programme.intake) : null,
+    programmeCount > 1 ? `${programmeCount} programmes` : null,
+    languages.length ? `taught in ${languages.join(', ')}` : null,
+    intakes.length ? `intake ${intakes.join(', ')}` : null,
     tuitionShort ? `tuition ${tuitionShort}` : null,
+    deadlines.length ? `deadline ${deadlines[0]}` : null,
   ].filter(Boolean).join(', ');
   const disambigSuffix = needsDisambiguation ? ` (${institution.slug})` : '';
-  const profileDesc = `${trimMetaText(`${metaParts}. Check tuition, entry requirements and university sources.`, 158 - disambigSuffix.length)}${disambigSuffix}`;
-  const conciseTitle = baseLabel.length + progSuffix.length > 63 && !needsDisambiguation
-    ? (name.length + progSuffix.length <= 63 ? name + progSuffix : baseLabel)
-    : baseLabel + progSuffix;
+  const profileDesc = `${trimMetaText(`${metaParts}. Check tuition, entry requirements, intake and deadlines with links to official university sources.`, 158 - disambigSuffix.length)}${disambigSuffix}`;
+  const costDesc = `${institution.name} ${programme.name} tuition and living costs in ${where}. See the first-year budget, entry requirements, intake and official sources.`;
+  const shortName = name.split(/\s+—\s+/)[0].trim();
+  const titleCandidates = needsDisambiguation
+    ? [
+      `${name} (${institution.slug})${BRAND_SUFFIX}`,
+      `${name} (${institution.slug})`,
+      `${shortName} (${institution.slug})${BRAND_SUFFIX}`,
+      `${shortName} (${institution.slug})`,
+    ]
+    : [
+      programme.name ? `${name} — ${programme.name}${BRAND_SUFFIX}` : null,
+      programme.name && shortName !== name ? `${shortName} — ${programme.name}${BRAND_SUFFIX}` : null,
+      `${name}${BRAND_SUFFIX}`,
+      shortName !== name ? `${shortName}${BRAND_SUFFIX}` : null,
+      name,
+      shortName !== name ? shortName : null,
+    ];
 
   return page(path, name, intro, [home, universityIndex, ...(countryLink ? [countryLink] : [])], sections, {
-    title: `${conciseTitle}${disambig} | UniMatch`,
+    title: fitTitle(titleCandidates),
     description: costExamples.length
-      ? trimMetaText(institution.name + ' tuition and living costs for ' + programme.name + '. See a first-year budget, entry requirements and official sources.', 158)
+      ? trimMetaText(costDesc, 158)
       : profileDesc,
     universityId: institution.id,
     ...(costExamples.length ? { costExamples } : {}),
@@ -717,9 +763,14 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       i ? s : { ...s, table: { ...s.table, rows: yearBudgetRows(yearExamples, language) } }) } : guide;
     const summary = guide.translationKey === 'study-abroad-costs' ? budgetSummary(article.sections[0].table.rows, language) : intro;
     const guideLastmod = normalizeDate(guide.dateModified) || normalizeDate(guide.checkedAt);
+    const guideTitle = fitTitle([
+      guide.searchTitle ? `${guide.searchTitle}${BRAND_SUFFIX}` : null,
+      `${heading}${BRAND_SUFFIX}`,
+      heading,
+    ]);
     articles.push(page(path, heading, summary, [home, { ...guideIndex, label: guideIndexLabels[language] }], guideSections(article, institutions, countryHubs), {
-      ...(summary !== intro ? { description: intro } : {}),
-      ...(guide.searchTitle ? { title: guide.searchTitle + ' | UniMatch' } : {}),
+      title: guideTitle,
+      description: trimMetaText(intro, 158),
       ...(costs ? { calculatorPresets: calculatorPresets(yearExamples) } : {}),
       ...(guideLastmod ? { lastmod: guideLastmod } : {}),
       language, actions: [{ ...survey, label: surveyLabels[language] }, { href: catalogPath(language), label: guideCatalogLabels[language] }],
@@ -727,7 +778,7 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       schema: [{
         '@type': 'Article', headline: heading, description: intro, inLanguage: language,
         ...(guide.datePublished ? { datePublished: guide.datePublished } : {}),
-        ...(guide.dateModified ? { dateModified: guide.dateModified } : {}),
+        ...(guideLastmod ? { dateModified: guideLastmod } : {}),
         author: { '@id': `${SITE_URL}/#organization` },
         publisher: { '@id': `${SITE_URL}/#organization` },
         mainEntityOfPage: SITE_URL + path,
@@ -740,13 +791,16 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
   for (const spec of STUDY_HUB_SPECS) {
     const matchingLinks = [];
     const matchingIds = new Set();
+    const matchingDates = [];
     for (const item of institutions) {
       const matchedProg = item.programmes.find(spec.matchesProgramme);
       if (!matchedProg) continue;
       matchingIds.add(item.id);
+      matchingDates.push(...(matchedProg.sources || []).map(source => source.checkedAt));
       matchingLinks.push({ ...institutionLink(item), detail: `${location(item)} · ${matchedProg.name}` });
     }
     if (matchingLinks.length < 3) continue;
+    const hubLastmod = latestDate(matchingDates);
     const hubPath = `/study/${spec.slug}`;
     const hubLink = { href: hubPath, label: spec.heading, detail: `${matchingLinks.length} universities` };
     for (const id of matchingIds) {
@@ -760,7 +814,11 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
     study.push(page(hubPath, spec.heading, spec.intro, [home, studyIndex], [
       { heading: `Universities offering ${spec.shortLabel}`, links: matchingLinks },
       { heading: 'What to check before applying', paragraphs: [spec.advice], ...(enGuides.length ? { links: enGuides } : {}) },
-    ]));
+    ], {
+      title: `${spec.searchTitle}${BRAND_SUFFIX}`,
+      description: trimMetaText(`${spec.intro} Compare ${matchingLinks.length} university profiles with published tuition periods and entry requirements.`, 158),
+      ...(hubLastmod ? { lastmod: hubLastmod } : {}),
+    }));
   }
 
   const emittedDestinationsMeta = [];
@@ -834,6 +892,8 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       ...(meta.country.extraSources || []),
     ];
     const hungary = meta.key === 'hungary' ? hungaryPlanning(meta.rows, yearExamples) : [];
+    const destinationLastmod = latestDate(meta.rows.flatMap(item =>
+      item.programmes.flatMap(programme => (programme.sources || []).map(source => source.checkedAt))));
     destinations.push(page(meta.countryLink.href, meta.countryLink.label, meta.country.intro, [home, countryIndex], [
       ...hungary,
       ...(meta.key === 'poland' ? polishPlanning(meta.rows) : []),
@@ -842,10 +902,14 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
       { heading: 'Planning your application', paragraphs: [meta.country.advice], links: planningLinks },
       ...(meta.key !== 'poland' && meta.subjectLinks.length ? [{ heading: 'Explore by subject', links: meta.subjectLinks }] : []),
       ...(siblingDestinations.length ? [{ id: 'other-destinations', heading: 'Other study destinations', links: siblingDestinations }] : []),
-    ], { destination: meta.destination, ...(hungary.length ? {
-      title: 'Study in Hungary: Tuition, Living Costs and 2027 Deadlines | UniMatch',
-      description: 'Compare first-year budgets in Debrecen and Pécs, check non-EU tuition per semester and see September 2027 application deadlines for two bachelor’s degrees.',
-    } : {}) }));
+    ], {
+      destination: meta.destination,
+      ...(destinationLastmod ? { lastmod: destinationLastmod } : {}),
+      ...(hungary.length ? {
+        title: 'Study in Hungary: Tuition & 2027 Deadlines | UniMatch',
+        description: 'Compare first-year budgets in Debrecen and Pécs, check non-EU tuition per semester and see September 2027 application deadlines for two bachelor’s degrees.',
+      } : {}),
+    }));
   }
 
   const nameCounts = new Map();
@@ -896,20 +960,24 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
 
   const featuredTopics = ['study-abroad-costs', 'ielts-for-study-abroad', 'study-abroad-application-timeline'];
   const orderedTopics = [...new Set([...featuredTopics, ...topics.keys()])].map(key => topics.get(key)).filter(Boolean);
+  const latestPageDate = entries => latestDate(entries.map(entry => entry.lastmod));
   const indexes = [
     ...(profiles.length ? [page(universityIndex.href, universityIndex.label,
       'Browse university profiles with official programme sources. Open a profile to find degree options and links you can use to confirm current admission details.',
-      [home], [{ heading: 'Universities', links: institutions.map(institutionLink) }])] : []),
+      [home], [{ heading: 'Universities', links: institutions.map(institutionLink) }],
+      { lastmod: latestPageDate(profiles) })] : []),
     ...(destinations.length ? [page(countryIndex.href, countryIndex.label,
-      'Explore destinations with sourced university profiles and practical steps for checking your application requirements.',
+      'Explore destinations with sourced university profiles and practical steps for checking your application requirements, fees and deadlines.',
       [home], [{ heading: 'Countries', links: destinations.map(dest => ({ href: dest.path, label: dest.heading })) }],
-      { destinations: destinations.map(dest => dest.destination) })] : []),
+      { destinations: destinations.map(dest => dest.destination), lastmod: latestPageDate(destinations) })] : []),
     ...(study.length ? [page(studyIndex.href, studyIndex.label,
       'Explore verified bachelor’s programmes grouped by study subject and English-taught availability across top destinations.',
-      [home], [{ heading: 'Study fields & tracks', links: study.map(hub => ({ href: hub.path, label: hub.heading })) }])] : []),
+      [home], [{ heading: 'Study fields & tracks', links: study.map(hub => ({ href: hub.path, label: hub.heading })) }],
+      { lastmod: latestPageDate(study) })] : []),
     ...(articles.length ? [page(guideIndex.href, guideIndex.label,
-      'Plan your study budget, check entry requirements and organise your application. Choose a topic and a language.',
-      [home], [{ heading: 'Browse by topic', topics: orderedTopics }])] : []),
+      'Plan your study budget, check entry requirements and organise your application. Choose a topic and a language for step-by-step guidance.',
+      [home], [{ heading: 'Browse by topic', topics: orderedTopics }],
+      { lastmod: latestPageDate(articles) })] : []),
   ];
   const pages = [...indexes, ...profiles, ...destinations, ...study, ...articles];
   const emittedPaths = new Set(pages.map(entry => entry.path));

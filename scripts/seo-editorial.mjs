@@ -246,6 +246,7 @@ export const guides = [
     language: 'ru',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
+    searchTitle: 'Как проверить требования к поступлению',
     heading: 'Как проверить требования к поступлению в зарубежный университет',
     intro: 'Превратите список зарубежных вузов в понятный чек-лист перед подачей документов. Ведите отдельную карточку для каждой программы и года набора, чтобы не смешивать условия разных стран и факультетов.',
     sections: [
@@ -269,6 +270,7 @@ export const guides = [
     language: 'uz',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
+    searchTitle: 'Qabul talablarini qanday tekshirish mumkin',
     heading: 'Xorijiy universitetga qabul talablarini qanday tekshirish mumkin',
     intro: 'Xorijiy universitetlar ro‘yxatini hujjat topshirishdan oldin aniq tekshiruv jadvaliga aylantiring. Turli davlat va fakultet talablarini aralashtirib yubormaslik uchun har bir dastur va qabul yili uchun alohida yozuv yuriting.',
     sections: [
@@ -292,7 +294,7 @@ export const guides = [
     language: 'en',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
-    searchTitle: 'Compare Tuition for English-Taught Bachelor’s Degrees',
+    searchTitle: 'Compare English-Taught Degree Tuition',
     heading: 'How to compare tuition fees and English-taught bachelor’s programmes',
     intro: 'Compare international bachelor’s tuition across currencies, billing periods and fee categories accurately, while keeping tuition budgets separate from living costs.',
     sections: [
@@ -340,7 +342,7 @@ export const guides = [
     language: 'uz',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
-    searchTitle: 'Ingliz tilidagi bakalavr dasturlari narxini solishtirish',
+    searchTitle: 'Ingliz tilidagi bakalavr narxini solishtirish',
     heading: 'O‘qish haqi va ingliz tilidagi bakalavr dasturlarini qanday solishtirish mumkin',
     intro: 'Turli mamlakatlardagi o‘qish haqini valyuta, to‘lov davri va talaba toifasi (xalqaro / non-EU) bo‘yicha to‘g‘ri taqqoslang hamda yashash xarajatlarini alohida hisoblang.',
     sections: [
@@ -364,7 +366,7 @@ export const guides = [
     language: 'en',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
-    searchTitle: 'Transcripts, GPA and Language Certificates for Admission',
+    searchTitle: 'Transcripts, GPA & Language Certificates',
     heading: 'Preparing transcripts, GPA scales and language certificates for bachelor’s applications',
     intro: 'Organise your secondary school transcripts, original grading scale, official translations and IELTS or TOPIK validity dates early so deadlines do not catch you off guard.',
     sections: [
@@ -388,7 +390,7 @@ export const guides = [
     language: 'ru',
     datePublished: '2026-11-22',
     dateModified: '2026-12-02',
-    searchTitle: 'Аттестат, GPA и языковые сертификаты для поступления',
+    searchTitle: 'Аттестат, GPA и языковые сертификаты',
     heading: 'Подготовка аттестата, GPA и языковых сертификатов для поступления на бакалавриат',
     intro: 'Заранее подготовьте выписку оценок в оригинальной шкале, переводы документов и действительный сертификат IELTS или TOPIK, чтобы вовремя уложиться в приёмные окна.',
     sections: [
@@ -506,7 +508,7 @@ export const guides = [
     slug: 'study-abroad-costs',
     language: 'en',
     datePublished: '2026-11-22',
-    dateModified: '2026-12-21',
+    dateModified: '2026-12-30',
     heading: 'How Much Does It Cost to Study Abroad?',
     intro: 'Compare tuition and living costs for a semester or a full academic year abroad. Use the calculator to adjust housing, travel and scholarships for your plans.',
     sections: [

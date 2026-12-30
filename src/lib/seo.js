@@ -19,13 +19,13 @@ const copy = {
   },
   ru: {
     '/': ['UniMatch — Поиск университетов и бакалавриата за рубежом', 'Сравнивайте зарубежные университеты по стоимости обучения, требованиям IELTS и GPA, срокам подачи и странам: Великобритания, Германия, Италия, Польша, США и др.'],
-    '/Search': ['Университеты за рубежом — цены, требования и страны | UniMatch', 'Поиск и сравнение программ бакалавриата за рубежом: стоимость обучения, программы на английском, требования GPA, IELTS, TOPIK и дедлайны.'],
+    '/Search': ['Университеты за рубежом: цены, IELTS и страны | UniMatch', 'Поиск и сравнение программ бакалавриата за рубежом: стоимость обучения, программы на английском, требования GPA, IELTS, TOPIK и дедлайны.'],
     '/AdmissionsSurvey': ['Подбор университетов по GPA, IELTS и бюджету | UniMatch', 'Укажите направление обучения, оценки и результаты IELTS или TOPIK, чтобы подобрать подходящие зарубежные университеты и проверить официальные требования.'],
     private: ['Личный кабинет | UniMatch', 'Управляйте профилем UniMatch и изучайте варианты обучения.'],
     missing: ['Страница не найдена | UniMatch', 'Эта страница не найдена. Изучайте университеты с UniMatch.'],
   },
   uz: {
-    '/': ['UniMatch — Xorijiy universitetlar va bakalavr dasturlari', 'Xorijdagi bakalavr dasturlarini o‘qish haqi, IELTS va GPA talablari hamda mamlakatlar (Buyuk Britaniya, Germaniya, Italiya, Polsha, AQSh va boshqalar) bo‘yicha solishtiring.'],
+    '/': ['UniMatch — Xorijiy universitetlar va bakalavr dasturlari', 'Xorijdagi bakalavr dasturlarini o‘qish haqi, IELTS va GPA talablari bo‘yicha solishtiring: Buyuk Britaniya, Germaniya, Italiya, Polsha, AQSh.'],
     '/Search': ['Xorijiy universitetlar: narx, IELTS, davlatlar | UniMatch', 'Xorijiy universitetlar va ingliz tilidagi bakalavr dasturlarini o‘qish narxi, muddatlar, GPA va til talablari bo‘yicha qidiring va solishtiring.'],
     '/AdmissionsSurvey': ['GPA, IELTS va budjet bo‘yicha universitet tanlash | UniMatch', 'Ta’lim yo‘nalishingiz, baholaringiz va IELTS yoki TOPIK natijalaringiz asosida mos xorijiy universitetlar hamda rasmiy qabul talablarini ko‘ring.'],
     private: ['Shaxsiy kabinet | UniMatch', 'UniMatch profilingizni boshqaring va ta’lim imkoniyatlarini o‘rganing.'],

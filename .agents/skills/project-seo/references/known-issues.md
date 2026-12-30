@@ -1,6 +1,6 @@
 # Известные проблемы и базовые метрики
 
-Факты зафиксированы по выгрузкам **GSC (51 дн.: 3 нояб. – 23 дек. 2026 г.)**, **GSC Links/Coverage (25 дек. 2026 г.)**, **Ahrefs AWT (25 дек. 2026 г.)** и **Bing Webmaster Tools (25 дек. 2026 г.)**.
+Факты зафиксированы по выгрузкам **GSC (51 дн.: 3 нояб. – 23 дек. 2026 г.)**, **GSC Links/Coverage (25 дек. 2026 г.)**, **Ahrefs AWT (25 дек. 2026 г. и Site Audit 30 дек. 2026 г.)** и **Bing Webmaster Tools (25 дек. 2026 г.)**.
 
 ## Google Search Console — сводка за 51 день
 
@@ -19,26 +19,28 @@
 | Карточки вузов (109 URL, 77 вузов) | **50 `oc90-*` vs 27 именованных** | **Все 4 клика по вузам пришли на `oc90-*`** (`oc90-035` [2], `oc90-032` [1], `oc90-063` [1]) |
 | Брендовая коллизия `unimore` | **51 показ, поз. 8,73, 0 кликов** | Чужой бренд (Modena & Reggio Emilia); не оптимизировать главную под него |
 
-## Ahrefs Webmaster Tools (`25 дек. 2026 г.`)
+## Ahrefs Webmaster Tools (25 и 30 дек. 2026 г.)
 
 | Метрика | Значение | Статус / причина |
 | :--- | :--- | :--- |
 | Health Score | **96** | 168 URL в срезе Indexability: 147 indexable, 21 non-indexable (18 canonicalized) |
 | DR / Referring Domains | **DR 0 / 226 RD (+96)** | Google видит 0 внешних ссылок → 226 RD не засчитывать как реальный PR |
-| Rich Results validation error | **104 страницы** | **Исправлено локально (PR #1, ждёт деплоя и перепроверки в Rich Results Test/Ahrefs).** В `Course` (`scripts/seo-pages.mjs`) добавлено обязательное поле `description`, добавлен условный `offers` (только для `current_verified` + `generalAudience`), удалён неполный `hasCourseInstance` без `courseWorkload`/`courseSchedule`. **PR #2 (локально, ждёт деплоя):** в `PostalAddress` `addressCountry` переведён на ISO 3166-1 alpha-2 для 13 стран (fallback не выдумывает код), `addressLocality` добавляется из непустого `city`. |
-| `Organization` schema на `/` | **Missing / Incomplete** | **Исправлено локально (PR #1, ждёт деплоя и перепроверки в Ahrefs).** В `src/lib/seo.js` добавлены `alternateName` (`UniMatch (getunimatch.app)`, `getunimatch.app`), `description` и `sameAs: []` (реальных ссылок соцсетей пока нет — не выдумывались). |
-| Внешние ошибки | **Ext 4XX: 75** (`Links to 4xx`: 134), Ext 3XX: 60, timeout: 4 | Битые официальные ссылки в источниках Supabase |
-| Внутренние редиректы | **Цепочка: 1**; `Page has links to redirect`: 49; `3XX`: 3 | `http://www.getunimatch.app/` → `https://www.getunimatch.app/` → `https://getunimatch.app/`. **Проверено локально (PR #3):** в собранном `dist/` нет внутренних `href` на правила редиректов `vercel.json`; `Discovery.jsx` ведёт сразу на `/`, `universityReturnPath` канонизирует `/Home`, `/search`, `/ru/search`, `/uz/search`. Перепроверить Ahrefs после деплоя; цепочка `www` требует изменения `vercel.json` (не трогался). |
-| Битые внутренние ссылки | **Links to broken page: 8** | **Проверено локально (PR #3):** аудит всех внутренних `href` в 23 HTML-файлах `dist/` против файлов и правил `vercel.json` — 0 битых и 0 редиректных на локальной сборке. После деплоя перепроверить Ahrefs; внешние/спорные ссылки не менялись. |
-| Метатеги | **Title too long: 17**; Meta desc too short: 7 | Режутся в выдаче и бьют по CTR. **Исправлено локально частично (PR #2, ждёт деплоя):** 4 самых длинных Title в `src/lib/seo.js` (EN `/`, EN `/Search`, UZ `/`, UZ `/Search`) сокращены до ≤60 символов, проверка добавлена в `check:seo`. Остальные 13 Title ждут перепроверки после деплоя. |
+| Rich Results validation error | **0** (30 дек.; было **104** 25 дек.) | Исправлено на проде: в `Course` (`scripts/seo-pages.mjs`) есть обязательный `description`, условный `offers` только для `current_verified` + `generalAudience`, неполный `hasCourseInstance` удалён. В `PostalAddress` `addressCountry` — ISO 3166-1 alpha-2 (PR #2), `addressLocality` из непустого `city`. |
+| `Organization` schema на `/` | **0** (30 дек.; было **1** 25 дек.) | Исправлено на проде: добавлены `alternateName` (`UniMatch (getunimatch.app)`, `getunimatch.app`), `description`, `sameAs: []` (реальных соцсетей не выдумывали). |
+| Внешние ошибки | **Ext 4XX: 75** (`Links to 4xx`: 134), Ext 3XX: 60, timeout: 4 | Битые официальные ссылки в источниках Supabase. **Аудит 30 дек.:** 8 страниц с внешними битыми ссылками (0 внутренних; 15 внешних: 10×404 и 5×403). 403 (`uek.krakow.pl`, `agh.edu.pl`, `onlineservices.polimi.it`, `unitn.it`) не трогали — возможна защита от бота. 2 ссылки исправлены локально в JSON/markdown (WUT ESKS, Lazarski); остальные требуют обновления источников в Supabase. |
+| Внутренние редиректы | **Цепочка: 1**; `Page has links to redirect`: 49; `3XX`: 3 | `http://www.getunimatch.app/` → `https://www.getunimatch.app/` → `https://getunimatch.app/`. **Проверено локально (PR #3):** в собранном `dist/` нет внутренних `href` на правила редиректов `vercel.json`; `Discovery.jsx` ведёт сразу на `/`, `universityReturnPath` канонизирует `/Home`, `/search`, `/ru/search`, `/uz/search`. Остаётся Vercel-редирект для `www` (цепочка `http://www` → `https://www` → apex), `vercel.json` не трогался. |
+| Битые внутренние ссылки | **8 страниц (30 дек.): 0 внутренних, 15 внешних** | **Проверено локально (PR #3):** аудит всех внутренних `href` в 23 HTML-файлах `dist/` против файлов и правил `vercel.json` — 0 битых и 0 редиректных. Внешние 404/403 — в источниках Supabase/контенте; см. «Внешние ошибки». |
+| Метатеги | **Title too long: 15** (30 дек.; было 17); **Meta desc too short: 7** | **PR #4 (локально, ждёт деплоя и перепроверки Ahrefs):** шаблоны Title ограничены ≤60 символами, описания приведены к 120–158 символам на реальных данных; аудит 142 страниц по снимку каталога — 0 длинных Title и 0 коротких Description. `check:seo` проверяет длины на сборке. |
+| Freshness signals | **60** (30 дек.; `Date modified missing or not updated after content change`: **6**) | **PR #4 (локально, ждёт деплоя):** `sitemap.xml` и JSON-LD `WebPage`/`Article` получают реальные даты (`dateModified`/`checkedAt`), профили, страны и `/study/*` — из `checkedAt` источников; у EN-гайда `study-abroad-costs` обновлён `dateModified` на 2026-12-30 после изменения контента в PR #3. Без массовой подстановки сегодняшней даты. |
 | Depth 1 с query-параметрами | `/Search?filters={...}`, `/guides/study-abroad-costs?example=...` | Canonical верный, но ссылки тянут обход от чистых хабов `/countries/*`. **Частично исправлено локально (PR #2, ждёт деплоя):** ссылки фильтра на `/study/computer-science-in-poland` (шапка и финальное действие) получили `rel="nofollow"` без изменения UX фильтрации, проверка добавлена в `check:seo`. Остальные query-ссылки на хабах стран и в гайде не менялись. |
-| AI Discoverability | **AI Score 94 / Machine readability 60** | Bot access 100, Freshness 100; просадку MR дают 104 ошибки JSON-LD и неполный `Organization` |
+| AI Discoverability | **AI Score 95 / Machine readability 100** (30 дек.; было 94 / 60) | Bot access 100, Freshness 60 (см. выше); 104 ошибки JSON-LD и `Organization` закрыты на проде. |
+| IndexNow | **22 изменённые страницы не отправлены** (30 дек.) | Вне кода/PR #4; требуется отправка изменённых URL после следующего релиза. |
 
 ## Bing Webmaster Tools (`25 дек. 2026 г.`)
 
 - Критических ошибок: **0**.
-- `Title too long`: **17 страниц** (совпадает 1-в-1 с Ahrefs).
-- `Alt attribute for images is missing`: **14 страниц** — **исправлено локально (PR #3, ждёт деплоя и перепроверки Bing):** осмысленные `alt` добавлены во все `<img>` в `src/` и `scripts/`, декоративные изображения получили `alt=""` + `aria-hidden="true"`, проверка добавлена в `check:seo`.
+- `Title too long`: **17 страниц** (25 дек.; после PR #4 на 30 дек. локально 0 шаблонных Title >60; ждёт деплоя и перепроверки Bing).
+- `Alt attribute for images is missing`: **14 страниц** — **исправлено (30 дек. на Ahrefs: 0; PR #3):** осмысленные `alt` добавлены во все `<img>` в `src/` и `scripts/`, декоративные изображения получили `alt=""` + `aria-hidden="true"`, проверка добавлена в `check:seo`.
 
 ## Быстрые победы по запросам GSC
 

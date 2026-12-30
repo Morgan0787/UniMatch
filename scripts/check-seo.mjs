@@ -68,7 +68,7 @@ assert.ok(builtPages.some(file => file.startsWith('ru/guides/')) && builtPages.s
 const sitemapLocations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
 const sitemapLastmods = new Map([...sitemap.matchAll(/<url><loc>(.*?)<\/loc>(?:<lastmod>(.*?)<\/lastmod>)?<\/url>/g)]
   .map(([, loc, lastmod]) => [loc, lastmod || null]));
-assert.equal(sitemapLastmods.get(`${SITE_URL}/guides/study-abroad-costs`), '2026-12-21',
+assert.equal(sitemapLastmods.get(`${SITE_URL}/guides/study-abroad-costs`), '2026-12-30',
   'Guide sitemap entries should use the real dateModified');
 assert.equal(sitemapLastmods.get(`${SITE_URL}/Search`), null,
   'Pages without a real date must not receive an invented lastmod');
@@ -124,6 +124,7 @@ for (const file of builtPages) {
   }
   const title = singleMatch(html, /<title>(.*?)<\/title>/s, file)[1];
   assert.ok(title.trim(), `${file}: title must not be empty`);
+  assert.ok(title.length <= 60, `${file}: title exceeds 60 characters (${title.length})`);
   assert.ok(html.includes('google-site-verification'), file);
   assert.ok(html.includes(`content="${SITE_URL}/og-unimatch.png"`), file);
   assert.ok(html.includes('name="twitter:image"'), file);
@@ -140,6 +141,8 @@ for (const file of builtPages) {
   titles.add(title);
   const description = getMeta(html, 'description');
   assert.ok(description.trim() && !descriptions.has(description), `${file}: missing or duplicate description`);
+  assert.ok(description.length >= 120 && description.length <= 158,
+    `${file}: description length must be 120-158, got ${description.length}`);
   descriptions.add(description);
   const canonical = singleMatch(html, /<link\s+rel="canonical"\s+href="([^"]+)"\s*\/?\s*>/i, `${file} canonical`)[1];
   assert.equal(canonical, `${SITE_URL}${route}`, `${file}: canonical must match its clean URL`);
@@ -170,7 +173,12 @@ for (const file of builtPages) {
     }
     assert.ok(types.includes('FAQPage'), `${file}: profile schema needs FAQPage`);
   }
-  if (route.includes('/guides/')) assert.ok(types.includes('Article'), `${file}: guide schema missing`);
+  if (route.includes('/guides/')) {
+    assert.ok(types.includes('Article'), `${file}: guide schema missing`);
+    const article = schema['@graph'].find(entity => entity['@type'] === 'Article');
+    const lastmod = sitemapLastmods.get(`${SITE_URL}${route}`);
+    if (lastmod) assert.equal(article?.dateModified, lastmod, `${file}: Article dateModified must match sitemap lastmod`);
+  }
   if (route.startsWith('/countries/') || route.startsWith('/universities/') || route.includes('/guides/') || route.startsWith('/study/')) {
     assert.ok(types.includes('BreadcrumbList'), `${file}: discovery page schema needs breadcrumbs`);
   }
@@ -272,9 +280,15 @@ for (const route of ['/', '/Search', '/AdmissionsSurvey', '/ru/Search', '/uz/Sea
   assert.ok(seo.title && seo.description);
 }
 assert.equal(getSeo('/Search', 'unsupported').title, getSeo('/Search').title);
-for (const [route, language] of [['/', 'en'], ['/Search', 'en'], ['/', 'uz'], ['/uz/Search', 'en']]) {
+for (const [route, language] of [
+  ['/', 'en'], ['/', 'ru'], ['/', 'uz'],
+  ['/Search', 'en'], ['/Search', 'ru'], ['/Search', 'uz'],
+  ['/AdmissionsSurvey', 'en'], ['/AdmissionsSurvey', 'ru'], ['/AdmissionsSurvey', 'uz'],
+]) {
   const seo = getSeo(route, language);
   assert.ok(seo.title.length <= 60, `${route} (${language}) title exceeds 60 characters: ${seo.title.length}`);
+  assert.ok(seo.description.length >= 120 && seo.description.length <= 160,
+    `${route} (${language}) description length outside 120-160: ${seo.description.length}`);
 }
 assert.equal(getSeo('/Home').canonical, `${SITE_URL}/`);
 assert.equal(getSeo('/search/').canonical, `${SITE_URL}/Search`);
@@ -338,6 +352,11 @@ for (const page of before.filter(page => page.universityId)) {
 }
 const sampleProfile = before.find(page => page.path === '/universities/sample-university');
 assert.equal(sampleProfile.lastmod, '2026-10-01', 'Profile lastmod must come from a real source checkedAt');
+assert.ok(sampleProfile.title.length <= 60, 'Profile title must stay within 60 characters');
+assert.ok(sampleProfile.description.length >= 120 && sampleProfile.description.length <= 158,
+  `Profile description length must be 120-158, got ${sampleProfile.description.length}`);
+assert.equal(sampleProfile.schema.find(entity => entity['@type'] === 'WebPage')?.dateModified, '2026-10-01',
+  'Profile WebPage schema should expose the real checkedAt dateModified');
 const sampleAddress = sampleProfile.schema.find(entity => entity['@type'] === 'CollegeOrUniversity')?.address;
 assert.equal(sampleAddress?.['@type'], 'PostalAddress');
 assert.equal(sampleAddress?.addressCountry, 'Exampleland', 'Countries outside the ISO map must not get an invented code');

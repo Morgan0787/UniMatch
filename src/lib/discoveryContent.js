@@ -28,7 +28,7 @@ function SemesterBudget(example) {
     h('a', { 'data-search': '', hidden: true }, 'Search within my tuition limit'));
 }
 
-/** @typedef {{label: string, href: string, detail?: string, language?: string}} DiscoveryLink */
+/** @typedef {{label: string, href: string, detail?: string, language?: string, rel?: string}} DiscoveryLink */
 /** @typedef {string | DiscoveryLink} DiscoveryCell */
 /** @typedef {import('./displayQuote.js').Quote} Quote */
 /** @typedef {{columns: string[], compact?: boolean, layout?: 'cards', emphasis?: number, rows: Array<{cells: DiscoveryCell[], quotes?: Record<number,Quote>, note?: string, preset?: string, calculate?: string, profile?: DiscoveryLink}>}} DiscoveryTable */
@@ -36,7 +36,7 @@ function SemesterBudget(example) {
 /** @typedef {{heading: string, id?: string, semester?: SemesterExample, paragraphs?: string[], items?: string[], table?: DiscoveryTable, note?: string, footnote?: string, links?: DiscoveryLink[], action?: DiscoveryLink, topics?: Array<{heading: string, links: DiscoveryLink[]}>}} DiscoverySection */
 /** @typedef {{
  * path: string, language: string, heading: string, intro: string,
- * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[], catalogHref?: string,
+ * breadcrumbs?: DiscoveryLink[], sections: DiscoverySection[], actions?: DiscoveryLink[], catalogHref?: string, catalogHrefRel?: string,
  * costExamples?: (typeof import("./firstYearExamples.json"))[number][], universityId?: string, title?: string, description?: string, calculatorPresets?: typeof import('./firstYearCosts.js').presets,
  * schema?: Record<string, unknown>[], alternates?: Record<string, string>
  * }} DiscoveryPage */
@@ -126,9 +126,9 @@ export function catalogContent(language, links) {
 /** @param {DiscoveryLink[]} links */
 function linkList(links, cards = false) {
   return h('ul', { className: cards ? 'grid gap-3 sm:grid-cols-2' : 'space-y-3 pl-5 list-disc' },
-    links.map(({ href, label, detail }, i) =>
+    links.map(({ href, label, detail, rel }, i) =>
       h('li', { key: `${href}-${i}` }, h('a', {
-        href,
+        href, rel,
         className: cards
           ? 'discovery-card-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#855a36]'
           : 'discovery-link',
@@ -159,7 +159,7 @@ export function DiscoveryContent({ page, children = null, secondary = false, sta
     h('div', { className: 'discovery-card' },
       standalone && h('header', { className: 'discovery-header' },
         h('a', { href: '/', className: 'discovery-brand' }, 'UniMatch'),
-        h('a', { href: page.catalogHref ?? catalogPath(page.language), className: 'discovery-link text-sm font-medium' }, navigation.search)),
+        h('a', { href: page.catalogHref ?? catalogPath(page.language), rel: page.catalogHrefRel, className: 'discovery-link text-sm font-medium' }, navigation.search)),
       standalone && sectionNav(navigation, page.path),
       breadcrumbs?.length ? h('nav', { 'aria-label': 'Breadcrumb', className: 'discovery-breadcrumb mb-5 text-sm' },
         h('ol', { className: 'flex flex-wrap gap-x-2 gap-y-1' }, breadcrumbs.map(({ href, label }, i) =>

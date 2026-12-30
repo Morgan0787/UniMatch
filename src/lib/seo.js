@@ -11,8 +11,8 @@ export const PRIVATE_PATHS = ['/University', '/Login', '/Profile', '/Recommendat
 
 const copy = {
   en: {
-    '/': ['UniMatch — Compare Universities Abroad, Tuition & Admission Requirements', 'Compare bachelor’s programmes abroad by tuition, IELTS/GPA requirements and country across the UK, Germany, Italy, Poland, the USA, Finland and more.'],
-    '/Search': ['Explore Universities Abroad — Tuition, IELTS & Requirements | UniMatch', 'Search and compare international universities by tuition fees, English-taught bachelor’s degrees, deadlines, GPA and language requirements.'],
+    '/': ['UniMatch — Compare Universities Abroad, Tuition & Entry', 'Compare bachelor’s programmes abroad by tuition, IELTS/GPA requirements and country across the UK, Germany, Italy, Poland, the USA, Finland and more.'],
+    '/Search': ['Explore Universities Abroad: Tuition & IELTS | UniMatch', 'Search and compare international universities by tuition fees, English-taught bachelor’s degrees, deadlines, GPA and language requirements.'],
     '/AdmissionsSurvey': ['Find Universities by GPA, IELTS & Budget | UniMatch', 'Enter your academic background, study field and IELTS or TOPIK results to explore matched bachelor’s programmes and official entry requirements.'],
     private: ['Your workspace | UniMatch', 'Manage your UniMatch profile and explore your study options.'],
     missing: ['Page not found | UniMatch', 'This page could not be found. Explore universities with UniMatch.'],
@@ -25,8 +25,8 @@ const copy = {
     missing: ['Страница не найдена | UniMatch', 'Эта страница не найдена. Изучайте университеты с UniMatch.'],
   },
   uz: {
-    '/': ['UniMatch — Xorijiy universitetlar va bakalavr dasturlarini solishtirish', 'Xorijdagi bakalavr dasturlarini o‘qish haqi, IELTS va GPA talablari hamda mamlakatlar (Buyuk Britaniya, Germaniya, Italiya, Polsha, AQSh va boshqalar) bo‘yicha solishtiring.'],
-    '/Search': ['Xorijiy universitetlar — narxlar, IELTS talablari va davlatlar | UniMatch', 'Xorijiy universitetlar va ingliz tilidagi bakalavr dasturlarini o‘qish narxi, muddatlar, GPA va til talablari bo‘yicha qidiring va solishtiring.'],
+    '/': ['UniMatch — Xorijiy universitetlar va bakalavr dasturlari', 'Xorijdagi bakalavr dasturlarini o‘qish haqi, IELTS va GPA talablari hamda mamlakatlar (Buyuk Britaniya, Germaniya, Italiya, Polsha, AQSh va boshqalar) bo‘yicha solishtiring.'],
+    '/Search': ['Xorijiy universitetlar: narx, IELTS, davlatlar | UniMatch', 'Xorijiy universitetlar va ingliz tilidagi bakalavr dasturlarini o‘qish narxi, muddatlar, GPA va til talablari bo‘yicha qidiring va solishtiring.'],
     '/AdmissionsSurvey': ['GPA, IELTS va budjet bo‘yicha universitet tanlash | UniMatch', 'Ta’lim yo‘nalishingiz, baholaringiz va IELTS yoki TOPIK natijalaringiz asosida mos xorijiy universitetlar hamda rasmiy qabul talablarini ko‘ring.'],
     private: ['Shaxsiy kabinet | UniMatch', 'UniMatch profilingizni boshqaring va ta’lim imkoniyatlarini o‘rganing.'],
     missing: ['Sahifa topilmadi | UniMatch', 'Bu sahifa topilmadi. UniMatch bilan universitetlarni o‘rganing.'],

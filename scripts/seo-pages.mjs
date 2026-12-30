@@ -209,6 +209,15 @@ function ieltsSection(copy, language, institutions, countryHubs, historical) {
     format: new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format,
   }, language, institutions, countryHubs);
 }
+const COUNTRY_ISO_CODES = {
+  Poland: 'PL', 'United Kingdom': 'GB', 'United States': 'US', Germany: 'DE', Italy: 'IT',
+  Finland: 'FI', Netherlands: 'NL', 'South Korea': 'KR', Spain: 'ES', Hungary: 'HU',
+  Ireland: 'IE', France: 'FR', Austria: 'AT',
+};
+const countryCode = value => {
+  const country = canonicalCountry(value);
+  return COUNTRY_ISO_CODES[country] || country || null;
+};
 const location = institution => [...new Set([institution.city, institution.country].filter(Boolean))].join(', ');
 const profileLabel = institution => `${institution.name} — ${location(institution)}`;
 const institutionLink = institution => ({ href: universityPath(institution), label: institution.name, detail: location(institution) });
@@ -634,8 +643,8 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
         ...(institution.website ? { sameAs: [institution.website] } : {}),
         address: {
           '@type': 'PostalAddress',
-          addressCountry: canonicalCountry(institution.country),
-          ...(institution.city ? { addressLocality: institution.city } : {}),
+          ...(countryCode(institution.country) ? { addressCountry: countryCode(institution.country) } : {}),
+          ...(typeof institution.city === 'string' && institution.city.trim() ? { addressLocality: institution.city.trim() } : {}),
         },
       },
       ...courseSchemas,
@@ -768,7 +777,7 @@ export function buildDiscoveryPages(institutions, editorial = guides, yearExampl
             ...(programmeSources.length ? [{ heading: 'Official programme sources', links: programmeSources }] : []),
             { heading: 'Plan your application', links: [country.source, { href: countryLink.href, label: 'Check application dates and living costs in Poland' }] },
             ...(broadComputerScience ? [{ heading: 'Explore computer science programmes abroad', links: [{ href: broadComputerScience.path, label: broadComputerScience.heading }] }] : []),
-          ], { catalogHref, actions: [{ ...catalog, href: catalogHref }] }));
+          ], { catalogHref, catalogHrefRel: 'nofollow', actions: [{ ...catalog, href: catalogHref, rel: 'nofollow' }] }));
         subjectLinks.push(comparisonLink);
       }
     }

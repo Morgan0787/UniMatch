@@ -15,7 +15,7 @@
 | Недовес ключевых страниц | `study-abroad-costs`: **3**; `computer-science-in-poland`: **2** | При этом `/guides/study-abroad-costs` собрал 943 показа (2 клика) |
 | Индексация (`Coverage`) | **146 в индексе** / 34 нет | Рост с 1 до 146; неиндекс упал с 107 до 34 |
 | `Blocked by robots.txt` | **0** | Googlebot не заблокирован |
-| `noindex` (26 URL) | **2 служебных + 24 `/University?id=...`** | UI продолжал порождать `/University?id=...` (один скан 16 дек.) |
+| `noindex` (26 URL) | **2 служебных + 24 `/University?id=...`** | **Исправлено локально (PR #2, ждёт деплоя и перепроверки в GSC):** fallback-ссылка карточки (`UniversityCard.jsx`) при `publicPath === null` получила `rel="nofollow"`. В GSC один скан 16 дек. — `us-iowa-state-computer-engineering` (ID программы, а не вуза). |
 | Карточки вузов (109 URL, 77 вузов) | **50 `oc90-*` vs 27 именованных** | **Все 4 клика по вузам пришли на `oc90-*`** (`oc90-035` [2], `oc90-032` [1], `oc90-063` [1]) |
 | Брендовая коллизия `unimore` | **51 показ, поз. 8,73, 0 кликов** | Чужой бренд (Modena & Reggio Emilia); не оптимизировать главную под него |
 
@@ -25,13 +25,13 @@
 | :--- | :--- | :--- |
 | Health Score | **96** | 168 URL в срезе Indexability: 147 indexable, 21 non-indexable (18 canonicalized) |
 | DR / Referring Domains | **DR 0 / 226 RD (+96)** | Google видит 0 внешних ссылок → 226 RD не засчитывать как реальный PR |
-| Rich Results validation error | **104 страницы** | **Исправлено локально (PR #1, ждёт деплоя и перепроверки в Rich Results Test/Ahrefs).** В `Course` (`scripts/seo-pages.mjs`) добавлено обязательное поле `description`, добавлен условный `offers` (только для `current_verified` + `generalAudience`), удалён неполный `hasCourseInstance` без `courseWorkload`/`courseSchedule`. |
+| Rich Results validation error | **104 страницы** | **Исправлено локально (PR #1, ждёт деплоя и перепроверки в Rich Results Test/Ahrefs).** В `Course` (`scripts/seo-pages.mjs`) добавлено обязательное поле `description`, добавлен условный `offers` (только для `current_verified` + `generalAudience`), удалён неполный `hasCourseInstance` без `courseWorkload`/`courseSchedule`. **PR #2 (локально, ждёт деплоя):** в `PostalAddress` `addressCountry` переведён на ISO 3166-1 alpha-2 для 13 стран (fallback не выдумывает код), `addressLocality` добавляется из непустого `city`. |
 | `Organization` schema на `/` | **Missing / Incomplete** | **Исправлено локально (PR #1, ждёт деплоя и перепроверки в Ahrefs).** В `src/lib/seo.js` добавлены `alternateName` (`UniMatch (getunimatch.app)`, `getunimatch.app`), `description` и `sameAs: []` (реальных ссылок соцсетей пока нет — не выдумывались). |
 | Внешние ошибки | **Ext 4XX: 75** (`Links to 4xx`: 134), Ext 3XX: 60, timeout: 4 | Битые официальные ссылки в источниках Supabase |
 | Внутренние редиректы | **Цепочка: 1**; `Page has links to redirect`: 49; `3XX`: 3 | `http://www.getunimatch.app/` → `https://www.getunimatch.app/` → `https://getunimatch.app/` |
 | Битые внутренние ссылки | **Links to broken page: 8** | Чинить приоритетно |
-| Метатеги | **Title too long: 17**; Meta desc too short: 7 | Режутся в выдаче и бьют по CTR |
-| Depth 1 с query-параметрами | `/Search?filters={...}`, `/guides/study-abroad-costs?example=...` | Canonical верный, но ссылки тянут обход от чистых хабов `/countries/*` |
+| Метатеги | **Title too long: 17**; Meta desc too short: 7 | Режутся в выдаче и бьют по CTR. **Исправлено локально частично (PR #2, ждёт деплоя):** 4 самых длинных Title в `src/lib/seo.js` (EN `/`, EN `/Search`, UZ `/`, UZ `/Search`) сокращены до ≤60 символов, проверка добавлена в `check:seo`. Остальные 13 Title ждут перепроверки после деплоя. |
+| Depth 1 с query-параметрами | `/Search?filters={...}`, `/guides/study-abroad-costs?example=...` | Canonical верный, но ссылки тянут обход от чистых хабов `/countries/*`. **Частично исправлено локально (PR #2, ждёт деплоя):** ссылки фильтра на `/study/computer-science-in-poland` (шапка и финальное действие) получили `rel="nofollow"` без изменения UX фильтрации, проверка добавлена в `check:seo`. Остальные query-ссылки на хабах стран и в гайде не менялись. |
 | AI Discoverability | **AI Score 94 / Machine readability 60** | Bot access 100, Freshness 100; просадку MR дают 104 ошибки JSON-LD и неполный `Organization` |
 
 ## Bing Webmaster Tools (`25 дек. 2026 г.`)

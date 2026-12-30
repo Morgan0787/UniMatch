@@ -229,9 +229,10 @@ for (const file of builtPages) {
     assert.ok(bodyMarkup.includes('ECB rates from') && bodyMarkup.includes('English test'));
     assert.ok(html.includes('Planning for October 2027') && html.includes('2026/27 per semester'), 'separate past fees from upcoming intake');
     assert.ok(html.includes('Uzbekistan_1.pdf') && html.includes('recognition statement'));
-    const targets = [...html.matchAll(/<a\b[^>]*href="(\/Search[^"]*)"/g)].map(match => match[1]);
+    const targets = [...html.matchAll(/<a\b[^>]*href="(\/Search[^"]*)"[^>]*>/g)];
     assert.equal(targets.length, 2, 'header and final action should both lead to the catalog');
-    for (const target of targets) {
+    for (const [tag, target] of targets) {
+      assert.match(tag, /\brel="nofollow"/, 'Polish Computer Science catalog link must be nofollow');
       const filters = new URL(target, SITE_URL).searchParams.get('filters');
       assert.ok(filters, 'missing filters on the Polish Computer Science guide');
       assert.deepEqual(JSON.parse(filters), { country: 'Poland', field: 'computer_science', degree: 'Bachelor' });
@@ -256,6 +257,10 @@ for (const route of ['/', '/Search', '/AdmissionsSurvey', '/ru/Search', '/uz/Sea
   assert.ok(seo.title && seo.description);
 }
 assert.equal(getSeo('/Search', 'unsupported').title, getSeo('/Search').title);
+for (const [route, language] of [['/', 'en'], ['/Search', 'en'], ['/', 'uz'], ['/uz/Search', 'en']]) {
+  const seo = getSeo(route, language);
+  assert.ok(seo.title.length <= 60, `${route} (${language}) title exceeds 60 characters: ${seo.title.length}`);
+}
 assert.equal(getSeo('/Home').canonical, `${SITE_URL}/`);
 assert.equal(getSeo('/search/').canonical, `${SITE_URL}/Search`);
 for (const pathName of PRIVATE_PATHS) {
@@ -317,6 +322,25 @@ for (const page of before.filter(page => page.universityId)) {
   assert.ok(page.actions.some(link => link.href === '/AdmissionsSurvey'));
 }
 const sampleProfile = before.find(page => page.path === '/universities/sample-university');
+const sampleAddress = sampleProfile.schema.find(entity => entity['@type'] === 'CollegeOrUniversity')?.address;
+assert.equal(sampleAddress?.['@type'], 'PostalAddress');
+assert.equal(sampleAddress?.addressCountry, 'Exampleland', 'Countries outside the ISO map must not get an invented code');
+assert.equal(sampleAddress?.addressLocality, 'Capital');
+const polandRow = publicAdmissionCatalogRow({
+  id: '00000000-0000-4000-8000-000000000010', slug: 'poland-sample',
+  alias: '10000000-0000-4000-8000-000000000010', country: 'Poland',
+});
+const polandAddress = project([polandRow]).find(page => page.universityId)
+  .schema.find(entity => entity['@type'] === 'CollegeOrUniversity')?.address;
+assert.equal(polandAddress?.addressCountry, 'PL');
+assert.equal(polandAddress?.addressLocality, 'Capital');
+const noCityRow = structuredClone(polandRow);
+noCityRow.id = '00000000-0000-4000-8000-000000000011';
+noCityRow.city = null;
+const noCityAddress = project([noCityRow]).find(page => page.universityId)
+  .schema.find(entity => entity['@type'] === 'CollegeOrUniversity')?.address;
+assert.equal(noCityAddress?.addressCountry, 'PL');
+assert.ok(!('addressLocality' in noCityAddress), 'Empty city must be omitted from PostalAddress');
 const programmeSection = sampleProfile.sections.find(section => section.heading === 'Programmes in the UniMatch catalog');
 const sourceSection = sampleProfile.sections.find(section => section.heading === 'Official sources');
 assert.match(sampleProfile.description, /taught in English/);

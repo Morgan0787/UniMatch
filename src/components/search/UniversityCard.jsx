@@ -171,7 +171,7 @@ export default function UniversityCard({ university, programme = comparisonProgr
                         <Button asChild
                             className="w-full rounded-full bg-[#252c2f] hover:bg-[#354044] text-white font-medium min-h-11 h-auto py-2 text-sm"
                         >
-                            <Link id={`university-link-${university.id}`} to={detailUrl} reloadDocument={Boolean(publicPath)} state={{ fromApp: true }} onClick={event => {
+                            <Link id={`university-link-${university.id}`} to={detailUrl} reloadDocument={Boolean(publicPath)} rel={publicPath ? undefined : 'nofollow'} state={{ fromApp: true }} onClick={event => {
                                 if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) onView?.(university);
                             }}>
                             {{en:'Details',ru:'Подробнее',uz:'Batafsil'}[language] || t('university.viewDetails')}

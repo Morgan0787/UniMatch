@@ -25,8 +25,8 @@
 | :--- | :--- | :--- |
 | Health Score | **96** | 168 URL в срезе Indexability: 147 indexable, 21 non-indexable (18 canonicalized) |
 | DR / Referring Domains | **DR 0 / 226 RD (+96)** | Google видит 0 внешних ссылок → 226 RD не засчитывать как реальный PR |
-| Rich Results validation error | **104 страницы** | Совпадает со 104 опубликованными профилями вузов |
-| `Organization` schema на `/` | **Missing / Incomplete** | В `src/lib/seo.js` есть базовый блок, но нет `alternateName`, `description`, `sameAs` |
+| Rich Results validation error | **104 страницы** | **Исправлено локально (PR #1, ждёт деплоя и перепроверки в Rich Results Test/Ahrefs).** В `Course` (`scripts/seo-pages.mjs`) добавлено обязательное поле `description`, добавлен условный `offers` (только для `current_verified` + `generalAudience`), удалён неполный `hasCourseInstance` без `courseWorkload`/`courseSchedule`. |
+| `Organization` schema на `/` | **Missing / Incomplete** | **Исправлено локально (PR #1, ждёт деплоя и перепроверки в Ahrefs).** В `src/lib/seo.js` добавлены `alternateName` (`UniMatch (getunimatch.app)`, `getunimatch.app`), `description` и `sameAs: []` (реальных ссылок соцсетей пока нет — не выдумывались). |
 | Внешние ошибки | **Ext 4XX: 75** (`Links to 4xx`: 134), Ext 3XX: 60, timeout: 4 | Битые официальные ссылки в источниках Supabase |
 | Внутренние редиректы | **Цепочка: 1**; `Page has links to redirect`: 49; `3XX`: 3 | `http://www.getunimatch.app/` → `https://www.getunimatch.app/` → `https://getunimatch.app/` |
 | Битые внутренние ссылки | **Links to broken page: 8** | Чинить приоритетно |

@@ -529,21 +529,35 @@ function profile(institution, countryLink, needsDisambiguation, { studyLinks = [
     ? ` — ${programme.name}`
     : '';
   const universitySchemaId = `${SITE_URL}${path}#university`;
-  const courseSchemas = institution.programmes.slice(0, 3).map((item, idx) => ({
-    '@type': 'Course',
-    '@id': `${SITE_URL}${path}#course-${idx + 1}`,
-    name: item.name,
-    provider: { '@id': universitySchemaId },
-    ...(item.teachingLanguage ? { inLanguage: item.teachingLanguage } : {}),
-    ...(item.degree ? { educationalCredentialAwarded: item.degree } : {}),
-    ...(item.intake ? {
-      hasCourseInstance: {
-        '@type': 'CourseInstance',
-        courseMode: 'onsite',
-        ...(item.teachingLanguage ? { inLanguage: item.teachingLanguage } : {}),
-      },
-    } : {}),
-  }));
+  const courseSchemas = institution.programmes.slice(0, 3).map((item, idx) => {
+    const courseDesc = [
+      `${[item.name, item.degree].filter(Boolean).join(' ')} at ${name} (${where})`,
+      item.teachingLanguage ? `taught in ${item.teachingLanguage}` : null,
+      item.intake ? `intake ${displayIntake(item.intake)}` : null,
+    ].filter(Boolean).join(', ') + '.';
+    const hasVerifiedOffer = item.tuition?.status === 'current_verified'
+      && item.tuition.generalAudience
+      && item.tuition.quote
+      && Number.isFinite(item.tuition.quote.amount)
+      && Boolean(item.tuition.quote.currency);
+    return {
+      '@type': 'Course',
+      '@id': `${SITE_URL}${path}#course-${idx + 1}`,
+      name: item.name,
+      description: courseDesc,
+      provider: { '@id': universitySchemaId },
+      ...(item.teachingLanguage ? { inLanguage: item.teachingLanguage } : {}),
+      ...(item.degree ? { educationalCredentialAwarded: item.degree } : {}),
+      ...(hasVerifiedOffer ? {
+        offers: [{
+          '@type': 'Offer',
+          category: 'Tuition',
+          price: item.tuition.quote.amount,
+          priceCurrency: item.tuition.quote.currency,
+        }],
+      } : {}),
+    };
+  });
   const faqEntries = [
     {
       question: `Which programmes at ${name} can I compare here?`,

@@ -87,8 +87,11 @@ const organization = {
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: 'UniMatch',
+  alternateName: ['UniMatch (getunimatch.app)', 'getunimatch.app'],
   url: `${SITE_URL}/`,
+  description: 'International university discovery and tuition comparison platform for EN, RU, and UZ applicants.',
   logo: { '@type': 'ImageObject', url: SOCIAL_IMAGE },
+  sameAs: [],
 };
 
 /** @param {Record<string, unknown>[]} [entities] */

@@ -144,10 +144,21 @@ for (const file of builtPages) {
   const websiteNode = schema['@graph'].find(entity => entity['@type'] === 'WebSite');
   assert.equal(websiteNode?.potentialAction?.['@type'], 'SearchAction', `${file}: WebSite schema needs SearchAction`);
   assert.ok(types.includes('Organization'), `${file}: schema needs Organization`);
+  const orgNode = schema['@graph'].find(entity => entity['@type'] === 'Organization');
+  assert.ok(Array.isArray(orgNode?.alternateName) && orgNode.alternateName.includes('UniMatch (getunimatch.app)'),
+    `${file}: Organization schema needs alternateName disambiguation`);
+  assert.ok(orgNode?.description?.trim(), `${file}: Organization schema needs description`);
+  assert.ok(Array.isArray(orgNode?.sameAs), `${file}: Organization schema needs sameAs array`);
 
   if (route.startsWith('/universities/')) {
     assert.ok(types.includes('CollegeOrUniversity'), `${file}: profile schema missing`);
     assert.ok(types.includes('Course'), `${file}: profile schema needs Course`);
+    for (const course of schema['@graph'].filter(entity => entity['@type'] === 'Course')) {
+      assert.ok(course.name?.trim(), `${file}: Course schema needs name`);
+      assert.ok(course.description?.trim(), `${file}: Course schema needs description`);
+      assert.ok(course.provider?.['@id']?.endsWith('#university'), `${file}: Course schema provider must link to #university`);
+      assert.equal(course.hasCourseInstance, undefined, `${file}: omit incomplete CourseInstance without workload/schedule`);
+    }
     assert.ok(types.includes('FAQPage'), `${file}: profile schema needs FAQPage`);
   }
   if (route.includes('/guides/')) assert.ok(types.includes('Article'), `${file}: guide schema missing`);
@@ -331,12 +342,22 @@ assert.match(sourceSection.links[0].detail, /BSc Computer Science \(teaching lan
   'Official source links must identify the programme and associated facts');
 assert.equal(new Set(sourceSection.links.map(link => link.href)).size, sourceSection.links.length,
   'Official source URLs must be de-duplicated');
+const sampleCourse = sampleProfile.schema.find(entity => entity['@type'] === 'Course');
+assert.ok(sampleCourse?.description?.includes('BSc Computer Science'), 'Course schema must include a description');
+assert.equal(sampleCourse.hasCourseInstance, undefined, 'Course schema must omit incomplete CourseInstance');
+const generalTuition = structuredClone(published);
+generalTuition.catalog.programmes[0].tuition.scope.route = null;
+const generalProfile = project([generalTuition]).find(page => page.universityId);
+assert.deepEqual(generalProfile.schema.find(entity => entity['@type'] === 'Course')?.offers,
+  [{ '@type': 'Offer', category: 'Tuition', price: 12000, priceCurrency: 'EUR' }]);
 
 const scopedTuition = structuredClone(published);
 scopedTuition.catalog.programmes[0].tuition.scope.studentCategory = 'international_freshman';
 const scopedProfile = project([scopedTuition]).find(page => page.universityId);
 assert.ok(!scopedProfile.description.includes(formatUsd(toUsd(12000, 'EUR'))) && !scopedProfile.description.includes('12,000 EUR'),
   'A quote for a specific applicant category must not appear as a general price in search snippets');
+assert.equal(scopedProfile.schema.find(entity => entity['@type'] === 'Course')?.offers, undefined,
+  'Course schema must omit offers for applicant-specific tuition');
 assert.match(scopedProfile.intro, /Published tuition:/);
 
 const firstTerm = structuredClone(scopedTuition);
@@ -352,6 +373,8 @@ historicalTuition.programmes[0].tuition = {
   notice: 'Historical reference for 2026/27; current applicability is unconfirmed.', generalAudience: true,
 };
 const historicalProfile = buildDiscoveryPages([historicalTuition], []).pages.find(page => page.universityId);
+assert.equal(historicalProfile.schema.find(entity => entity['@type'] === 'Course')?.offers, undefined,
+  'Course schema must omit offers for historical tuition');
 assert.doesNotMatch(historicalProfile.description, /2,194/);
 assert.match(historicalProfile.intro, /\$2,194.*Historical reference/);
 

@@ -13,7 +13,7 @@
 
 | # | Старый URL (404) | Где в Supabase | Проверка 31.12.2026 | Подтверждённая живая замена | Итог |
 | ---: | --- | --- | --- | --- | --- |
-| 1 | `https://drugidom.pwr.edu.pl/uploads/zasady_funkcjonowania_ds.pdf` | `study_cost_references` (`oc90-035`, housing source; в fixture с `#page=10`) | `curl` — `000` (таймаут), Chrome — `ERR_CONNECTION_TIMED_OUT`; корень `drugidom.pwr.edu.pl` тоже недоступен | — | **NEEDS_MANUAL_CHECK** (ничего не выдумываем) |
+| 1 | `https://drugidom.pwr.edu.pl/uploads/zasady_funkcjonowania_ds.pdf` | `study_cost_references` (`oc90-035`, housing source; в fixture с `#page=10`) | `curl` — `000` (таймаут), Chrome — `ERR_CONNECTION_TIMED_OUT`; повтор 31.12.2026 в реальном Chrome — таймаут; корень и все поддомены `pwr.edu.pl` (156.17.75.200) не отвечают. Bing показывает только старый PDF 2019 `prs.pwr.edu.pl/wp-content/uploads/2019/09/Zi_68_2019-z.pdf`, но он тоже не открывается (таймаут) и не относится к 2026/27 | — | **NEEDS_MANUAL_CHECK** (ничего не выдумываем) |
 | 2 | `https://esks.pw.edu.pl/en/processes/` | `study_cost_references` (`oc90-032`, housing source) | `curl` — 404; замена — `200 OK` direct | `https://esks.pw.edu.pl/` | Замена подтверждена; локальный fixture уже использует этот URL |
 | 3 | `https://www.laureaonline.polimi.it/come-iscriversi/` | `universities` (`oc90-049`) | `curl` — 404; замена — `200 OK` direct | `https://www.laureaonline.polimi.it/futuri-studenti/requisiti/` («Requisiti per l’iscrizione», 200 в Chrome) | Замена подтверждена |
 | 4 | `https://irk.uj.edu.pl/en-gb/offer/IiJM_C_26/programme/mathem.comp.scie.adva.trac_s1s_C_en/` | `universities` (`oc90-034`) | `curl` — 404; замена — `200 OK` direct | `https://matinf.uj.edu.pl/en-GB/kandydaci/mcs-advanced-track` | Замена подтверждена; локальный `docs/qa/um04-coverage-2026-12-19.md` обновлён |
@@ -72,3 +72,22 @@ WHERE published = true
 5. После применения пересобрать сайт с `SEO_FETCH_PUBLIC_CATALOG=1` и прогнать `npm run check:seo -- --protected`; затем проверить Ahrefs/GSC.
 
 `drugidom.pwr.edu.pl` остаётся в БД до ручной проверки: хост не отвечал ни из сети, ни из Chrome. Замену не подбирать без первоисточника.
+
+## Pre-check Supabase (31.12.2026, только read-only `SELECT`)
+
+Выполнено в SQL Editor проекта `UniMatch4.0` (ветка `main`), без `UPDATE`/`BEGIN`/`COMMIT`. Каждый из 10 URL найден ровно в **1 строке** опубликованных данных:
+
+| # | Label | Таблица | Строка / идентификатор | Совпадение |
+| ---: | --- | --- | --- | --- |
+| 1 | PoliMi | `public.universities` | `d62c924a-3007-42f1-b0e1-24cfe0263ade`, `oc90-049` | JSON каталога |
+| 2 | UJ IRK | `public.universities` | `94facad7-e94f-47ad-8bd4-bd67bbb7f592`, `oc90-034` | JSON каталога |
+| 3 | Padua PDF | `public.universities` | `d639024b-0c51-435d-b73b-4346f0605042`, `oc90-047` | JSON каталога |
+| 4 | Montpellier | `public.universities` | `14ef4130-d8a8-4d41-87ff-8d74320e8800`, `oc90-073` | JSON каталога |
+| 5 | Grenoble home | `public.universities` | `61048f5e-394c-4fad-b1aa-fbff7e38b686`, `oc90-071` | JSON каталога и `website` (старый apex) |
+| 6 | Grenoble fees | `public.universities` | `61048f5e-394c-4fad-b1aa-fbff7e38b686`, `oc90-071` | JSON каталога |
+| 7 | Trento fees | `public.universities` | `193d2531-be5b-448a-b8bc-508e067f2566`, `oc90-053` | JSON каталога |
+| 8 | Lazarski PDF | `public.universities` | `69334664-ade1-493e-8aed-db89818e8727`, `oc90-042` | JSON каталога |
+| 9 | WUT ESKS | `public.study_cost_references` | `2d268c5b-e4e0-4419-b28a-96df55fd7675`, `oc90-032`, `oc90-032-computer-science-bachelor-review`, `2026/27`, rev `1` | `housing` |
+| 10 | PWR drugidom | `public.study_cost_references` | `e1fcc3d3-2b85-415f-b25e-6688099f1cdf`, `oc90-035`, `oc90-035-applied-computer-science-bachelor-review`, `2026/27`, rev `1` | `housing` |
+
+Итого: 8 URL-совпадений в 7 строках `public.universities` (Grenoble — две ссылки в одной строке) и 1 строка `public.study_cost_references` по WUT готовы к `UPDATE` после подтверждения; PWR — 1 строка `study_cost_references`, но без подтверждённой замены (`NEEDS_MANUAL_CHECK`).

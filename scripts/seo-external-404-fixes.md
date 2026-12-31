@@ -1,6 +1,6 @@
 # Внешние 404 в официальных источниках — план замен (PR #5)
 
-Статус: **подготовлено локально, SQL не применялся к прод-Supabase**. Проверка URL выполнена 31.12.2026 через `curl.exe` (с браузерным User-Agent, direct и с `-L`) и в подключённом Chrome через `browser` (для страниц за Cloudflare/WAF и таймаутов).
+Статус: **SQL применён в прод-Supabase `UniMatch4.0` 31.12.2026 по подтверждению владельца: 9 подтверждённых замен URL; `drugidom.pwr.edu.pl` (PWR) не тронут.** Первоначальная проверка URL выполнена 31.12.2026 через `curl.exe` (с браузерным User-Agent, direct и с `-L`) и в подключённом Chrome через `browser` (для страниц за Cloudflare/WAF и таймаутов).
 
 Готовый ревьюируемый SQL: [`scripts/seo-external-404-fixes.sql`](seo-external-404-fixes.sql). Он обёрнут в `BEGIN; ... COMMIT;`, содержит только замены строк URL, не меняет цены/даты/условия и идемпотентен за счёт проверки наличия старого URL. Для `public.universities` пересчитывается `unimatch_catalog_v1.revision` тем же выражением, что и в `scripts/supabase-seo-catalog-references-2026-12-02.sql`.
 
@@ -91,3 +91,13 @@ WHERE published = true
 | 10 | PWR drugidom | `public.study_cost_references` | `e1fcc3d3-2b85-415f-b25e-6688099f1cdf`, `oc90-035`, `oc90-035-applied-computer-science-bachelor-review`, `2026/27`, rev `1` | `housing` |
 
 Итого: 8 URL-совпадений в 7 строках `public.universities` (Grenoble — две ссылки в одной строке) и 1 строка `public.study_cost_references` по WUT готовы к `UPDATE` после подтверждения; PWR — 1 строка `study_cost_references`, но без подтверждённой замены (`NEEDS_MANUAL_CHECK`).
+
+## Применение и пост-проверка (31.12.2026)
+
+После подтверждения владельца выполнен только блок `BEGIN; ... COMMIT;` из `scripts/seo-external-404-fixes.sql` (9 подтверждённых URL; PWR не включён). Повторные `SELECT` в SQL Editor:
+
+- все **9 старых 404 URL — 0 строк**;
+- все **9 новых URL найдены**: 1 строка на каждый, UJ — 2 (URL также уже был в `study_cost_references`); Grenoble `website` обновлён с apex на `https://www.univ-grenoble-alpes.fr/`;
+- каталог `revision` пересчитан и изменился у всех **7 строк `public.universities`** (oc90-034, 042, 047, 049, 053, 071, 073);
+- `public.study_cost_references` WUT (`oc90-032`): `old_esks=false`, `new_esks=true`; ревизия осталась `1`, так как исходный SQL обновляет опубликованную строку на месте (новая ревизия не создавалась);
+- PWR (`oc90-035`): `drugidom=true`, строка осталась на месте, `revision=1` — не тронута.
